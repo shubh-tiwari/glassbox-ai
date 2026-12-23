@@ -3,6 +3,7 @@ import { passAll, scoreGaps, simulateEval, tasksNeeded, wilson } from "@glassbox
 import { Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { agentStage } from "../study/agents";
@@ -26,17 +27,28 @@ interface State {
 
 export function EvalsPage({ tab }: { tab: string | null }) {
   const [s, setS] = React.useState<State>({ a: 70, b: 75, tasks: 100, seed: 1, k: 4 });
-  const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
-  const score = (p: number, seed: number) => {
-    const passes = simulateEval(p, s.tasks, seed).filter(Boolean).length;
-    return { passes, rate: passes / s.tasks, ...wilson(passes, s.tasks) };
+  const player = usePlayer(8);
+  const change = (patch: Partial<State>, then: () => void) => {
+    setS((prev) => ({ ...prev, ...patch }));
+    // k belongs to the table below, not to the run.
+    if ((["a", "b", "tasks", "seed"] as const).some((key) => patch[key] !== undefined && patch[key] !== s[key])) then();
   };
-  const A = score(s.a / 100, 2 * s.seed);
-  const B = score(s.b / 100, 2 * s.seed + 1);
+  const set = (patch: Partial<State>) => change(patch, player.finish);
+  const watch = (patch: Partial<State>) => change(patch, () => player.show(0, 1));
+  // The first few results come slowly, so that the wide interval can be seen.
+  const done = player.t >= 1 ? s.tasks : Math.max(1, Math.ceil(s.tasks * player.t ** 1.8));
+  const results = React.useMemo(() => [simulateEval(s.a / 100, s.tasks, 2 * s.seed), simulateEval(s.b / 100, s.tasks, 2 * s.seed + 1)] as const, [s.a, s.b, s.tasks, s.seed]);
+  const score = (all: readonly boolean[]) => {
+    const passes = all.slice(0, done).filter(Boolean).length;
+    return { passes, rate: passes / done, ...wilson(passes, done) };
+  };
+  const A = score(results[0]);
+  const B = score(results[1]);
   const better = Math.max(s.a, s.b) / 100;
   const worse = Math.min(s.a, s.b) / 100;
   const gaps = React.useMemo(() => scoreGaps(better, worse, s.tasks, RUNS, 1), [better, worse, s.tasks]);
-  const wrong = gaps.filter((g) => g <= 0).length / RUNS;
+  const repeats = player.t >= 1 ? RUNS : Math.max(1, Math.floor(player.t * RUNS));
+  const wrong = gaps.slice(0, repeats).filter((g) => g <= 0).length / repeats;
   const same = s.a === s.b;
   const needed = tasksNeeded(s.a / 100, s.b / 100);
   const winner = A.passes === B.passes ? null : A.passes > B.passes ? "A" : "B";
@@ -54,8 +66,8 @@ export function EvalsPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Run the eval again", run: () => set({ seed: s.seed + 1 }) },
-        { label: "Reset", run: () => set({ a: 70, b: 75, tasks: 100, seed: 1 }), on: s.seed === 1 && s.tasks === 100 },
+        { label: "Run the eval again", run: () => watch({ seed: s.seed + 1 }) },
+        { label: "Reset", run: () => watch({ a: 70, b: 75, tasks: 100, seed: 1 }), on: s.seed === 1 && s.tasks === 100 },
       ],
       watch: "The dots jump around with each run. The true rates, the vertical ticks, never move.",
     },
@@ -69,7 +81,7 @@ export function EvalsPage({ tab }: { tab: string | null }) {
           <p>It shrinks slowly: to halve it you need four times as many tasks.</p>
         </>
       ),
-      tries: [50, 200, 1000].map((tasks) => ({ label: `${n(tasks)} tasks`, run: () => set({ tasks }), on: s.tasks === tasks })),
+      tries: [50, 200, 1000].map((tasks) => ({ label: `${n(tasks)} tasks`, run: () => watch({ tasks }), on: s.tasks === tasks })),
       watch: "The bars narrow as tasks are added, and the dots settle near the true rates.",
     },
     {
@@ -82,7 +94,7 @@ export function EvalsPage({ tab }: { tab: string | null }) {
           <p>If you picked a model from one such run, that is how often you would be misled.</p>
         </>
       ),
-      tries: [50, 200, 1000].map((tasks) => ({ label: `${n(tasks)} tasks`, run: () => set({ a: 70, b: 75, tasks }), on: s.tasks === tasks })),
+      tries: [50, 200, 1000].map((tasks) => ({ label: `${n(tasks)} tasks`, run: () => watch({ a: 70, b: 75, tasks }), on: s.tasks === tasks })),
       watch: "The “wrong or tied” share: 34% with 50 tasks, 17% with 200, under 1% with 1,000.",
     },
     {
@@ -94,9 +106,9 @@ export function EvalsPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "70 vs. 80", run: () => set({ a: 70, b: 80 }), on: s.a === 70 && s.b === 80 },
-        { label: "70 vs. 75", run: () => set({ a: 70, b: 75 }), on: s.a === 70 && s.b === 75 },
-        { label: "70 vs. 72", run: () => set({ a: 70, b: 72 }), on: s.a === 70 && s.b === 72 },
+        { label: "70 vs. 80", run: () => watch({ a: 70, b: 80 }), on: s.a === 70 && s.b === 80 },
+        { label: "70 vs. 75", run: () => watch({ a: 70, b: 75 }), on: s.a === 70 && s.b === 75 },
+        { label: "70 vs. 72", run: () => watch({ a: 70, b: 72 }), on: s.a === 70 && s.b === 72 },
       ],
       watch: "“Tasks needed”: 291, then 1,247, then 8,068 per model.",
     },
@@ -111,9 +123,9 @@ export function EvalsPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "90%, k = 1", run: () => set({ b: 90, k: 1 }), on: s.b === 90 && s.k === 1 },
-        { label: "90%, k = 8", run: () => set({ b: 90, k: 8 }), on: s.b === 90 && s.k === 8 },
-        { label: "99%, k = 8", run: () => set({ b: 99, k: 8 }), on: s.b === 99 && s.k === 8 },
+        { label: "90%, k = 1", run: () => watch({ b: 90, k: 1 }), on: s.b === 90 && s.k === 1 },
+        { label: "90%, k = 8", run: () => watch({ b: 90, k: 8 }), on: s.b === 90 && s.k === 8 },
+        { label: "99%, k = 8", run: () => watch({ b: 99, k: 8 }), on: s.b === 99 && s.k === 8 },
       ],
       watch: "The “every time” panel below the charts.",
     },
@@ -147,7 +159,7 @@ export function EvalsPage({ tab }: { tab: string | null }) {
               <Slider label="Model B · true pass rate" value={s.b} min={5} max={99} display={`${s.b}%`} hint="You set these. An eval only ever estimates them." onChange={(b) => set({ b })} />
               <Slider label="Tasks per model" value={SIZES.indexOf(s.tasks)} min={0} max={SIZES.length - 1} display={n(s.tasks)} onChange={(i) => set({ tasks: SIZES[i]! })} />
               <div className="tries">
-                <button type="button" className="try" onClick={() => set({ seed: s.seed + 1 })}>
+                <button type="button" className="try" onClick={() => watch({ seed: s.seed + 1 })}>
                   Run the eval again
                 </button>
               </div>
@@ -156,12 +168,15 @@ export function EvalsPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="Eval results">
-              <Intervals a={s.a / 100} b={s.b / 100} A={A} B={B} tasks={s.tasks} />
-              <p className="viz-caption" aria-live="polite">
-                {winner === null ? "This run is a tie." : `This run says ${winner} is better.`}{" "}
+              <PlayerBar player={player} label="Run the eval">
+                <b>{n(done)}</b> of {n(s.tasks)} tasks done per model. The more tasks, the narrower the interval.
+              </PlayerBar>
+              <Intervals a={s.a / 100} b={s.b / 100} A={A} B={B} tasks={s.tasks} done={done} results={results} />
+              <p className="viz-caption" aria-live={player.playing ? "off" : "polite"}>
+                {done < s.tasks ? (winner === null ? "So far it is a tie." : `So far ${winner} is ahead.`) : winner === null ? "This run is a tie." : `This run says ${winner} is better.`}{" "}
                 {truth === null ? "The two are equally good, so any difference is luck." : winner === truth ? "That is correct." : `In truth, ${truth} is better.`}
               </p>
-              {same ? null : <GapChart gaps={gaps} tasks={s.tasks} better={truth!} worse={truth === "A" ? "B" : "A"} />}
+              {same ? null : <GapChart gaps={gaps} shown={repeats} tasks={s.tasks} better={truth!} worse={truth === "A" ? "B" : "A"} />}
               <dl className="viz-stats">
                 <div>
                   <dt>Gap in this run</dt>
@@ -175,7 +190,7 @@ export function EvalsPage({ tab }: { tab: string | null }) {
                   <dt>Wrong or tied</dt>
                   <dd>
                     {same ? "n/a" : pct(wrong)}
-                    {same ? null : <small>of {RUNS} simulated evals</small>}
+                    {same ? null : <small>of {repeats} simulated evals</small>}
                   </dd>
                 </div>
                 <div>
@@ -248,7 +263,7 @@ interface Score {
 
 /* ── One eval run: score, interval and the hidden truth ──────────────── */
 
-function Intervals({ a, b, A, B, tasks }: { a: number; b: number; A: Score; B: Score; tasks: number }) {
+function Intervals({ a, b, A, B, tasks, done, results }: { a: number; b: number; A: Score; B: Score; tasks: number; done: number; results: readonly (readonly boolean[])[] }) {
   const tip = useTooltip();
   const W = 720;
   const X = 40;
@@ -260,18 +275,19 @@ function Intervals({ a, b, A, B, tasks }: { a: number; b: number; A: Score; B: S
         <li data-key="dot">score</li>
         <li data-key="interval">95% interval</li>
         <li data-key="truth">true rate (hidden in real life)</li>
+        <li data-key="fails">a failed task</li>
       </ul>
-      <svg viewBox={`0 0 ${W} 126`} role="img" aria-label={`Model A scored ${pct(A.rate)}, interval ${pct(A.low)} to ${pct(A.high)}. Model B scored ${pct(B.rate)}, interval ${pct(B.low)} to ${pct(B.high)}.`}>
+      <svg viewBox={`0 0 ${W} 150`} role="img" aria-label={`Model A scored ${pct(A.rate)}, interval ${pct(A.low)} to ${pct(A.high)}. Model B scored ${pct(B.rate)}, interval ${pct(B.low)} to ${pct(B.high)}.`}>
         {[0, 0.25, 0.5, 0.75, 1].map((t) => (
           <g key={t}>
-            <path className="chart-grid" d={`M${x(t)} 6 V98`} />
-            <text className="chart-tick" x={x(t)} y={114} textAnchor="middle">
+            <path className="chart-grid" d={`M${x(t)} 6 V122`} />
+            <text className="chart-tick" x={x(t)} y={138} textAnchor="middle">
               {t * 100}%
             </text>
           </g>
         ))}
-        {([["A", a, A, 30], ["B", b, B, 74]] as const).map(([name, truth, r, y]) => (
-          <g key={name} onPointerMove={tip.show(`${name}: ${r.passes} of ${n(tasks)} passed · 95% interval ${pct(r.low)} to ${pct(r.high)} · true rate ${pct(truth, 0)}`)} onPointerLeave={tip.hide}>
+        {([["A", a, A, 24, results[0]!], ["B", b, B, 84, results[1]!]] as const).map(([name, truth, r, y, all]) => (
+          <g key={name} onPointerMove={tip.show(`${name}: ${r.passes} of ${n(done)} passed · 95% interval ${pct(r.low)} to ${pct(r.high)} · true rate ${pct(truth, 0)}`)} onPointerLeave={tip.hide}>
             <rect className="chart-hit" x={0} y={y - 20} width={W} height={40} />
             <text className="eval-name" x={8} y={y + 5}>
               {name}
@@ -279,6 +295,16 @@ function Intervals({ a, b, A, B, tasks }: { a: number; b: number; A: Score; B: S
             <rect className="eval-interval" x={x(r.low)} y={y - 6} width={Math.max(2, x(r.high) - x(r.low))} height={12} rx={2} />
             <path className="eval-truth" d={`M${x(truth)} ${y - 15} V${y + 15}`} />
             <circle className="eval-dot" cx={x(r.rate)} cy={y} r={6} />
+            {/* one tick per task, in the order they were run */}
+            {[true, false].map((passed) => (
+              <path
+                key={String(passed)}
+                className="eval-tasks"
+                data-failed={passed ? undefined : ""}
+                style={{ strokeWidth: Math.max(0.5, ((W - X - 100) / tasks) * 0.7) }}
+                d={all.slice(0, done).map((ok, i) => (ok === passed ? `M${(x(0) + ((i + 0.5) / tasks) * (x(1) - x(0))).toFixed(1)} ${y + 21} v${passed ? 5 : 11}` : "")).join("")}
+              />
+            ))}
             <text className="chart-here" x={W - 8} y={y + 5} textAnchor="end">
               {pct(r.rate)}
             </text>
@@ -292,7 +318,7 @@ function Intervals({ a, b, A, B, tasks }: { a: number; b: number; A: Score; B: S
 
 /* ── The same comparison, 400 times ──────────────────────────────────── */
 
-function GapChart({ gaps, tasks, better, worse }: { gaps: readonly number[]; tasks: number; better: string; worse: string }) {
+function GapChart({ gaps, shown, tasks, better, worse }: { gaps: readonly number[]; shown: number; tasks: number; better: string; worse: string }) {
   const tip = useTooltip();
   const W = 720;
   const H = 210;
@@ -303,9 +329,14 @@ function GapChart({ gaps, tasks, better, worse }: { gaps: readonly number[]; tas
   const size = Math.max(1, Math.ceil((max - min + 1) / 36));
   const first = Math.floor((min - 1) / size);
   const last = Math.floor((max - 1) / size);
-  const bins = Array.from({ length: last - first + 1 }, (_, i) => ({ from: (first + i) * size + 1, to: (first + i + 1) * size, count: 0 }));
-  for (const g of gaps) bins[Math.floor((g - 1) / size) - first]!.count++;
-  const peak = Math.max(...bins.map((b) => b.count));
+  const bins = Array.from({ length: last - first + 1 }, (_, i) => ({ from: (first + i) * size + 1, to: (first + i + 1) * size, count: 0, all: 0 }));
+  for (const [i, g] of gaps.entries()) {
+    const bin = bins[Math.floor((g - 1) / size) - first]!;
+    bin.all++;
+    if (i < shown) bin.count++;
+  }
+  // The scale is set by the finished chart, so it holds still while the bars grow.
+  const peak = Math.max(...bins.map((b) => b.all));
   const slot = (W - M.left - M.right) / bins.length;
   const y = (count: number) => H - M.bottom - (count / peak) * (H - M.top - M.bottom);
   const zero = M.left + (-first) * slot;
@@ -314,7 +345,7 @@ function GapChart({ gaps, tasks, better, worse }: { gaps: readonly number[]; tas
   return (
     <div className="viz-figure" ref={tip.hostRef}>
       <h2 className="viz-figure-title">
-        The same comparison, {gaps.length} times <span className="tag">simulated</span>
+        The same comparison, {shown === gaps.length ? shown : `${shown} of ${gaps.length}`} times <span className="tag">simulated</span>
       </h2>
       <ul className="viz-legend">
         <li data-key="weights">{better} wins (correct)</li>

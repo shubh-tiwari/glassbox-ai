@@ -3,6 +3,7 @@ import { GiB, MODEL_PRESETS, estimateKvCache, formatBytes, memoryBudget, transfo
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { resolveCompute } from "../study/StageView";
@@ -24,6 +25,9 @@ const STAGE = TEXT_TRACK.stages.find((stage) => stage.id === "serve")!;
 const COMPUTE = (STAGE.compute ?? []).map((q) => resolveCompute(q, defaultTextCtx()));
 const gib = (bytes: number, digits = 2) => `${(bytes / GiB).toFixed(digits)} GiB`;
 const n = (x: number) => x.toLocaleString("en-US");
+
+/** The first part of the clock loads the weights; the rest adds requests. */
+const WEIGHTS_SHARE = 0.2;
 
 interface State {
   gpu: (typeof GPUS)[number];
@@ -48,16 +52,28 @@ function plan(s: State) {
 
 export function GpuMemoryPage({ tab }: { tab: string | null }) {
   const [s, setS] = React.useState<State>({ gpu: 24, preset: "llama3-8b", precision: "FP16", tokens: 4096, batch: 8, reservePct: 10 });
-  const set = (patch: Partial<State>) =>
+  const player = usePlayer(1.5 + Math.min(6.5, s.batch * 0.5));
+  const set = (patch: Partial<State>) => {
     setS((prev) => {
       const next = { ...prev, ...patch };
       return { ...next, tokens: Math.min(next.tokens, MODEL_PRESETS[next.preset].maxContextLength) };
     });
+    player.finish();
+  };
+  /** Requests are added to the ones already there, one at a time. */
+  const load = (batch: number) => {
+    setS((prev) => ({ ...prev, batch }));
+    if (batch > s.batch) player.show(WEIGHTS_SHARE + (1 - WEIGHTS_SHARE) * (s.batch / batch), 1);
+    else player.finish();
+  };
   const p = plan(s);
+  const loaded = Math.min(1, player.t / WEIGHTS_SHARE);
+  const shown = player.t >= 1 ? s.batch : Math.max(0, Math.floor(((player.t - WEIGHTS_SHARE) / (1 - WEIGHTS_SHARE)) * s.batch + 1e-6));
+  const live = p.budgetAt(s.tokens, shown);
   const { budget } = p;
   const contexts = CONTEXTS.filter((c) => c <= p.model.maxContextLength);
   const weightsFit = p.weights + p.reserve <= p.gpuBytes;
-  const fill = () => set({ batch: Math.max(1, Math.min(64, budget.maxBatch)) });
+  const fill = () => load(Math.max(1, Math.min(64, budget.maxBatch)));
 
   const steps: LessonStep[] = [
     {
@@ -88,10 +104,10 @@ export function GpuMemoryPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "1 request", run: () => set({ batch: 1 }), on: s.batch === 1 },
-        { label: "8 requests", run: () => set({ batch: 8 }), on: s.batch === 8 },
+        { label: "1 request", run: () => load(1), on: s.batch === 1 },
+        { label: "8 requests", run: () => load(8), on: s.batch === 8 },
         { label: "Fill the GPU", run: fill, on: s.batch === budget.maxBatch },
-        { label: "One too many", run: () => set({ batch: Math.min(64, budget.maxBatch + 1) }), on: s.batch === budget.maxBatch + 1 },
+        { label: "One too many", run: () => load(Math.min(64, budget.maxBatch + 1)), on: s.batch === budget.maxBatch + 1 },
       ],
       watch: "The bar reaching the GPU's limit, and the red overflow when one more request is added.",
     },
@@ -198,7 +214,16 @@ export function GpuMemoryPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="GPU memory">
-              <MemoryBar s={s} plan={p} />
+              <PlayerBar player={player} label="Load the GPU">
+                {loaded < 1 ? (
+                  "Loading the weights. Every request shares them."
+                ) : (
+                  <>
+                    <b>{shown}</b> of {s.batch} request{s.batch === 1 ? "" : "s"} loaded, each with its own KV cache{live.fits ? "." : ". That is more than the GPU can hold."}
+                  </>
+                )}
+              </PlayerBar>
+              <MemoryBar s={s} plan={p} batch={shown} live={live} loaded={loaded} />
               <dl className="viz-stats">
                 <div>
                   <dt>Weights</dt>
@@ -212,11 +237,11 @@ export function GpuMemoryPage({ tab }: { tab: string | null }) {
                   <dt>Requests that fit</dt>
                   <dd>{weightsFit ? n(budget.maxBatch) : "0"}</dd>
                 </div>
-                <div data-status={budget.fits ? undefined : "bad"}>
-                  <dt>{budget.fits ? "Free" : "Over by"}</dt>
+                <div data-status={live.fits ? undefined : "bad"}>
+                  <dt>{live.fits ? "Free" : "Over by"}</dt>
                   <dd>
-                    {budget.fits ? "✓ " : "✕ "}
-                    {gib(Math.abs(budget.freeBytes))}
+                    {live.fits ? "✓ " : "✕ "}
+                    {gib(Math.abs(live.freeBytes))}
                   </dd>
                 </div>
               </dl>
@@ -282,13 +307,13 @@ type Plan = ReturnType<typeof plan>;
 
 /* ── The GPU as one bar ──────────────────────────────────────────────── */
 
-function MemoryBar({ s, plan: p }: { s: State; plan: Plan }) {
+function MemoryBar({ s, plan: p, batch, live: budget, loaded }: { s: State; plan: Plan; batch: number; live: Plan["budget"]; loaded: number }) {
   const tip = useTooltip();
   const W = 720;
   const X = 10;
   const span = W - 2 * X;
-  const { budget } = p;
-  const extent = Math.max(p.gpuBytes, budget.usedBytes);
+  // The scale is set by the finished picture, so it holds still while requests load.
+  const extent = Math.max(p.gpuBytes, p.budget.usedBytes);
   const px = (bytes: number) => (bytes / extent) * span;
   const limit = X + px(p.gpuBytes);
   const kvW = px(p.kv);
@@ -301,17 +326,17 @@ function MemoryBar({ s, plan: p }: { s: State; plan: Plan }) {
   return (
     <div className="viz-figure" ref={tip.hostRef}>
       <h2 className="viz-figure-title">
-        {s.gpu} GiB GPU · {p.model.name} · {s.batch} request{s.batch === 1 ? "" : "s"} of {n(s.tokens)} tokens
+        {s.gpu} GiB GPU · {p.model.name} · {batch} request{batch === 1 ? "" : "s"} of {n(s.tokens)} tokens
       </h2>
       <ul className="viz-legend">
         <li data-key="weights">Weights {gib(p.weights)}</li>
         <li data-key="kv">
-          KV cache {s.batch} × {formatBytes(p.kv)} = {gib(budget.kvBytes)}
+          KV cache {batch} × {formatBytes(p.kv)} = {gib(budget.kvBytes)}
         </li>
         <li data-key="reserve">Reserve {gib(p.reserve)}</li>
         {budget.fits ? <li data-key="free">Free {gib(budget.freeBytes)}</li> : null}
       </ul>
-      <svg viewBox={`0 0 ${W} 128`} role="img" aria-label={`GPU memory: weights ${gib(p.weights)}, KV cache ${gib(budget.kvBytes)} for ${s.batch} requests, reserve ${gib(p.reserve)}. ${budget.fits ? `Fits with ${gib(budget.freeBytes)} free.` : `Does not fit: over by ${gib(-budget.freeBytes)}.`}`}>
+      <svg className="gpu-bar" data-rest={loaded === 1 && batch === s.batch ? "" : undefined} viewBox={`0 0 ${W} 128`} role="img" aria-label={`GPU memory: weights ${gib(p.weights)}, KV cache ${gib(budget.kvBytes)} for ${batch} requests, reserve ${gib(p.reserve)}. ${budget.fits ? `Fits with ${gib(budget.freeBytes)} free.` : `Does not fit: over by ${gib(-budget.freeBytes)}.`}`}>
         <defs>
           <pattern id="mem-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <path className="viz-hatch" data-strong="" d="M0 0 V6" />
@@ -319,19 +344,19 @@ function MemoryBar({ s, plan: p }: { s: State; plan: Plan }) {
         </defs>
         <rect className="mem-gpu" x={X} y={Y} width={px(p.gpuBytes)} height={H} />
         <g onPointerMove={tip.show(`Weights · ${gib(p.weights)} · loaded once, shared by every request`)} onPointerLeave={tip.hide}>
-          <rect className="mem-weights" x={X} y={Y} width={Math.max(0, px(p.weights) - 2)} height={H} />
-          {px(p.weights) > 96 ? (
+          <rect className="mem-weights" x={X} y={Y} width={Math.max(0, px(p.weights) * loaded - 2)} height={H} />
+          {px(p.weights) * loaded > 96 ? (
             <text className="mem-text" x={X + 10} y={Y + 32}>
               WEIGHTS
             </text>
           ) : null}
         </g>
         {separate ? (
-          Array.from({ length: s.batch }, (_, i) => (
-            <rect key={i} className="mem-kv" x={kvStart + i * kvW} y={Y} width={Math.max(1, kvW - 2)} height={H} onPointerMove={tip.show(`Request ${i + 1} of ${s.batch} · KV cache ${formatBytes(p.kv)}`)} onPointerLeave={tip.hide} />
+          Array.from({ length: batch }, (_, i) => (
+            <rect key={i} className="mem-kv" x={kvStart + i * kvW} y={Y} width={Math.max(1, kvW - 2)} height={H} onPointerMove={tip.show(`Request ${i + 1} of ${batch} · KV cache ${formatBytes(p.kv)}`)} onPointerLeave={tip.hide} />
           ))
         ) : (
-          <rect className="mem-kv" x={kvStart} y={Y} width={Math.max(1, px(budget.kvBytes) - 2)} height={H} onPointerMove={tip.show(`${s.batch} requests · KV cache ${gib(budget.kvBytes)} in total`)} onPointerLeave={tip.hide} />
+          <rect className="mem-kv" x={kvStart} y={Y} width={Math.max(0, px(budget.kvBytes) - 2)} height={H} onPointerMove={tip.show(`${batch} requests · KV cache ${gib(budget.kvBytes)} in total`)} onPointerLeave={tip.hide} />
         )}
         {p.reserve > 0 ? (
           <rect className="mem-reserve" x={reserveStart} y={Y} width={Math.max(1, px(p.reserve) - 2)} height={H} onPointerMove={tip.show(`Reserve · ${gib(p.reserve)} · kept free for activations and overhead`)} onPointerLeave={tip.hide} />

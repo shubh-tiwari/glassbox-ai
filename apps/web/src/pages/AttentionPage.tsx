@@ -3,6 +3,7 @@ import { attend, handBuiltHead, type HeadKind } from "@glassbox/inference-core";
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { resolveCompute } from "../study/StageView";
@@ -39,16 +40,23 @@ interface State {
 
 export function AttentionPage({ tab }: { tab: string | null }) {
   const [s, setS] = React.useState<State>({ sentence: "cat", head: "previous", strength: 6, causal: true, at: 5 });
-  const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
   const { words, ids } = SENTENCES[s.sentence];
   const T = words.length;
+  const player = usePlayer(T * 1.5);
+  const set = (patch: Partial<State>) => {
+    setS((prev) => ({ ...prev, ...patch }));
+    player.finish();
+  };
+  // While it plays, every token takes its turn to read; afterwards the chosen one is shown.
+  const touring = player.t < 1;
+  const at = touring ? Math.floor(player.t * T) : s.at;
 
   const result = React.useMemo(() => {
     const { q, k } = handBuiltHead(s.head, ids, s.strength, DIM);
     const identity = ids.map((_, i) => ids.map((_, j) => (i === j ? 1 : 0)));
     return { ...attend(q, k, identity, s.causal), q, k };
   }, [s.head, s.strength, s.causal, ids]);
-  const row = result.weights[s.at]!;
+  const row = result.weights[at]!;
   const mix = row
     .map((w, j) => ({ w, j }))
     .filter((x) => x.w >= 0.005)
@@ -172,9 +180,12 @@ export function AttentionPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="Attention pattern">
-              <AttentionFigure words={words} weights={result.weights} scores={result.scores} at={s.at} causal={s.causal} onPick={(at) => set({ at })} />
-              <p className="viz-caption" aria-live="polite">
-                Output for “{words[s.at]}” (token {s.at + 1}) = {mix.map((x, n) => `${n ? " + " : ""}${pct(x.w)} “${words[x.j]}”${words.filter((w) => w === words[x.j]).length > 1 ? ` (token ${x.j + 1})` : ""}`).join("")}
+              <PlayerBar player={player} label="Read the sentence">
+                Token <b>{at + 1}</b> of {T}, “{words[at]}”, reads. {touring ? "Each one gets its own row in the grid." : "Click any token to see what it reads."}
+              </PlayerBar>
+              <AttentionFigure words={words} weights={result.weights} scores={result.scores} at={at} touring={touring} causal={s.causal} onPick={(at) => set({ at })} />
+              <p className="viz-caption" data-tall="" aria-live={player.playing ? "off" : "polite"}>
+                Output for “{words[at]}” (token {at + 1}) = {mix.map((x, n) => `${n ? " + " : ""}${pct(x.w)} “${words[x.j]}”${words.filter((w) => w === words[x.j]).length > 1 ? ` (token ${x.j + 1})` : ""}`).join("")}
               </p>
             </section>
 
@@ -184,7 +195,7 @@ export function AttentionPage({ tab }: { tab: string | null }) {
           <div className="below">
             <section className="panel" aria-labelledby="row-title">
               <h2 id="row-title">
-                How the row for “{words[s.at]}” is computed <span className="tag">calculated</span>
+                How the row for “{words[at]}” is computed <span className="tag">calculated</span>
               </h2>
               <table className="viz-table">
                 <thead>
@@ -197,8 +208,8 @@ export function AttentionPage({ tab }: { tab: string | null }) {
                 </thead>
                 <tbody>
                   {words.map((word, j) => {
-                    const hidden = s.causal && j > s.at;
-                    const dot = result.q[s.at]!.reduce((sum, x, d) => sum + x * result.k[j]![d]!, 0);
+                    const hidden = s.causal && j > at;
+                    const dot = result.q[at]!.reduce((sum, x, d) => sum + x * result.k[j]![d]!, 0);
                     return (
                       <tr key={j} data-hidden={hidden ? "" : undefined}>
                         <th scope="row">
@@ -246,7 +257,7 @@ const ROW = 44;
 const TOKENS_Y = 88;
 const GRID_Y = 160;
 
-function AttentionFigure({ words, weights, scores, at, causal, onPick }: { words: readonly string[]; weights: number[][]; scores: number[][]; at: number; causal: boolean; onPick: (i: number) => void }) {
+function AttentionFigure({ words, weights, scores, at, touring, causal, onPick }: { words: readonly string[]; weights: number[][]; scores: number[][]; at: number; touring: boolean; causal: boolean; onPick: (i: number) => void }) {
   const T = words.length;
   const tip = useTooltip();
   const cx = (j: number) => X0 + j * COL;
@@ -265,13 +276,22 @@ function AttentionFigure({ words, weights, scores, at, causal, onPick }: { words
           “{words[at]}” READS FROM
         </text>
         {/* arcs from the selected token to each token it reads */}
+        <g key={`${at} ${words.join(" ")} ${row.map((w) => w.toFixed(1)).join(" ")}`}>
         {row.map((w, j) => {
           if (w < 0.005) return null;
           const style = { strokeWidth: 1 + w * 7, opacity: 0.3 + 0.7 * w };
           if (j === at) return <circle key={j} className="viz-arc" cx={cx(j)} cy={TOKENS_Y - 13} r={11} style={style} />;
           const lift = 26 + Math.abs(at - j) * 11;
-          return <path key={j} className="viz-arc" d={`M${cx(at)} ${TOKENS_Y - 2} Q ${(cx(at) + cx(j)) / 2} ${TOKENS_Y - 2 - lift} ${cx(j)} ${TOKENS_Y - 2}`} style={style} />;
+          const curve = (from: number, to: number) => `M${cx(from)} ${TOKENS_Y - 2} Q ${(cx(at) + cx(j)) / 2} ${TOKENS_Y - 2 - lift} ${cx(to)} ${TOKENS_Y - 2}`;
+          return (
+            <React.Fragment key={j}>
+              <path className="viz-arc" data-grow="" pathLength={1} d={curve(at, j)} style={style} />
+              {/* what is read flows back to the reader */}
+              <circle className="viz-flow" r={2.5 + 4 * w} style={{ offsetPath: `path("${curve(j, at)}")` }} />
+            </React.Fragment>
+          );
         })}
+        </g>
         {/* the sentence; these boxes are also the grid's column headings */}
         {words.map((word, j) => (
           <g key={j} className="viz-token" data-on={j === at ? "" : undefined} data-dim={row[j]! < 0.005 && j !== at ? "" : undefined} role="button" tabIndex={0} aria-label={`Read the row for ${word}, token ${j + 1}`} onClick={() => onPick(j)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onPick(j))}>
@@ -288,7 +308,7 @@ function AttentionFigure({ words, weights, scores, at, causal, onPick }: { words
           EVERY TOKEN'S ROW
         </text>
         {words.map((word, i) => (
-          <g key={i}>
+          <g key={i} className="viz-row" data-ahead={touring && i > at ? "" : undefined}>
             <text className="viz-row-label" data-on={i === at ? "" : undefined} x={X0 - 56} y={GRID_Y + i * ROW + 25} textAnchor="end">
               {word}
             </text>

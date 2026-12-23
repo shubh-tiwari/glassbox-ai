@@ -3,6 +3,7 @@ import { buildIndex, rank, retrieve, terms } from "@glassbox/inference-core";
 import expected from "../../../../practice/06-memory-retrieval/expected.json";
 import { Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
+import { PlayerBar, useGlide, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { agentStage } from "../study/agents";
@@ -14,6 +15,11 @@ const MEMORIES: readonly string[] = expected.memories;
 const INDEX = buildIndex(MEMORIES);
 const SAMPLES = ["How do I run the tests?", "Which database does staging use?", "When can I deploy?", "Where do I leave my automobile?"];
 
+/** Seconds for scoring one note, for sorting them, and for putting one in the prompt. */
+const SCORING = 0.35;
+const SORTING = 1.1;
+const TAKING = 0.7;
+
 interface State {
   query: string;
   k: number;
@@ -22,11 +28,29 @@ interface State {
 
 export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
   const [s, setS] = React.useState<State>({ query: SAMPLES[0]!, k: 3, min: 0 });
-  const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
   const hits = rank(INDEX, s.query);
   const used = new Set(retrieve(INDEX, s.query, s.k, s.min).map((h) => h.doc));
   const queryTerms = [...new Set(terms(s.query))];
   const known = queryTerms.filter((t) => INDEX.idf.has(t));
+  const player = usePlayer(MEMORIES.length * SCORING + SORTING + used.size * TAKING + 0.2);
+  const set = (patch: Partial<State>) => {
+    setS((prev) => ({ ...prev, ...patch }));
+    player.finish();
+  };
+  /** A new example question is searched step by step; anything else shows its result at once. */
+  const ask = (patch: Partial<State> & { query: string }) => {
+    setS((prev) => ({ ...prev, ...patch }));
+    if (patch.query === s.query) player.finish();
+    else player.show(0, 1);
+  };
+  const clock = player.t >= 1 ? Infinity : player.t * (MEMORIES.length * SCORING + SORTING + used.size * TAKING + 0.2);
+  const scored = Math.min(MEMORIES.length, Math.floor(clock / SCORING));
+  const sorted = clock >= MEMORIES.length * SCORING + 0.3;
+  const kept = hits.filter((h) => used.has(h.doc));
+  const taken = Math.min(kept.length, Math.max(0, Math.floor((clock - MEMORIES.length * SCORING - SORTING) / TAKING + 1)));
+  const inPrompt = new Set(kept.slice(0, taken).map((h) => h.doc));
+  const rows = sorted ? hits : [...hits].sort((a, b) => a.doc - b.doc);
+  const list = useGlide<HTMLOListElement>(rows.map((h) => h.doc).join(" "));
   const matching = hits.filter((h) => h.score > 0).length;
 
   const steps: LessonStep[] = [
@@ -41,7 +65,7 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
           <p>If the search misses the right note, the model never sees it.</p>
         </>
       ),
-      tries: SAMPLES.slice(0, 3).map((query) => ({ label: query, run: () => set({ query, k: 3, min: 0 }), on: s.query === query })),
+      tries: SAMPLES.slice(0, 3).map((query) => ({ label: query, run: () => ask({ query, k: 3, min: 0 }), on: s.query === query })),
       watch: "The notes reorder by score. Those marked “in prompt” are what the model gets.",
     },
     {
@@ -56,8 +80,8 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "database", run: () => set({ query: "database", k: 3, min: 0 }), on: s.query === "database" },
-        { label: "staging database", run: () => set({ query: "staging database", k: 3, min: 0 }), on: s.query === "staging database" },
+        { label: "database", run: () => ask({ query: "database", k: 3, min: 0 }), on: s.query === "database" },
+        { label: "staging database", run: () => ask({ query: "staging database", k: 3, min: 0 }), on: s.query === "staging database" },
       ],
       watch: "With “staging” added, the staging note pulls well ahead of the backup note.",
     },
@@ -73,8 +97,8 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "An exact copy", run: () => set({ query: MEMORIES[6]!, k: 3, min: 0 }), on: s.query === MEMORIES[6] },
-        { label: "One word from it", run: () => set({ query: "British", k: 3, min: 0 }), on: s.query === "British" },
+        { label: "An exact copy", run: () => ask({ query: MEMORIES[6]!, k: 3, min: 0 }), on: s.query === MEMORIES[6] },
+        { label: "One word from it", run: () => ask({ query: "British", k: 3, min: 0 }), on: s.query === "British" },
       ],
       watch: "The exact copy scores 1.00. A single matching word scores much less.",
     },
@@ -89,9 +113,9 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "k = 1", run: () => set({ query: SAMPLES[0]!, k: 1, min: 0 }), on: s.k === 1 },
-        { label: "k = 3", run: () => set({ query: SAMPLES[0]!, k: 3, min: 0 }), on: s.k === 3 && s.min === 0 },
-        { label: "k = 3, score ≥ 0.3", run: () => set({ query: SAMPLES[0]!, k: 3, min: 0.3 }), on: s.min === 0.3 },
+        { label: "k = 1", run: () => ask({ query: SAMPLES[0]!, k: 1, min: 0 }), on: s.k === 1 },
+        { label: "k = 3", run: () => ask({ query: SAMPLES[0]!, k: 3, min: 0 }), on: s.k === 3 && s.min === 0 },
+        { label: "k = 3, score ≥ 0.3", run: () => ask({ query: SAMPLES[0]!, k: 3, min: 0.3 }), on: s.min === 0.3 },
       ],
       watch: "The backup note matches only on “run”. It is noise here, and the minimum score removes it.",
     },
@@ -109,8 +133,8 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "automobile", run: () => set({ query: SAMPLES[3]!, k: 3, min: 0 }), on: s.query === SAMPLES[3] },
-        { label: "car", run: () => set({ query: "Where do I leave my car?", k: 3, min: 0 }), on: s.query === "Where do I leave my car?" },
+        { label: "automobile", run: () => ask({ query: SAMPLES[3]!, k: 3, min: 0 }), on: s.query === SAMPLES[3] },
+        { label: "car", run: () => ask({ query: "Where do I leave my car?", k: 3, min: 0 }), on: s.query === "Where do I leave my car?" },
       ],
       watch: "“automobile” finds nothing; “car” finds the parking note.",
     },
@@ -146,7 +170,7 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
                 </div>
                 <div className="tries" data-stack="">
                   {SAMPLES.map((query) => (
-                    <button key={query} type="button" className="try" aria-pressed={s.query === query} onClick={() => set({ query })}>
+                    <button key={query} type="button" className="try" aria-pressed={s.query === query} onClick={() => ask({ query })}>
                       {query}
                     </button>
                   ))}
@@ -158,6 +182,19 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="Retrieval results">
+              <PlayerBar player={player} label="Search the notes">
+                {!sorted ? (
+                  <>
+                    Scoring note <b>{Math.min(MEMORIES.length, scored + 1)}</b> of {MEMORIES.length}: how many of the question's words does it share?
+                  </>
+                ) : taken < kept.length ? (
+                  "Sorted by score. The best go into the prompt."
+                ) : (
+                  <>
+                    <b>{kept.length}</b> of {MEMORIES.length} notes reached the prompt.
+                  </>
+                )}
+              </PlayerBar>
               <div className="viz-figure">
                 <label className="viz-figure-title" htmlFor="memory-query">
                   Ask the memory store
@@ -176,21 +213,24 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
               </div>
               <div className="viz-figure">
                 <h2 className="viz-figure-title">
-                  Twelve notes, best match first <span className="tag">calculated</span>
+                  Twelve notes, {sorted ? "best match first" : "in the order they were saved"} <span className="tag">calculated</span>
                 </h2>
-                <ol className="memory-list">
-                  {hits.map((hit) => (
-                    <li key={hit.doc} data-used={used.has(hit.doc) ? "" : undefined} data-zero={hit.score === 0 ? "" : undefined}>
+                <ol className="memory-list" ref={list}>
+                  {rows.map((hit) => {
+                    const seen = sorted || hit.doc < scored;
+                    return (
+                    <li key={hit.doc} data-key={hit.doc} data-used={inPrompt.has(hit.doc) ? "" : undefined} data-now={!sorted && hit.doc === scored ? "" : undefined} data-zero={seen && hit.score === 0 ? "" : undefined}>
                       <span className="memory-text">
-                        <Marked text={MEMORIES[hit.doc]!} matched={hit.matched} />
+                        <Marked text={MEMORIES[hit.doc]!} matched={seen ? hit.matched : []} />
                       </span>
                       <span className="viz-meter">
-                        <span style={{ width: `${hit.score * 100}%` }} />
+                        <span style={{ width: `${seen ? hit.score * 100 : 0}%` }} />
                       </span>
-                      <span className="memory-score">{hit.score.toFixed(2)}</span>
-                      <span className="memory-state">{used.has(hit.doc) ? "✓ in prompt" : hit.score === 0 ? "no match" : "left out"}</span>
+                      <span className="memory-score">{seen ? hit.score.toFixed(2) : ""}</span>
+                      <span className="memory-state">{!seen ? "" : inPrompt.has(hit.doc) ? "✓ in prompt" : hit.score === 0 ? "no match" : used.has(hit.doc) || !sorted ? "match" : "left out"}</span>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ol>
               </div>
             </section>
@@ -206,9 +246,11 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
             <section className="panel" aria-labelledby="mem-prompt">
               <h2 id="mem-prompt">What the model receives</h2>
               <pre className="prompt-box">
-                {used.size
-                  ? `Relevant notes:\n${hits.filter((h) => used.has(h.doc)).map((h) => `- ${MEMORIES[h.doc]}`).join("\n")}\n\nQuestion: ${s.query}`
-                  : `Question: ${s.query}`}
+                {kept.length ? "Relevant notes:\n" : null}
+                {kept.map((h) => (
+                  <span key={h.doc} data-in={inPrompt.has(h.doc) ? "" : undefined}>{`- ${MEMORIES[h.doc]}\n`}</span>
+                ))}
+                {`${kept.length ? "\n" : ""}Question: ${s.query}`}
               </pre>
               <p className="note">
                 {used.size ? `${used.size} of ${MEMORIES.length} notes included; ${matching - used.size} more matched but were left out.` : "No notes reach the prompt. The model has to answer without memory, or say it does not know."}

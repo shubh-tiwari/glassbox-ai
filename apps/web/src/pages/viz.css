@@ -350,3 +350,30 @@ label.viz-figure-title { display: block; }
 .slot-now path { stroke: var(--anatomy-strong); stroke-width: 1.4; }
 .slot-now rect { fill: var(--anatomy-page); stroke: var(--anatomy-hi); }
 .slot-now text { font: 600 10px var(--anatomy-mono); fill: var(--anatomy-strong); }
+
+/* ── things that arrive one by one ── */
+.draw-ball { fill: var(--data-2); }
+.drawn { min-height: 122px; align-content: flex-start; }
+.viz-caption[data-tall] { min-height: 3.1em; }
+.viz-row { transition: opacity .3s; }
+.viz-row[data-ahead] { opacity: .12; }
+.viz-flow { fill: var(--data-1); opacity: 0; offset-rotate: 0deg; }
+.memory-list .viz-meter span { transition: width .3s var(--anatomy-ease); }
+.memory-list li { position: relative; background: var(--anatomy-card); }
+.memory-list li[data-used] { background: color-mix(in srgb, var(--anatomy-mid) 12%, var(--anatomy-card)); }
+.memory-list li[data-now] { box-shadow: inset 2px 0 0 var(--data-1); }
+.prompt-box span { opacity: 0; transition: opacity .4s, color .9s; color: var(--data-1); }
+.prompt-box span[data-in] { opacity: 1; color: inherit; }
+.eval-tasks { stroke: var(--anatomy-mid); fill: none; }
+.eval-tasks[data-failed] { stroke: var(--anatomy-red); }
+.viz-legend li[data-key="fails"]::before { width: 3px; height: 11px; background: var(--anatomy-red); }
+@media (prefers-reduced-motion: no-preference) {
+  .viz-arc[data-grow] { stroke-dasharray: 1; animation: arc-grow .45s ease-out; }
+  .viz-flow { animation: arc-flow .6s .4s ease-in; }
+  .gpu-bar .mem-kv { animation: mem-land .28s ease-out; }
+  .gpu-bar[data-rest] rect { transition: x .35s var(--anatomy-ease), width .35s var(--anatomy-ease); }
+}
+@keyframes arc-grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes arc-flow { from { offset-distance: 0%; opacity: 1; } to { offset-distance: 100%; opacity: 1; } }
+@keyframes mem-land { from { transform: translateY(-34px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .viz-row, .prompt-box span, .memory-list .viz-meter span { transition: none; } }

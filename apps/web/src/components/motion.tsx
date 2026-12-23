@@ -68,15 +68,36 @@ export function usePlayer(seconds: number): Player {
   }, [t, goal]);
 }
 
+/**
+ * Rows glide to their new place when the order changes. Put `ref` on the list and `data-key` on each row;
+ * `order` is any string that changes with the order.
+ */
+export function useGlide<T extends HTMLElement>(order: string): React.RefObject<T | null> {
+  const ref = React.useRef<T>(null);
+  const tops = React.useRef(new Map<string, number>());
+  React.useLayoutEffect(() => {
+    const next = new Map<string, number>();
+    for (const row of (ref.current?.children ?? []) as Iterable<HTMLElement>) {
+      const key = row.dataset.key ?? "";
+      const was = tops.current.get(key);
+      const top = row.offsetTop;
+      if (was !== undefined && was !== top && !reducedMotion()) row.animate([{ transform: `translateY(${was - top}px)` }, { transform: "none" }], { duration: 550, easing: "cubic-bezier(.32,.72,0,1)" });
+      next.set(key, top);
+    }
+    tops.current = next;
+  }, [order]);
+  return ref;
+}
+
 /** Play, pause, replay and scrub. `children` says what the reader is looking at right now. */
-export function PlayerBar({ player, label, children }: { player: Player; label: string; children: React.ReactNode }) {
+export function PlayerBar({ player, label, disabled = false, children }: { player: Player; label: string; disabled?: boolean; children: React.ReactNode }) {
   const { t, playing } = player;
   return (
     <div className="player" ref={player.ref} role="group" aria-label={label}>
-      <button type="button" className="try" onClick={() => (playing ? player.pause() : player.play())}>
+      <button type="button" className="try" disabled={disabled} onClick={() => (playing ? player.pause() : player.play())}>
         {playing ? "Pause" : t >= 1 ? "Replay" : "Play"}
       </button>
-      <input type="range" min={0} max={1000} value={Math.round(t * 1000)} aria-label={`${label}: position`} aria-valuetext={`${Math.round(t * 100)}%`} onChange={(e) => player.seek(Number(e.target.value) / 1000)} />
+      <input type="range" disabled={disabled} min={0} max={1000} value={Math.round(t * 1000)} aria-label={`${label}: position`} aria-valuetext={`${Math.round(t * 100)}%`} onChange={(e) => player.seek(Number(e.target.value) / 1000)} />
       <p>{children}</p>
     </div>
   );

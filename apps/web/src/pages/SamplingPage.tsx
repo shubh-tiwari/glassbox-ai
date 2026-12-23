@@ -4,6 +4,7 @@ import expected from "../../../../practice/03-sampling/expected.json";
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { resolveCompute } from "../study/StageView";
@@ -30,12 +31,26 @@ interface State {
   p: number;
   /** How many random numbers have been drawn. The numbers themselves depend only on the seed. */
   draws: number;
+  /** Draws made before the last press: the player shows the ones after it. */
+  from: number;
   seed: number;
 }
 
 export function SamplingPage({ tab }: { tab: string | null }) {
-  const [s, setS] = React.useState<State>({ prompt: "sure", temperature: 1, k: 10, p: 1, draws: 0, seed: 1 });
-  const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
+  const [s, setS] = React.useState<State>({ prompt: "sure", temperature: 1, k: 10, p: 1, draws: 100, from: 0, seed: 1 });
+  const added = s.draws - s.from;
+  const player = usePlayer(added <= 1 ? 1.2 : 10);
+  /** New draws are played. Any other change recomputes every draw at once. */
+  const set = (patch: Partial<State>) => {
+    const next = { ...s, ...patch };
+    const plays = next.draws > 0 && (next.seed !== s.seed || next.draws > s.draws);
+    setS({ ...next, from: next.seed !== s.seed ? 0 : plays ? s.draws : Math.min(s.from, next.draws) });
+    if (plays) player.show(0, 1);
+    else player.finish();
+  };
+  // Slow at first, so single draws can be followed, then faster.
+  const drawn = player.t >= 1 ? s.draws : s.from + added * (added > 1 ? player.t ** 2 : player.t);
+  const shown = Math.floor(drawn);
   const { prompt, tokens, logits } = PROMPTS[s.prompt];
 
   const before = softmax(logits, s.temperature);
@@ -44,10 +59,12 @@ export function SamplingPage({ tab }: { tab: string | null }) {
   const entropy = entropyBits(probs);
 
   // The same random numbers are reused when a setting changes, so the only thing that moves is the distribution.
-  const us = React.useMemo(() => {
+  const all = React.useMemo(() => {
     const random = seededRandom(s.seed);
     return Array.from({ length: s.draws }, () => random());
   }, [s.seed, s.draws]);
+  const us = all.slice(0, shown);
+  const falling = shown < s.draws ? { u: all[shown]!, f: drawn - shown } : null;
   const picks = us.map((u) => sampleIndex(probs, u));
   const counts = tokens.map((_, i) => picks.filter((x) => x === i).length);
   const lastU = us.length ? us[us.length - 1]! : null;
@@ -182,6 +199,15 @@ export function SamplingPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="Next-token probabilities">
+              <PlayerBar player={player} label="Draw tokens" disabled={s.draws === 0}>
+                {s.draws === 0 ? (
+                  "Press “Draw 1” or “Draw 100” to pick tokens."
+                ) : (
+                  <>
+                    <b>{shown.toLocaleString("en-US")}</b> of {s.draws.toLocaleString("en-US")} tokens drawn. The more you draw, the closer the marks get to the bars.
+                  </>
+                )}
+              </PlayerBar>
               <div className="viz-figure">
                 <h2 className="viz-figure-title">
                   Next token after “{prompt}” <span className="tag">calculated</span>
@@ -189,7 +215,7 @@ export function SamplingPage({ tab }: { tab: string | null }) {
                 <ul className="viz-legend">
                   <li data-key="after">after top-k and top-p</li>
                   <li data-key="before">before the cut</li>
-                  {s.draws ? <li data-key="seen">share of {s.draws.toLocaleString("en-US")} draws</li> : null}
+                  {s.draws ? <li data-key="seen">share of the draws so far</li> : null}
                 </ul>
                 <ol className="prob-bars">
                   {tokens.map((token, i) => (
@@ -199,7 +225,7 @@ export function SamplingPage({ tab }: { tab: string | null }) {
                       <span className="prob-track">
                         <span className="prob-before" style={{ width: pct(before[i]!, 2) }} />
                         <span className="prob-after" style={{ width: pct(probs[i]!, 2) }} />
-                        {s.draws ? <span className="prob-seen" style={{ left: pct(counts[i]! / s.draws, 2) }} /> : null}
+                        {s.draws ? <span className="prob-seen" style={{ left: pct(counts[i]! / Math.max(1, shown), 2) }} /> : null}
                       </span>
                       <span className="prob-value">{probs[i] === 0 ? "removed" : pct(probs[i]!)}</span>
                       {s.draws ? <span className="prob-count">{counts[i]}×</span> : null}
@@ -209,7 +235,7 @@ export function SamplingPage({ tab }: { tab: string | null }) {
                 <p className="viz-axis-text">Columns: token, logit, probability{s.draws ? ", times drawn" : ""}. Bars run from 0 to 100%.</p>
               </div>
 
-              <DrawLine tokens={tokens} probs={probs} us={us} lastU={lastU} lastPick={lastPick} />
+              <DrawLine tokens={tokens} probs={probs} us={us} lastU={lastU} lastPick={lastPick} falling={falling} />
 
               <dl className="viz-stats">
                 <div>
@@ -260,7 +286,7 @@ export function SamplingPage({ tab }: { tab: string | null }) {
             </section>
             <section className="panel" aria-labelledby="sampling-seq">
               <h2 id="sampling-seq">What was drawn</h2>
-              {picks.length ? (
+              {s.draws ? (
                 <>
                   <p className="drawn">
                     {picks.slice(-40).map((i, n) => (
@@ -270,7 +296,7 @@ export function SamplingPage({ tab }: { tab: string | null }) {
                     ))}
                   </p>
                   <p className="note">
-                    {picks.length > 40 ? `The last 40 of ${picks.length.toLocaleString("en-US")} draws. ` : ""}Each is an independent pick for the same position, not a sentence. Outlined: tokens with under
+                    {s.draws > 40 ? "The last 40 draws. " : ""}Each is an independent pick for the same position, not a sentence. Outlined: tokens with under
                     5% probability. Change a setting and these are recomputed from the same random numbers.
                   </p>
                 </>
@@ -287,7 +313,7 @@ export function SamplingPage({ tab }: { tab: string | null }) {
 
 /* ── The draw: probabilities laid end to end from 0 to 1 ──────────────── */
 
-function DrawLine({ tokens, probs, us, lastU, lastPick }: { tokens: readonly string[]; probs: readonly number[]; us: readonly number[]; lastU: number | null; lastPick: number | null }) {
+function DrawLine({ tokens, probs, us, lastU, lastPick, falling }: { tokens: readonly string[]; probs: readonly number[]; us: readonly number[]; lastU: number | null; lastPick: number | null; falling: { u: number; f: number } | null }) {
   const tip = useTooltip();
   const W = 720;
   const X = 10;
@@ -328,6 +354,7 @@ function DrawLine({ tokens, probs, us, lastU, lastPick }: { tokens: readonly str
             </text>
           </g>
         ) : null}
+        {falling ? <circle className="draw-ball" cx={X + falling.u * span} cy={-4 + 38 * falling.f ** 2} r={5} /> : null}
         {[0, 0.25, 0.5, 0.75, 1].map((t) => (
           <text key={t} className="viz-axis-note" x={X + t * span} y={90} textAnchor={t === 0 ? "start" : t === 1 ? "end" : "middle"}>
             {t}

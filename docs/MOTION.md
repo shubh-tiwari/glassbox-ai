@@ -21,11 +21,11 @@ The home flow moves, and most pages inside do not. This is the plan for bringing
 - [x] MCP and A2A: messages cross the wire one at a time
 
 ## Round 2: things that arrive one by one
-- [ ] Sampling: tokens drop onto the bar and the counts build up
-- [ ] Attention: the reading token walks along the sentence
-- [ ] Memory retrieval: notes are scored, sorted, and the best slide into the prompt
-- [ ] GPU memory budget: requests load until the memory is full
-- [ ] Evals: test results arrive and the interval narrows
+- [x] Sampling: tokens drop onto the bar and the counts build up
+- [x] Attention: the reading token walks along the sentence
+- [x] Memory retrieval: notes are scored, sorted, and the best slide into the prompt
+- [x] GPU memory budget: requests load until the memory is full
+- [x] Evals: test results arrive and the interval narrows
 
 ## Round 3: systems under load
 - [ ] RAG system: questions flow through and drop out where they get lost
