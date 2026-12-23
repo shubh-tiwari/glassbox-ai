@@ -169,7 +169,6 @@ export function SftDpoPage({ tab }: { tab: string | null }) {
       route="sft-vs-dpo"
       tab={tab}
       name="SFT vs. DPO"
-      eyebrow="Fine-tuning · Visualizer"
       title="Show it good answers, or tell it which is better."
       lede="One prompt, “How do I reset my password?”, and six kinds of answer. Tune the model with examples, with comparisons, or with both, and see what each can and cannot teach."
       code={{

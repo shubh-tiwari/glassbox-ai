@@ -114,7 +114,6 @@ export function LoraPage({ tab }: { tab: string | null }) {
       route="lora"
       tab={tab}
       name="LoRA"
-      eyebrow="Fine-tuning · Visualizer"
       title="Change a huge matrix by training two thin ones."
       lede="LoRA freezes a model and learns only a small, low-rank change to it. See how much of a change a given rank can capture, then what that means for a real model's training memory."
       code={{

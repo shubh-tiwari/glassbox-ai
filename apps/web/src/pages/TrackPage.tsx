@@ -11,7 +11,6 @@ export interface TrackPageProps<C> {
   readonly ctx: C;
   /** Stage id from the address bar, if any. */
   readonly stage: string | null;
-  readonly eyebrow: string;
   readonly title: string;
   readonly lede: string;
   readonly controls: React.ReactNode;
@@ -20,7 +19,7 @@ export interface TrackPageProps<C> {
 }
 
 /** One track: its settings, its map, and the stage that is open. */
-export function TrackPage<C>({ track, order, ctx, stage, eyebrow, title, lede, controls, mapLabel, frameNote }: TrackPageProps<C>) {
+export function TrackPage<C>({ track, order, ctx, stage, title, lede, controls, mapLabel, frameNote }: TrackPageProps<C>) {
   const selected = track.stages.find((s) => s.id === stage) ?? track.stages.find((s) => s.id === order[0])!;
   const index = order.indexOf(selected.id);
   const shapes = React.useMemo(() => new Map(track.stages.map((s) => [s.id, s.shape(ctx)])), [track, ctx]);
@@ -35,7 +34,6 @@ export function TrackPage<C>({ track, order, ctx, stage, eyebrow, title, lede, c
   return (
     <>
       <header className="page-head">
-        <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="lede">{lede}</p>
       </header>

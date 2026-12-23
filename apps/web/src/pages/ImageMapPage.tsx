@@ -42,7 +42,6 @@ export function ImageMapPage({ stage }: { stage: string | null }) {
       order={IMAGE_ORDER}
       ctx={ctx}
       stage={stage}
-      eyebrow="Model architecture · Map · Image generation"
       title="From prompt to pixels: every stage of a diffusion model on one map."
       lede="Open a stage to see what it does, its sizes for the pipeline you choose, and the questions an interviewer asks about it. Three stages include a small diffusion model you can run and solve exactly."
       controls={controls}

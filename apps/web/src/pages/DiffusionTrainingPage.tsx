@@ -157,7 +157,6 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
       route="diffusion-training"
       tab={tab}
       name="Diffusion training"
-      eyebrow="Training · Visualizer"
       title="A diffusion model learns by guessing the noise it was given."
       lede="This one learns numbers instead of images, so you can see all of it at once. Train it in your browser and watch it discover that its data comes in two groups."
       code={{

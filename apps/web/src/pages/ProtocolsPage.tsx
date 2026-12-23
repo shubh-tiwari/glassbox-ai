@@ -121,7 +121,6 @@ export function ProtocolsPage({ tab }: { tab: string | null }) {
       route="agent-protocols"
       tab={tab}
       name="MCP and A2A"
-      eyebrow="AI agents · Visualizer"
       title="MCP gives an agent tools. A2A gives it colleagues."
       lede="Follow one request message by message, read the JSON that crosses the wire, and break it to see who notices."
       code={{

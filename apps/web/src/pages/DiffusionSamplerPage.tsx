@@ -133,7 +133,6 @@ export function DiffusionSamplerPage({ tab }: { tab: string | null }) {
       route="diffusion-sampler"
       tab={tab}
       name="Diffusion sampler"
-      eyebrow="Inference · Visualizer"
       title="An image model walks noise toward data, one step at a time."
       lede="Watch 260 random points follow the denoiser's directions to the data. Change the number of steps, the solver and the prompt, and see what each costs and gains."
       code={{

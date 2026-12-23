@@ -110,7 +110,6 @@ export function BatchingPage({ tab }: { tab: string | null }) {
       route="continuous-batching"
       tab={tab}
       name="Continuous batching"
-      eyebrow="Inference · Visualizer"
       title="Never let a slot wait for the slowest request."
       lede="The same 16 requests are served twice, on the same clock: once in fixed batches, once with slots that refill at every step. Change the traffic and see where the time goes."
       code={{

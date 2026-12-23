@@ -62,7 +62,6 @@ export function TextMapPage({ stage }: { stage: string | null }) {
       order={TEXT_ORDER}
       ctx={ctx}
       stage={stage}
-      eyebrow="Model architecture · Map · Text generation"
       title="From prompt to next token: every stage of an LLM on one map."
       lede="Open a stage to see what it does, its sizes for the model you choose, and the questions an interviewer asks about it. Switch between prefill and a decode step to see which shapes change."
       controls={controls}

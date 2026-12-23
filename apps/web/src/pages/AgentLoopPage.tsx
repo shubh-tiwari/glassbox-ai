@@ -155,7 +155,6 @@ export function AgentLoopPage({ tab }: { tab: string | null }) {
       route="agent-loop"
       tab={tab}
       name="Agent loop and context"
-      eyebrow="AI agents · Visualizer"
       title="An agent resends its whole history on every turn."
       lede="The model decides, the harness runs the tool, the result goes into the context, and the loop repeats. Step through a run to see the context grow, what each turn costs, and what caching and compaction change."
       code={{

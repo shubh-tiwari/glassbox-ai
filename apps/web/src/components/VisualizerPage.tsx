@@ -15,7 +15,6 @@ interface Props {
   route: string;
   tab: string | null;
   name: string;
-  eyebrow: string;
   title: string;
   lede: React.ReactNode;
   code: { title: string; body: React.ReactNode };
@@ -27,14 +26,13 @@ interface Props {
 }
 
 /** The frame every visualizer page shares: a heading and four tabs — Visualize, Learn, Code, Practice. */
-export function VisualizerPage({ route, tab: requested, name, eyebrow, title, lede, code, exercise, questions, compute = [], children }: Props) {
+export function VisualizerPage({ route, tab: requested, name, title, lede, code, exercise, questions, compute = [], children }: Props) {
   const tab = TAB_IDS.find((id) => id === requested) ?? "visualize";
   const tabs = TAB_IDS.map((id) => ({ id, label: TAB_LABEL[id], href: id === "visualize" ? `#/${route}` : `#/${route}/${id}` }));
   const dir = `practice/${exercise.folder}`;
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="lede">{lede}</p>
       </header>

@@ -71,7 +71,6 @@ export function PracticePage() {
   return (
     <>
       <header className="page-head">
-        <p className="eyebrow">Questions</p>
         <h1>Every question on the site, in one list.</h1>
         <p className="lede">Answer out loud before you reveal anything, then rate yourself. Your ratings stay in this browser. Each question links back to the page that explains it.</p>
       </header>

@@ -153,7 +153,6 @@ export function TrainerPage({ tab }: { tab: string | null }) {
       route="next-token-trainer"
       tab={tab}
       name="Next-token trainer"
-      eyebrow="Training · Visualizer"
       title="Watch a language model learn from four sentences."
       lede="This model is a table: one row per word, holding a score for every possible next word. It is trained live in your browser with the same loss and gradient large models use."
       code={{

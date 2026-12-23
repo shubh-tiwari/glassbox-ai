@@ -129,7 +129,6 @@ export function ServingStackPage({ tab }: { tab: string | null }) {
       route="serving-stack"
       tab={tab}
       name="LLM serving stack"
-      eyebrow="System design · Visualizer"
       title="Serve the same traffic for a quarter of the price."
       lede="Two minutes of requests flow through a gateway, a router and two groups of GPUs. Find the design that keeps everyone happy and costs the least."
       code={{

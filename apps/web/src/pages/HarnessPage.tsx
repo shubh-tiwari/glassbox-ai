@@ -145,7 +145,6 @@ export function HarnessPage({ tab }: { tab: string | null }) {
       route="agent-harness"
       tab={tab}
       name="Agent harness"
-      eyebrow="System design · Visualizer"
       title="The model is one box. The harness is the rest."
       lede="400 tasks go through this system. Tools fail and hang, workers crash, the model loops, and sometimes it tries something harmful. Add safeguards until every goal is met."
       code={{

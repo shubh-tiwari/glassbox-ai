@@ -1,4 +1,5 @@
 import * as React from "react";
+import { LessonEnd } from "./Path";
 
 export interface LessonStep {
   readonly title: string;
@@ -51,10 +52,11 @@ export function Lesson({ label, steps, onClose }: { label: string; steps: readon
             <button key={item.title} type="button" aria-label={`Step ${i + 1}: ${item.title}`} aria-current={i === at ? "step" : undefined} onClick={() => setAt(i)} />
           ))}
         </span>
-        <button type="button" data-primary="" onClick={() => (at === steps.length - 1 ? onClose() : setAt((i) => i + 1))}>
-          {at === steps.length - 1 ? "Done" : "Next →"}
+        <button type="button" data-primary="" onClick={() => setAt((i) => i + 1)} disabled={at === steps.length - 1}>
+          Next →
         </button>
       </nav>
+      {at === steps.length - 1 ? <LessonEnd /> : null}
     </aside>
   );
 }

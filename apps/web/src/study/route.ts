@@ -1,4 +1,5 @@
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 export interface Route {
   readonly page: string;
@@ -11,9 +12,21 @@ function parse(hash: string): Route {
   return { page, stage: stage || null };
 }
 
+/** The home page also answers to "#/topic/agents"; choosing a step there is not a change of page. */
+const pageOf = (hash: string) => parse(hash).page.replace(/^topic$/, "");
+
 const subscribe = (listener: () => void) => {
-  window.addEventListener("hashchange", listener);
-  return () => window.removeEventListener("hashchange", listener);
+  let shown = pageOf(window.location.hash);
+  const onChange = () => {
+    const page = pageOf(window.location.hash);
+    const moved = page !== shown;
+    shown = page;
+    // Where the browser supports it, the flow on the home page shrinks into the strip, and grows back.
+    if (moved && "startViewTransition" in document && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(() => flushSync(listener));
+    else listener();
+  };
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
 };
 
 export function useRoute(): Route {

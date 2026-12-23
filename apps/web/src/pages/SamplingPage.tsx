@@ -135,7 +135,6 @@ export function SamplingPage({ tab }: { tab: string | null }) {
       route="sampling"
       tab={tab}
       name="Sampling"
-      eyebrow="Inference · Visualizer"
       title="A model scores every token. Sampling picks one."
       lede="Temperature reshapes the probabilities, top-k and top-p cut off the unlikely tail, and a single random number makes the choice. Change each setting and draw tokens to see what it does to the output."
       code={{

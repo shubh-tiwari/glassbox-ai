@@ -124,7 +124,6 @@ export function EvalsPage({ tab }: { tab: string | null }) {
       route="evals"
       tab={tab}
       name="Evals"
-      eyebrow="AI agents · Visualizer"
       title="Is the new version better, or did it get lucky?"
       lede="Set the true quality of two models, then run an eval and see what you would have concluded. Change the number of tasks to find out when a score can be trusted."
       code={{

@@ -121,7 +121,6 @@ export function MemoryRetrievalPage({ tab }: { tab: string | null }) {
       route="memory-retrieval"
       tab={tab}
       name="Memory retrieval"
-      eyebrow="AI agents · Visualizer"
       title="An agent only remembers what its search can find."
       lede="Here are twelve notes an agent has saved. Ask a question to see how each note is scored, why it matched, and which ones reach the model's prompt."
       code={{

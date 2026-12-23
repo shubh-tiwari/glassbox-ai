@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { KvCacheConfig, Precision } from "@glassbox/shared-types";
 import { CONTROL_RANGES, MODEL_PRESETS, estimateKvCache, formatBytes, isQuantized, vectorStorage, type ModelPresetId } from "@glassbox/inference-core";
+import { LessonEnd } from "../components/Path";
 import type { KvCacheMachineHandle } from "../machines/kv-cache/KvCacheMachine";
 import type { Concept } from "../machines/kv-cache/model";
 import { quantDefaults, type LabState } from "./KvCachePage";
@@ -294,10 +295,11 @@ export function KvLesson({ s, config, gqa, set, loadPreset, machine, setFocus, o
             <button key={item.title} type="button" aria-label={`Step ${i + 1}: ${item.title}`} aria-current={i === at ? "step" : undefined} onClick={() => setAt(i)} />
           ))}
         </span>
-        <button type="button" data-primary="" onClick={() => (at === steps.length - 1 ? onClose() : setAt((i) => i + 1))}>
-          {at === steps.length - 1 ? "Done" : "Next →"}
+        <button type="button" data-primary="" onClick={() => setAt((i) => i + 1)} disabled={at === steps.length - 1}>
+          Next →
         </button>
       </nav>
+      {at === steps.length - 1 ? <LessonEnd /> : null}
     </aside>
   );
 }

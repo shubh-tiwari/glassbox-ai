@@ -144,7 +144,6 @@ export function AttentionPage({ tab }: { tab: string | null }) {
       route="attention"
       tab={tab}
       name="Attention"
-      eyebrow="Model architecture · Visualizer"
       title="Attention is how a token reads the tokens before it."
       lede="Every token scores every earlier token, turns the scores into weights that sum to 1, and takes a weighted mix of what those tokens offer. Pick a head, change how sharp it is, and switch the mask off to see what it was hiding."
       code={{

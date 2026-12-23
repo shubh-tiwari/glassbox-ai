@@ -148,7 +148,6 @@ export function GpuMemoryPage({ tab }: { tab: string | null }) {
       route="gpu-memory"
       tab={tab}
       name="GPU memory budget"
-      eyebrow="Inference · Visualizer"
       title="How many requests fit on one GPU?"
       lede="The weights are loaded once. Every request being answered adds its own KV cache on top. Pick a GPU and a model, then add requests until the memory runs out."
       code={{

@@ -119,7 +119,6 @@ export function ParameterBudgetPage({ tab }: { tab: string | null }) {
       route="parameter-budget"
       tab={tab}
       name="Parameter budget"
-      eyebrow="Model architecture · Visualizer"
       title="A dozen numbers decide where billions of weights go."
       lede="Every weight of a language model, drawn to scale. Resize the model and see which part grows."
       code={{

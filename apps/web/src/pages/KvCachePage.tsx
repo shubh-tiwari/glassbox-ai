@@ -153,7 +153,6 @@ export function KvCachePage({ tab: requested }: { tab: string | null }) {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Inference · Visualizer</p>
         <h1>Every token you process leaves two vectors behind in every layer.</h1>
         <p className="lede">
           To generate the next token, attention needs the key and value of every earlier token. Inference engines keep them instead of recomputing them: that is the KV cache. It grows by one entry per

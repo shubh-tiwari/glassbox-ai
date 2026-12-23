@@ -119,7 +119,6 @@ export function EvalPipelinePage({ tab }: { tab: string | null }) {
       route="eval-pipeline"
       tab={tab}
       name="Eval pipeline"
-      eyebrow="System design · Visualizer"
       title="Every week, decide what to ship without knowing if it is better."
       lede={`${RELEASES.count} changes in a year, some good and some harmful. Build the pipeline that lets the good ones through and stops the rest.`}
       code={{

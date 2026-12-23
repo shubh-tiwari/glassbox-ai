@@ -1,5 +1,6 @@
 import * as React from "react";
-import { TOPICS, TOPIC_OF_PAGE } from "../catalog";
+import { TOPIC_OF_PAGE } from "../catalog";
+import { NextPage, Pager, PathStrip, neighbours } from "../components/Path";
 import { AgentLoopPage } from "../pages/AgentLoopPage";
 import { AttentionPage } from "../pages/AttentionPage";
 import { BatchingPage } from "../pages/BatchingPage";
@@ -37,6 +38,8 @@ export function App() {
   const page = PAGES.find((p) => p === name) ?? "home";
   const topic = TOPIC_OF_PAGE[page] ?? null;
 
+  const next = React.useMemo(() => neighbours(page, route.stage).next, [page, route.stage]);
+
   // A new page starts at its top; moving between tabs or stages of one page does not jump.
   React.useEffect(() => {
     if (page !== "home") window.scrollTo(0, 0);
@@ -45,18 +48,11 @@ export function App() {
   return (
     <div className="iso shell" data-theme={theme}>
       <header className="topbar">
-        <a className="brand" href="#/">
+        {/* Home opens at the step you are in. */}
+        <a className="brand" href={topic ? `#/topic/${topic}` : "#/"}>
           GLASSBOX
         </a>
         <nav aria-label="Site">
-          {/* On the home page the flow itself is the way into the topics. */}
-          {page === "home"
-            ? null
-            : TOPICS.map((t) => (
-                <a key={t.id} href={`#/topic/${t.id}`} aria-current={t.id === topic ? "true" : undefined}>
-                  {t.name}
-                </a>
-              ))}
           <a href="#/questions" aria-current={page === "questions" ? "page" : undefined}>
             Questions
           </a>
@@ -67,28 +63,32 @@ export function App() {
       </header>
       <main>
         {page === "home" ? <HomePage focus={route.page === "topic" ? route.stage : null} /> : null}
-        {page === "text" ? <TextMapPage stage={route.stage} /> : null}
-        {page === "image" ? <ImageMapPage stage={route.stage} /> : null}
-        {page === "attention" ? <AttentionPage tab={route.stage} /> : null}
-        {page === "kv-cache" ? <KvCachePage tab={route.stage} /> : null}
-        {page === "sampling" ? <SamplingPage tab={route.stage} /> : null}
-        {page === "gpu-memory" ? <GpuMemoryPage tab={route.stage} /> : null}
-        {page === "agent-loop" ? <AgentLoopPage tab={route.stage} /> : null}
-        {page === "memory-retrieval" ? <MemoryRetrievalPage tab={route.stage} /> : null}
-        {page === "evals" ? <EvalsPage tab={route.stage} /> : null}
-        {page === "next-token-trainer" ? <TrainerPage tab={route.stage} /> : null}
-        {page === "lora" ? <LoraPage tab={route.stage} /> : null}
-        {page === "diffusion-sampler" ? <DiffusionSamplerPage tab={route.stage} /> : null}
-        {page === "diffusion-training" ? <DiffusionTrainingPage tab={route.stage} /> : null}
-        {page === "continuous-batching" ? <BatchingPage tab={route.stage} /> : null}
-        {page === "sft-vs-dpo" ? <SftDpoPage tab={route.stage} /> : null}
-        {page === "agent-harness" ? <HarnessPage tab={route.stage} /> : null}
-        {page === "serving-stack" ? <ServingStackPage tab={route.stage} /> : null}
-        {page === "rag-system" ? <RagPage tab={route.stage} /> : null}
-        {page === "eval-pipeline" ? <EvalPipelinePage tab={route.stage} /> : null}
-        {page === "parameter-budget" ? <ParameterBudgetPage tab={route.stage} /> : null}
-        {page === "agent-protocols" ? <ProtocolsPage tab={route.stage} /> : null}
-        {page === "questions" ? <PracticePage /> : null}
+        {page !== "home" ? <PathStrip page={page} tab={route.stage} /> : null}
+        <NextPage.Provider value={next}>
+          {page === "text" ? <TextMapPage stage={route.stage} /> : null}
+          {page === "image" ? <ImageMapPage stage={route.stage} /> : null}
+          {page === "attention" ? <AttentionPage tab={route.stage} /> : null}
+          {page === "kv-cache" ? <KvCachePage tab={route.stage} /> : null}
+          {page === "sampling" ? <SamplingPage tab={route.stage} /> : null}
+          {page === "gpu-memory" ? <GpuMemoryPage tab={route.stage} /> : null}
+          {page === "agent-loop" ? <AgentLoopPage tab={route.stage} /> : null}
+          {page === "memory-retrieval" ? <MemoryRetrievalPage tab={route.stage} /> : null}
+          {page === "evals" ? <EvalsPage tab={route.stage} /> : null}
+          {page === "next-token-trainer" ? <TrainerPage tab={route.stage} /> : null}
+          {page === "lora" ? <LoraPage tab={route.stage} /> : null}
+          {page === "diffusion-sampler" ? <DiffusionSamplerPage tab={route.stage} /> : null}
+          {page === "diffusion-training" ? <DiffusionTrainingPage tab={route.stage} /> : null}
+          {page === "continuous-batching" ? <BatchingPage tab={route.stage} /> : null}
+          {page === "sft-vs-dpo" ? <SftDpoPage tab={route.stage} /> : null}
+          {page === "agent-harness" ? <HarnessPage tab={route.stage} /> : null}
+          {page === "serving-stack" ? <ServingStackPage tab={route.stage} /> : null}
+          {page === "rag-system" ? <RagPage tab={route.stage} /> : null}
+          {page === "eval-pipeline" ? <EvalPipelinePage tab={route.stage} /> : null}
+          {page === "parameter-budget" ? <ParameterBudgetPage tab={route.stage} /> : null}
+          {page === "agent-protocols" ? <ProtocolsPage tab={route.stage} /> : null}
+          {page === "questions" ? <PracticePage /> : null}
+        </NextPage.Provider>
+        <Pager page={page} tab={route.stage} />
       </main>
     </div>
   );

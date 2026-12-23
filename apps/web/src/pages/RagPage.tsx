@@ -126,7 +126,6 @@ export function RagPage({ tab }: { tab: string | null }) {
       route="rag-system"
       tab={tab}
       name="RAG system"
-      eyebrow="System design · Visualizer"
       title="When the answer is wrong, find where it was lost."
       lede="1,000 questions go through a retrieval system. Each stage loses some of them. Fix the stages one by one until every goal is met."
       code={{
