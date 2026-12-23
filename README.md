@@ -4,18 +4,23 @@
 
 An interactive, open-source study tool. Each page is something you operate. A page can also carry a short lesson, the code behind it, and an exercise to run on your own machine.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.svg">
+  <img alt="The six topics in order: model architecture, training, fine-tuning, inference, AI agents and system design, with the pages in each." src="docs/flow-light.svg" width="100%">
+</picture>
+
 ## Topics
 
-| Topic | Built | Next |
+| | Topic | Pages |
 |---|---|---|
-| Model architecture | Text model map, image model map, **Attention**, **Parameter budget** | |
-| Training | **Next-token trainer**, **Diffusion training** | |
-| Fine-tuning | **LoRA**, **SFT vs. DPO** | |
-| Inference | **KV cache**, **Sampling**, **GPU memory budget**, **Diffusion sampler**, **Continuous batching** | |
-| AI agents | **Agent loop and context**, **Memory retrieval**, **Evals**, **MCP and A2A** | |
-| System design | **Agent harness**, **LLM serving stack**, **RAG system**, **Eval pipeline** | |
+| 1 | Model architecture | Text model map, image model map, **Attention**, **Parameter budget** |
+| 2 | Training | **Next-token trainer**, **Diffusion training** |
+| 3 | Fine-tuning | **LoRA**, **SFT vs. DPO** |
+| 4 | Inference | **KV cache**, **Sampling**, **GPU memory budget**, **Diffusion sampler**, **Continuous batching** |
+| 5 | AI agents | **Agent loop and context**, **Memory retrieval**, **Evals**, **MCP and A2A** |
+| 6 | System design | **Agent harness**, **LLM serving stack**, **RAG system**, **Eval pipeline** |
 
-Pages in bold have four tabs: Visualize, Learn, Code and Practice. The maths for most of the "next" visualizers is already written and tested in `packages/inference-core`; their pages are not built yet.
+Pages in bold have four tabs: Visualize, Learn, Code and Practice. The two maps open stage by stage.
 
 ## Practice exercises
 
@@ -29,6 +34,7 @@ pnpm dev          # http://localhost:5173
 pnpm test         # unit tests (core formulas + machine models)
 pnpm typecheck
 pnpm build
+pnpm readme-flow  # redraw the picture above after changing the topics
 ```
 
 ## Layout

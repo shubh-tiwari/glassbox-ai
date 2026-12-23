@@ -97,9 +97,21 @@ export interface MapLayout {
   readonly labels: readonly { x: number; y: number; text: string; anchor?: "start" | "middle" | "end" }[];
 }
 
+/** One stretch of the trip the data makes across the map. */
+export interface JourneyLeg<C> {
+  readonly seconds: number;
+  readonly path: readonly Point[];
+  /** Other things that move at the same time, such as the copy that skips a layer. */
+  readonly also?: readonly (readonly Point[])[];
+  /** What the travelling label reads; `f` is the share of this leg that is done. */
+  readonly chip: (ctx: C, f: number) => string;
+  readonly say: (ctx: C) => string;
+}
+
 export interface Track<C> {
   readonly id: "text" | "image";
   readonly name: string;
   readonly stages: readonly Stage<C>[];
   readonly layout: MapLayout;
+  readonly journey: readonly JourneyLeg<C>[];
 }

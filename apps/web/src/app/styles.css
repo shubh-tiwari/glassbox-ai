@@ -266,6 +266,14 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 .path-steps[hidden] { display: none; }
 .path[data-expanded] .path-pages { margin-top: 0; border-width: 2px; }
 
+/* ── the player ── */
+.player { display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: var(--anatomy-card); box-shadow: 0 0 0 1px var(--rule); }
+.player .try { width: 78px; flex: none; }
+.player input { flex: 0 1 240px; min-width: 100px; accent-color: var(--data-1); }
+.player p { flex: 1; margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--anatomy-text); font-variant-numeric: tabular-nums; }
+.player b { color: var(--anatomy-strong); font-weight: 600; }
+.map-panel .player { margin-top: 12px; padding-inline: 0; min-height: 40px; background: none; box-shadow: none; }
+
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 36px; }
 .pager a { padding: 14px 18px; font-size: 16px; font-weight: 500; color: var(--anatomy-strong); text-decoration: none; background: var(--anatomy-card); box-shadow: 0 0 0 1px var(--rule); }
 .pager a:hover { box-shadow: 0 0 0 1.5px var(--data-1); }

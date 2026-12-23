@@ -2,6 +2,7 @@ import * as React from "react";
 import { A2A_VERSION, MCP_VERSION, protocolSteps, type A2aCase, type Actor, type McpCase, type ProtocolStep, type ProtocolView } from "@glassbox/inference-core";
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { agentStage } from "../study/agents";
@@ -26,23 +27,33 @@ interface State {
   view: ProtocolView;
   mcp: McpCase;
   a2a: A2aCase;
-  /** Key of the message being read. */
-  at: string;
 }
-const START: State = { view: "mcp", mcp: "works", a2a: "asks", at: "discover" };
+const START: State = { view: "mcp", mcp: "works", a2a: "asks" };
+/** Time for one message: it crosses in the first part, then waits to be read. */
+const SECONDS_PER_MESSAGE = 1.7;
+const CROSSING = 0.45;
 
 export function ProtocolsPage({ tab }: { tab: string | null }) {
   const [s, setS] = React.useState<State>(START);
   const steps = React.useMemo(() => protocolSteps(s.view, s.mcp, s.a2a), [s.view, s.mcp, s.a2a]);
-  const index = Math.max(0, steps.findIndex((x) => x.key === s.at));
+  const player = usePlayer(steps.length * SECONDS_PER_MESSAGE);
+  const clock = player.t * steps.length;
+  const index = Math.min(steps.length - 1, Math.max(0, Math.ceil(clock - 1e-6) - 1));
+  const crossed = Math.min(1, (clock - index) / CROSSING);
   const step = steps[index]!;
-  const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
+  /** Send message `at` across the wire and stop there. */
+  const open = (goal: State, at: string) => {
+    const all = protocolSteps(goal.view, goal.mcp, goal.a2a);
+    const i = Math.max(0, all.findIndex((x) => x.key === at));
+    setS(goal);
+    player.show(i / all.length, (i + 1) / all.length);
+  };
   // A new case opens at the message where it differs.
-  const pickMcp = (mcp: McpCase) => set({ mcp, at: { works: "discover", toolError: "call-bad-reply", unknownTool: "call-bad-reply", version: "version-reply", header: "header-reply" }[mcp] });
-  const pickA2a = (a2a: A2aCase) => set({ a2a, at: { asks: "send-reply", complete: "send-reply", finished: "late-reply", oldMethod: "old-reply" }[a2a] });
+  const pickMcp = (mcp: McpCase) => open({ ...s, mcp }, { works: "discover", toolError: "call-bad-reply", unknownTool: "call-bad-reply", version: "version-reply", header: "header-reply" }[mcp]);
+  const pickA2a = (a2a: A2aCase) => open({ ...s, a2a }, { asks: "send-reply", complete: "send-reply", finished: "late-reply", oldMethod: "old-reply" }[a2a]);
   const preset = (label: string, view: ProtocolView, at: string, cases: Partial<State> = {}) => {
-    const goal: State = { ...START, ...cases, view, at };
-    return { label, run: () => setS(goal), on: JSON.stringify({ ...START, ...s }) === JSON.stringify(goal) };
+    const goal: State = { ...START, ...cases, view };
+    return { label, run: () => open(goal, at), on: step.key === at && s.view === view && s.mcp === goal.mcp && s.a2a === goal.a2a };
   };
 
   const lesson: LessonStep[] = [
@@ -140,20 +151,33 @@ export function ProtocolsPage({ tab }: { tab: string | null }) {
         <>
           <div className="lab" data-learning={learning ? "" : undefined}>
             <aside className="panel controls" aria-label="What to follow">
-              <Segmented label="Follow" value={s.view} options={[{ value: "mcp", label: "MCP" }, { value: "a2a", label: "A2A" }, { value: "both", label: "Both" }]} onChange={(view) => set({ view, at: view === "a2a" ? "card" : view === "mcp" ? "discover" : "ask" })} />
+              <Segmented label="Follow" value={s.view} options={[{ value: "mcp", label: "MCP" }, { value: "a2a", label: "A2A" }, { value: "both", label: "Both" }]} onChange={(view) => {
+                  setS((prev) => ({ ...prev, view }));
+                  player.show(0, 1);
+                }} />
               {s.view !== "a2a" ? <Cases label="The tool server" cases={MCP_CASES} value={s.mcp} onChange={pickMcp} /> : null}
               {s.view !== "mcp" ? <Cases label="The other agent" cases={A2A_CASES} value={s.a2a} onChange={pickA2a} /> : null}
               <div className="tries">
-                <button type="button" className="try" onClick={() => setS(START)}>
+                <button
+                  type="button"
+                  className="try"
+                  onClick={() => {
+                    setS(START);
+                    player.show(0, 1);
+                  }}
+                >
                   Reset
                 </button>
               </div>
             </aside>
 
             <section className="viz-main" aria-label="The messages">
+              <PlayerBar player={player} label="Follow the messages">
+                Message <b>{index + 1}</b> of {steps.length} · pause to read, or click any message
+              </PlayerBar>
               <div className="wire">
-                <Sequence steps={steps} view={s.view} at={index} onPick={(at) => set({ at })} />
-                <Message step={step} index={index} count={steps.length} onMove={(d) => set({ at: steps[Math.min(steps.length - 1, Math.max(0, index + d))]!.key })} />
+                <Sequence steps={steps} view={s.view} at={index} crossed={crossed} onPick={(key) => open(s, key)} />
+                <Message step={step} index={index} count={steps.length} live={!player.playing} onMove={(d) => open(s, steps[Math.min(steps.length - 1, Math.max(0, index + d))]!.key)} />
               </div>
               <Integrations />
             </section>
@@ -231,7 +255,7 @@ function Cases<T extends string>({ label, cases, value, onChange }: { label: str
 
 const NAME: Record<Actor, string> = { user: "You", agent: "Your agent", server: "Weather server", remote: "Restaurant's agent" };
 
-function Sequence({ steps, view, at, onPick }: { steps: readonly ProtocolStep[]; view: ProtocolView; at: number; onPick: (key: string) => void }) {
+function Sequence({ steps, view, at, crossed, onPick }: { steps: readonly ProtocolStep[]; view: ProtocolView; at: number; crossed: number; onPick: (key: string) => void }) {
   const actors: readonly Actor[] = view === "mcp" ? ["user", "agent", "server"] : view === "a2a" ? ["user", "agent", "remote"] : ["user", "agent", "server", "remote"];
   const W = 520;
   const ROW = 34;
@@ -263,6 +287,10 @@ function Sequence({ steps, view, at, onPick }: { steps: readonly ProtocolStep[];
           const [x1, x2] = [lanes[step.from], lanes[step.to]];
           const self = step.from === step.to;
           const line = y + 25;
+          // The message on its way is drawn up to where it has got; later ones are only hinted at.
+          const end = x2 + (x2 > x1 ? -2 : 2);
+          const reached = i === at ? x1 + (end - x1) * crossed : end;
+          const flying = i === at && crossed < 1;
           return (
             <g
               key={step.key}
@@ -273,6 +301,7 @@ function Sequence({ steps, view, at, onPick }: { steps: readonly ProtocolStep[];
               aria-label={`${i + 1}. ${self ? NAME[step.from] : `${NAME[step.from]} to ${NAME[step.to]}`}: ${step.label}`}
               data-protocol={step.protocol ?? undefined}
               data-bad={step.bad ? "" : undefined}
+              data-ahead={i > at ? "" : undefined}
               onClick={() => onPick(step.key)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -282,7 +311,8 @@ function Sequence({ steps, view, at, onPick }: { steps: readonly ProtocolStep[];
               }}
             >
               <rect x={0} y={y + 1} width={W} height={ROW - 2} />
-              {self ? <circle cx={x1} cy={y + 17} r={4} /> : <path className="wire-line" data-reply={step.reply ? "" : undefined} d={`M${x1} ${line} H${x2 + (x2 > x1 ? -2 : 2)}`} markerEnd={`url(#pr-head${step.bad ? "bad" : ""})`} />}
+              {self ? <circle cx={x1} cy={y + 17} r={4} /> : <path className="wire-line" data-reply={step.reply ? "" : undefined} d={`M${x1} ${line} H${reached}`} markerEnd={flying ? undefined : `url(#pr-head${step.bad ? "bad" : ""})`} />}
+              {flying && !self ? <rect className="wire-packet" x={reached - 7} y={line - 5} width={14} height={10} rx={2} /> : null}
               <text className="wire-label" x={self ? x1 + 10 : (x1 + x2) / 2} y={self ? y + 21 : line - 7} textAnchor={self ? "start" : "middle"}>
                 {step.label}
               </text>
@@ -300,9 +330,9 @@ function Sequence({ steps, view, at, onPick }: { steps: readonly ProtocolStep[];
   );
 }
 
-function Message({ step, index, count, onMove }: { step: ProtocolStep; index: number; count: number; onMove: (by: number) => void }) {
+function Message({ step, index, count, live, onMove }: { step: ProtocolStep; index: number; count: number; live: boolean; onMove: (by: number) => void }) {
   return (
-    <div className="viz-figure wire-message" aria-live="polite">
+    <div className="viz-figure wire-message" aria-live={live ? "polite" : "off"}>
       <div className="wire-nav">
         <h2 className="viz-figure-title">
           {index + 1} of {count} {step.protocol ? <span className="tag">{step.protocol}</span> : null}

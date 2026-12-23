@@ -10,6 +10,7 @@
     "dev": "pnpm --filter @glassbox/web dev",
     "build": "pnpm --filter @glassbox/web build",
     "typecheck": "pnpm -r typecheck",
+    "readme-flow": "node apps/web/scripts/readme-flow.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

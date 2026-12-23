@@ -3,6 +3,7 @@ import { STEP_COST, serveWorkload, simulateBatching, summarizeBatching, type Bat
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { BATCHING_STAGE } from "../study/serving";
@@ -30,10 +31,19 @@ interface State {
 export function BatchingPage({ tab }: { tab: string | null }) {
   const [s, setS] = React.useState<State>({ slots: 4, rate: 8, mix: "mixed", chunk: 0, seed: 1 });
   const [picked, setPicked] = React.useState<number | null>(null);
-  const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
+  const player = usePlayer(12);
+  // A slider shows its finished result at once; an example is played.
+  const set = (patch: Partial<State>) => {
+    setS((prev) => ({ ...prev, ...patch }));
+    player.finish();
+  };
+  const watch = (patch: Partial<State>) => {
+    setS((prev) => ({ ...prev, ...patch }));
+    player.show(0, 1);
+  };
   const base = { slots: 4, rate: 8, mix: "mixed", chunk: 0, seed: 1 } as const;
   const is = (patch: Partial<State>) => Object.entries({ ...base, ...patch }).every(([k, v]) => s[k as keyof State] === v);
-  const preset = (patch: Partial<State>, label: string) => ({ label, run: () => setS({ ...base, ...patch }), on: is(patch) });
+  const preset = (patch: Partial<State>, label: string) => ({ label, run: () => watch({ ...base, ...patch }), on: is(patch) });
 
   const requests = React.useMemo(() => serveWorkload(COUNT, s.rate, s.mix, s.seed), [s.rate, s.mix, s.seed]);
   const runs = React.useMemo(
@@ -45,6 +55,8 @@ export function BatchingPage({ tab }: { tab: string | null }) {
   );
   const [fixed, live] = [runs[0]!.sum, runs[1]!.sum];
   const span = Math.max(...runs.map((r) => r.run.end));
+
+  const now = player.t * span;
 
   const steps: LessonStep[] = [
     {
@@ -134,7 +146,7 @@ export function BatchingPage({ tab }: { tab: string | null }) {
               <Segmented label="Prompts and answers" value={s.mix} options={(["same", "mixed", "long-prompt"] as const).map((m) => ({ value: m, label: m === "long-prompt" ? "One huge" : MIX_LABEL[m], title: MIX_LABEL[m] }))} onChange={(mix) => set({ mix })} />
               <Segmented label="Prompt tokens per step" value={s.chunk} options={[{ value: 0, label: "No limit" }, { value: 512, label: "512" }, { value: 256, label: "256" }]} onChange={(chunk) => set({ chunk })} />
               <div className="tries">
-                <button type="button" className="try" onClick={() => set({ seed: s.seed + 1 })}>
+                <button type="button" className="try" onClick={() => watch({ seed: s.seed + 1 })}>
                   New traffic
                 </button>
                 <button type="button" className="try" disabled={picked === null} onClick={() => setPicked(null)}>
@@ -145,8 +157,11 @@ export function BatchingPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="Two schedules for the same requests">
+              <PlayerBar player={player} label="Serve the requests">
+                <b>{(now / 1000).toFixed(1)} s</b> of {(span / 1000).toFixed(1)} s · the same clock for both
+              </PlayerBar>
               {runs.map((r) => (
-                <Schedule key={r.id} name={r.name} note={r.note} id={r.id} run={r.run} requests={requests} slots={s.slots} span={span} picked={picked} onPick={(i) => setPicked((p) => (p === i ? null : i))} />
+                <Schedule key={r.id} name={r.name} note={r.note} id={r.id} run={r.run} requests={requests} slots={s.slots} span={span} now={player.t < 1 ? now : null} picked={picked} onPick={(i) => setPicked((p) => (p === i ? null : i))} />
               ))}
               <dl className="viz-stats">
                 <Compare label="Tokens per second" now={live.tokensPerSecond.toFixed(0)} was={fixed.tokensPerSecond.toFixed(0)} />
@@ -233,7 +248,7 @@ function Compare({ label, now, was }: { label: string; now: string; was: string 
 
 const NICE = [100, 200, 500, 1000, 2000, 5000, 10_000];
 
-function Schedule({ name, note, id, run, requests, slots, span, picked, onPick }: { name: string; note: string; id: BatchPolicy; run: BatchRun; requests: readonly ServeRequest[]; slots: number; span: number; picked: number | null; onPick: (request: number) => void }) {
+function Schedule({ name, note, id, run, requests, slots, span, now, picked, onPick }: { name: string; note: string; id: BatchPolicy; run: BatchRun; requests: readonly ServeRequest[]; slots: number; span: number; now: number | null; picked: number | null; onPick: (request: number) => void }) {
   const tip = useTooltip();
   const W = 820;
   const M = { left: 52, right: 12 };
@@ -256,11 +271,21 @@ function Schedule({ name, note, id, run, requests, slots, span, picked, onPick }
   }
   // Counted at each arrival, leaving out requests that get a slot the moment they arrive.
   const realPeak = Math.max(0, ...requests.map((r) => requests.filter((q, j) => q.arrival <= r.arrival && run.admitted[j]! > r.arrival).length));
+  const until = now ?? span;
+  const total = run.tokenTimes.reduce((sum, times) => sum + times.length, 0);
+  const written = now === null ? total : run.tokenTimes.reduce((sum, times) => sum + times.filter((t) => t <= now).length, 0);
+  const inQueue = now === null ? [] : requests.flatMap((r, i) => (r.arrival <= now && run.admitted[i]! > now ? [i] : []));
+  const edge = x(until);
+  const chipsW = inQueue.length * 19;
+  const chipsX = edge + 8 + chipsW > W - M.right ? edge - 8 - chipsW : edge + 8;
   const label = { read: "reading its prompt", write: "writing", held: "finished, slot still held" } as const;
   return (
     <div className="viz-figure" ref={tip.hostRef}>
       <h2 className="viz-figure-title">
         {name} <span className="tag">simulated</span>
+        <span className="slot-score">
+          <b>{n(written)}</b> of {n(total)} tokens written{now !== null && now >= run.end ? " · done" : ""}
+        </span>
       </h2>
       <ul className="viz-legend">
         <li data-key="weights">reading a prompt</li>
@@ -270,6 +295,9 @@ function Schedule({ name, note, id, run, requests, slots, span, picked, onPick }
       </ul>
       <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${name}: ${COUNT} requests on ${slots} slots, done at ${time(run.end)}. Up to ${realPeak} waiting.`}>
         <defs>
+          <clipPath id={`cb-past-${id}`}>
+            <rect x={0} y={0} width={edge} height={H} />
+          </clipPath>
           <pattern id={`cb-hatch-${id}`} width={5} height={5} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <path className="viz-hatch" data-strong="" d="M0 0 V5" />
           </pattern>
@@ -282,6 +310,7 @@ function Schedule({ name, note, id, run, requests, slots, span, picked, onPick }
             </text>
           </g>
         ))}
+        <g clipPath={`url(#cb-past-${id})`}>
         {run.segments.map((seg, i) => {
           const width = x(seg.end) - x(seg.start);
           const dim = picked !== null && picked !== seg.request;
@@ -310,14 +339,29 @@ function Schedule({ name, note, id, run, requests, slots, span, picked, onPick }
             </g>
           );
         })}
+        <path className="queue-area" d={`${area} H${W - M.right} V${qy(0)} Z`} />
+        </g>
         <text className="chart-tick" x={M.left - 8} y={queueTop + QUEUE - 12} textAnchor="end">
           queue
         </text>
-        <path className="queue-area" d={`${area} H${W - M.right} V${qy(0)} Z`} />
         <path className="chart-grid" d={`M${M.left} ${qy(0)} H${W - M.right}`} />
-        <text className="slot-queue-text" x={W - M.right} y={queueTop + 10} textAnchor="end">
-          {realPeak === 0 ? "nobody waits" : `up to ${realPeak} waiting`}
-        </text>
+        {now === null ? (
+          <text className="slot-queue-text" x={W - M.right} y={queueTop + 10} textAnchor="end">
+            {realPeak === 0 ? "nobody waits" : `up to ${realPeak} waiting`}
+          </text>
+        ) : (
+          <g className="slot-now">
+            <path d={`M${edge} 0 V${qy(0)}`} />
+            {inQueue.map((request, i) => (
+              <g key={request} transform={`translate(${chipsX + i * 19} ${queueTop + 9})`}>
+                <rect width={17} height={16} rx={2} />
+                <text x={8.5} y={11.5} textAnchor="middle">
+                  {request + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        )}
         {Array.from({ length: Math.floor(span / tick) + 1 }, (_, i) => i * tick).map((t) => (
           <text key={t} className="chart-tick" x={x(t)} y={H - 6} textAnchor={t === 0 ? "start" : "middle"}>
             {t / 1000} s

@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { Traveller } from "./journey";
 import type { MapLayout, MapWire, Point } from "./types";
 
 const pathOf = (pts: readonly Point[]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
@@ -37,10 +38,12 @@ export interface ArchitectureMapProps {
   readonly label: string;
   /** Live count appended to the frame's label, such as "× 32 layers". */
   readonly frameNote: string;
+  /** What is moving right now. A box lights up while something is inside it. */
+  readonly travellers: readonly Traveller[];
 }
 
 /** The whole pipeline on one screen. Every box is a button that opens its stage. */
-export function ArchitectureMap({ layout, order, shapeOf, selected, onSelect, label, frameNote }: ArchitectureMapProps) {
+export function ArchitectureMap({ layout, order, shapeOf, selected, onSelect, label, frameNote, travellers }: ArchitectureMapProps) {
   const onKey = (event: React.KeyboardEvent, stage: string) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -71,7 +74,20 @@ export function ArchitectureMap({ layout, order, shapeOf, selected, onSelect, la
           {l.text}
         </text>
       ))}
+      {travellers.map(({ at: [x, y], chip }, i) =>
+        chip ? (
+          <g key={i} className="map-chip" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+            <rect x={-chip.length * 3.4 - 6} y={-9} width={chip.length * 6.8 + 12} height={18} rx={9} />
+            <text y={3.5} textAnchor="middle">
+              {chip}
+            </text>
+          </g>
+        ) : (
+          <circle key={i} className="map-dot" cx={x} cy={y} r={5} />
+        ),
+      )}
       {layout.nodes.map((node, i) => {
+        const live = travellers.some(({ at: [x, y] }) => x >= node.x && x <= node.x + node.w && y >= node.y && y <= node.y + node.h);
         const on = node.stage === selected;
         const number = order.indexOf(node.stage) + 1;
         const shape = shapeOf(node.stage);
@@ -81,6 +97,7 @@ export function ArchitectureMap({ layout, order, shapeOf, selected, onSelect, la
             key={i}
             className="map-node"
             data-on={on ? "" : undefined}
+            data-live={live ? "" : undefined}
             data-pill={node.pill ? "" : undefined}
             role="button"
             tabIndex={0}

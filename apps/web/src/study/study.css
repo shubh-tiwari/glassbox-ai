@@ -29,6 +29,11 @@ a.brand { text-decoration: none; }
 .map-node:focus-visible rect { stroke: var(--anatomy-strong); stroke-width: 2; }
 .map-node[data-on] rect { fill: var(--anatomy-hi); stroke: var(--anatomy-hi); }
 .map-node[data-on] text { fill: var(--anatomy-page); }
+.map-node[data-live] rect { stroke: var(--data-1); stroke-width: 2.5; }
+.map-node[data-live]:not([data-on]) rect { fill: color-mix(in srgb, var(--data-1) 22%, var(--anatomy-card)); }
+.map-chip rect { fill: var(--data-1); }
+.map-chip text { font-size: 10.5px; font-weight: 600; fill: #fff; font-variant-numeric: tabular-nums; }
+.map-dot { fill: var(--data-1); }
 @media (prefers-reduced-motion: reduce) { .map-node rect { transition: none; } }
 
 /* ── stage ── */

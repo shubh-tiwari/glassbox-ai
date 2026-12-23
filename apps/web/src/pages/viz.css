@@ -299,10 +299,10 @@ label.viz-figure-title { display: block; }
 .wire-step[data-protocol="MCP"] { --wire: var(--data-1); }
 .wire-step[data-protocol="A2A"] { --wire: var(--data-2); }
 .wire-step[data-bad] { --wire: var(--anatomy-red); }
-.wire-step > rect { fill: transparent; }
-.wire-step:is(:hover, :focus-visible) > rect { fill: color-mix(in srgb, var(--anatomy-mid) 12%, transparent); }
-.wire-step[aria-pressed="true"] > rect { fill: color-mix(in srgb, var(--anatomy-mid) 24%, transparent); stroke: var(--anatomy-hi); }
-.wire-step:focus-visible > rect { stroke: var(--anatomy-strong); }
+.wire-step > rect:first-child { fill: transparent; }
+.wire-step:is(:hover, :focus-visible) > rect:first-child { fill: color-mix(in srgb, var(--anatomy-mid) 12%, transparent); }
+.wire-step[aria-pressed="true"] > rect:first-child { fill: color-mix(in srgb, var(--anatomy-mid) 24%, transparent); stroke: var(--anatomy-hi); }
+.wire-step:focus-visible > rect:first-child { stroke: var(--anatomy-strong); }
 .wire-line { fill: none; stroke: var(--wire); stroke-width: 1.8; }
 .wire-line[data-reply] { stroke-dasharray: 5 4; }
 .wire-step circle { fill: var(--anatomy-strong); }
@@ -338,3 +338,15 @@ label.viz-figure-title { display: block; }
 .versus :is(th, td) { padding: 7px 10px 7px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); font-weight: 400; }
 .versus thead th { font-weight: 600; color: var(--anatomy-strong); }
 .versus tbody th { color: var(--anatomy-muted); width: 32%; }
+.wire-step[data-ahead] :is(.wire-line, .wire-label, circle) { opacity: .28; }
+.wire-packet { fill: var(--wire); stroke: var(--anatomy-strong); stroke-width: 1.2; }
+/* The diagram sets the height and the message scrolls inside it, so nothing below jumps while it plays. */
+.wire { grid-auto-rows: minmax(600px, auto); align-items: stretch; }
+.wire-message { height: 0; min-height: 100%; box-sizing: border-box; overflow: auto; }
+
+/* continuous batching, playing */
+.slot-score { float: right; font: 12px var(--anatomy-mono); letter-spacing: 0; text-transform: none; color: var(--anatomy-text); font-variant-numeric: tabular-nums; }
+.slot-score b { color: var(--anatomy-strong); }
+.slot-now path { stroke: var(--anatomy-strong); stroke-width: 1.4; }
+.slot-now rect { fill: var(--anatomy-page); stroke: var(--anatomy-hi); }
+.slot-now text { font: 600 10px var(--anatomy-mono); fill: var(--anatomy-strong); }

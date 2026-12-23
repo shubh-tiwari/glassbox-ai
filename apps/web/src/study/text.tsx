@@ -1,7 +1,7 @@
 import type { ModelConfig, Precision } from "@glassbox/shared-types";
 import { GiB, MODEL_PRESETS, MiB, attentionKind, estimateKvCache, formatBytes, softmax, transformerParams, weightBytes } from "@glassbox/inference-core";
 import { MaskMini, ParamsMini, SamplingMini } from "./minis";
-import type { MapLayout, Stage, Track } from "./types";
+import type { JourneyLeg, MapLayout, Stage, Track } from "./types";
 
 /** Presets whose block matches the parameter formula exactly (Llama-style). */
 export const TEXT_PRESETS = ["llama3-8b", "llama2-7b", "llama2-70b"] as const;
@@ -739,7 +739,30 @@ const layout: MapLayout = {
   ],
 };
 
-export const TEXT_TRACK: Track<TextCtx> = { id: "text", name: "Text generation", stages, layout };
+const tokens = (c: TextCtx) => (c.phase === "prefill" ? `${c.prompt.toLocaleString("en-US")} tok` : "1 tok");
+const UP = 175;
+const journey: readonly JourneyLeg<TextCtx>[] = [
+  { seconds: 1.3, path: [[40, RAIL], [184, RAIL]], chip: tokens, say: (c) => (c.phase === "prefill" ? "The whole prompt goes in at once, cut into tokens." : "Only the newest token goes in. The rest is already in the KV cache.") },
+  { seconds: 1.3, path: [[184, RAIL], [340, RAIL]], chip: tokens, say: () => "Each token id becomes a vector." },
+  { seconds: 1.8, path: [[340, RAIL], [380, RAIL], [380, UP], [446, UP]], also: [[[340, RAIL], [400, RAIL]]], chip: tokens, say: () => "Into the first block. A copy goes up through the norm; the original stays on the residual stream." },
+  {
+    seconds: 2.6,
+    path: [[446, UP], [644, UP]],
+    also: [[[400, RAIL], [650, RAIL]], [[510, 108], [540, 108], [540, UP]], [[620, UP], [620, 100]]],
+    chip: tokens,
+    say: (c) => (c.phase === "prefill" ? "Attention: tokens read each other. Their keys and values are saved in the KV cache." : `Attention: the new token reads ${(c.prompt + c.generated).toLocaleString("en-US")} earlier ones from the KV cache, and adds its own.`),
+  },
+  { seconds: 1.1, path: [[644, UP], [668, UP], [668, RAIL]], also: [[[650, RAIL], [668, RAIL]]], chip: tokens, say: () => "What attention found is added to the original." },
+  { seconds: 1.6, path: [[668, RAIL], [692, RAIL], [692, UP], [758, UP]], also: [[[668, RAIL], [710, RAIL]]], chip: tokens, say: () => "The same again: a copy goes up, the original goes straight on." },
+  { seconds: 1.6, path: [[758, UP], [946, UP]], also: [[[710, RAIL], [925, RAIL]]], chip: tokens, say: () => "The MLP works on each token alone." },
+  { seconds: 1, path: [[946, UP], [946, RAIL]], also: [[[925, RAIL], [946, RAIL]]], chip: tokens, say: () => "Its result is added too. That was one block." },
+  { seconds: 1.8, path: [[946, RAIL], [962, RAIL]], chip: (c, f) => `block ${Math.min(c.model.numLayers, 1 + Math.floor(f * c.model.numLayers))}`, say: (c) => `All ${c.model.numLayers} blocks do the same, each with its own weights.` },
+  { seconds: 1.5, path: [[962, RAIL], [1128, RAIL]], chip: () => "last tok", say: () => "Only the last position is needed. It gets a score for every word piece in the vocabulary." },
+  { seconds: 1.2, path: [[1128, RAIL], [1214, RAIL]], chip: () => "1 tok", say: () => "Sampling picks one token from the scores." },
+  { seconds: 3, path: [[1214, RAIL], [1214, 380], [106, 380], [106, RAIL]], chip: () => "1 tok", say: () => "The new token goes back to the start, and the loop writes the next one." },
+];
+
+export const TEXT_TRACK: Track<TextCtx> = { id: "text", name: "Text generation", stages, layout, journey };
 
 /** Reading order on the map: the path a token takes. */
 export const TEXT_ORDER = ["tokenize", "embed", "norm", "rope", "attention", "kv", "mlp", "residual", "head", "sample", "loop", "serve"];

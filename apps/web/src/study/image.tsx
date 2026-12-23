@@ -1,6 +1,6 @@
 import { cfgCombine, compressionRatio, denoiserPasses, ditTokens, latentShape, type LatentShape } from "@glassbox/inference-core";
 import { DenoiseToy } from "./minis";
-import type { MapLayout, Stage, Track } from "./types";
+import type { JourneyLeg, MapLayout, Point, Stage, Track } from "./types";
 
 /**
  * Pipeline shapes from published model descriptions. Only the shapes are used:
@@ -625,6 +625,20 @@ const layout: MapLayout = {
   ],
 };
 
-export const IMAGE_TRACK: Track<ImageCtx> = { id: "image", name: "Image generation", stages, layout };
+const TO_DENOISER: readonly Point[] = [[522, 110], [522, RAIL - 40]];
+const LEVEL: readonly Point[] = [[325, 173], [416, 173], [416, 215], [450, 215]];
+const journey: readonly JourneyLeg<ImageCtx>[] = [
+  { seconds: 1.8, path: [[40, RAIL], [200, RAIL]], also: [[[40, 110], [200, 110]]], chip: () => "noise", say: () => "The prompt becomes a list of vectors. The seed becomes pure noise." },
+  { seconds: 2.4, path: [[200, RAIL], [440, RAIL]], also: [[[200, 110], [522, 110], [522, RAIL - 40]], LEVEL], chip: () => "noise", say: () => "Three things reach the denoiser: the noise, the text, and how noisy it is right now." },
+  { seconds: 1.8, path: [[440, RAIL], [612, RAIL]], chip: () => "step 1", say: (c) => (c.twoPass ? "The denoiser guesses the noise twice: with the prompt, and without it." : "The denoiser guesses, once, which way leads to a clean image.") },
+  { seconds: 1.4, path: [[612, RAIL], [776, RAIL]], chip: () => "step 1", say: (c) => (c.twoPass ? "Guidance pushes the guess further toward the prompt." : "No second guess to combine here: this pipeline runs one pass per step.") },
+  { seconds: 1.4, path: [[776, RAIL], [864, RAIL]], chip: () => "step 1", say: () => "The sampler takes one step from noise toward an image." },
+  { seconds: 2, path: [[864, RAIL], [864, 320], [404, 320], [404, RAIL]], chip: () => "step 2", say: () => "The slightly cleaner latent goes round again." },
+  { seconds: 3, path: [[404, RAIL], [864, RAIL]], also: [TO_DENOISER, LEVEL], chip: (c, f) => `step ${Math.min(c.steps, 2 + Math.floor(f * Math.max(1, c.steps - 1)))}`, say: (c) => `The same loop, ${c.steps} steps in all, with less noise each time.` },
+  { seconds: 2, path: [[864, RAIL], [1126, RAIL]], chip: () => "latent", say: () => "The finished latent leaves the loop. The VAE decoder turns it into pixels." },
+  { seconds: 0.9, path: [[1126, RAIL], [1170, RAIL]], chip: () => "image", say: () => "The image is ready." },
+];
+
+export const IMAGE_TRACK: Track<ImageCtx> = { id: "image", name: "Image generation", stages, layout, journey };
 
 export const IMAGE_ORDER = ["text-enc", "noise", "schedule", "denoiser", "cfg", "step", "vae", "train", "cost"];
