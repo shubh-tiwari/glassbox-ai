@@ -28,7 +28,7 @@ export function tokensPerMark(contextLength: number): number {
   return step;
 }
 
-export type Phase = "empty" | "prefill" | "decode" | "full" | "freed";
+export type Phase = "empty" | "prefill" | "decode" | "full";
 
 /** One instant of the machine: how many tokens of one request are in its cache. */
 export interface Fill {
@@ -36,38 +36,32 @@ export interface Fill {
   readonly phase: Phase;
 }
 
-/** Durations (seconds) of the scripted cycle. Presentation only. */
+/** Durations (seconds) of the scripted request. Presentation only. */
 export const CYCLE = {
   empty: 0.8,
-  prefill: 0.45,
-  decode: 5.2,
-  full: 1.6,
-  freed: 0.9,
+  prefill: 0.7,
+  decode: 7,
 } as const;
 
 export const CYCLE_LENGTH = Object.values(CYCLE).reduce((a, b) => a + b, 0);
 
 /**
- * The scripted request at time t (seconds, looping):
+ * The scripted request at time t (seconds):
  * empty → prefill files every prompt token at once → decode files one token per step
- * until contextLength → full → the request finishes and its cache is freed.
+ * until contextLength → full, where it rests.
  *
  * Decode advances in whole tokens: `filed` is always an integer.
  */
 export function fillAt(t: number, promptTokens: number, contextLength: number): Fill {
   const prompt = Math.min(promptTokens, contextLength);
-  let at = ((t % CYCLE_LENGTH) + CYCLE_LENGTH) % CYCLE_LENGTH;
+  if (t >= CYCLE_LENGTH - 1e-9) return { filed: contextLength, phase: "full" };
+  let at = Math.max(0, t);
   if (at < CYCLE.empty) return { filed: 0, phase: "empty" };
   at -= CYCLE.empty;
   if (at < CYCLE.prefill) return { filed: prompt, phase: "prefill" };
   at -= CYCLE.prefill;
-  if (at < CYCLE.decode) {
-    const generated = Math.floor((at / CYCLE.decode) * (contextLength - prompt + 1));
-    return { filed: Math.min(contextLength, prompt + generated), phase: "decode" };
-  }
-  at -= CYCLE.decode;
-  if (at < CYCLE.full) return { filed: contextLength, phase: "full" };
-  return { filed: 0, phase: "freed" };
+  const generated = Math.floor((at / CYCLE.decode) * (contextLength - prompt + 1));
+  return { filed: Math.min(contextLength, prompt + generated), phase: "decode" };
 }
 
 /** Everything the figure needs for one configuration (independent of time). */
@@ -104,7 +98,6 @@ const PHASE_WORD: Record<Phase, string> = {
   prefill: "prefill",
   decode: "decode",
   full: "context full",
-  freed: "done · freed",
 };
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -135,7 +128,7 @@ export function timeAtFill(filed: number, promptTokens: number, contextLength: n
   const prompt = Math.min(promptTokens, contextLength);
   if (filed <= 0) return 0;
   const decodeStart = CYCLE.empty + CYCLE.prefill;
-  if (filed >= contextLength) return decodeStart + CYCLE.decode + 1e-6;
+  if (filed >= contextLength) return CYCLE_LENGTH;
   const generated = Math.max(0, filed - prompt);
   return decodeStart + ((generated + 0.5) / (contextLength - prompt + 1)) * CYCLE.decode;
 }

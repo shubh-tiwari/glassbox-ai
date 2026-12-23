@@ -37,14 +37,14 @@ describe("card marks", () => {
 describe("fillAt — scripted request", () => {
   const S = 4096;
   const P = 1024;
-  it("goes empty → prefill (all prompt tokens at once) → decode → full → freed", () => {
+  it("goes empty → prefill (all prompt tokens at once) → decode → full, and rests there", () => {
     expect(fillAt(0, P, S)).toEqual({ filed: 0, phase: "empty" });
     expect(fillAt(CYCLE.empty + 0.01, P, S)).toEqual({ filed: P, phase: "prefill" });
     const decodeStart = CYCLE.empty + CYCLE.prefill;
     expect(fillAt(decodeStart + 1e-6, P, S)).toEqual({ filed: P, phase: "decode" });
-    expect(fillAt(decodeStart + CYCLE.decode - 1e-9, P, S).filed).toBe(S);
-    expect(fillAt(decodeStart + CYCLE.decode + 0.1, P, S)).toEqual({ filed: S, phase: "full" });
-    expect(fillAt(CYCLE_LENGTH - 0.01, P, S)).toEqual({ filed: 0, phase: "freed" });
+    expect(fillAt(CYCLE_LENGTH - 1e-6, P, S).filed).toBe(S);
+    expect(fillAt(CYCLE_LENGTH, P, S)).toEqual({ filed: S, phase: "full" });
+    expect(fillAt(CYCLE_LENGTH + 5, P, S)).toEqual({ filed: S, phase: "full" });
   });
 
   it("decode files whole tokens and never goes backwards", () => {
@@ -57,8 +57,7 @@ describe("fillAt — scripted request", () => {
     }
   });
 
-  it("loops, and clamps a prompt longer than the context", () => {
-    expect(fillAt(CYCLE_LENGTH + 0.1, P, S)).toEqual(fillAt(0.1, P, S));
+  it("clamps a prompt longer than the context", () => {
     expect(fillAt(CYCLE.empty + 0.1, 9999, 128).filed).toBe(128);
   });
 });

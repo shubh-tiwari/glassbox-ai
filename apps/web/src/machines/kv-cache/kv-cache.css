@@ -37,12 +37,12 @@
 .kv-tip strong{font:500 11px var(--anatomy-mono);letter-spacing:.06em;color:var(--anatomy-strong)}
 .kv-tip em{font:normal 10.5px var(--anatomy-mono);letter-spacing:.04em;color:var(--anatomy-muted);margin-top:2px}
 
+.machine .player{margin-bottom:12px}
+
 /* transport */
 .kv-transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px;font-family:var(--anatomy-mono);font-size:11px;color:var(--anatomy-muted)}
 .kv-steps{display:flex;flex-wrap:wrap;row-gap:4px}
 .kv-button{font:inherit;color:var(--anatomy-text);background:transparent;border:1px solid var(--anatomy-lo);margin-left:-1px;padding:5px 10px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .kv-button:first-child{margin-left:0}
 .kv-button:hover{border-color:var(--anatomy-mid);color:var(--anatomy-strong);position:relative}
-.kv-button[data-primary]{color:var(--anatomy-page);background:var(--anatomy-hi);border-color:var(--anatomy-hi);min-width:64px}
-.kv-slider{flex:1 1 160px;min-width:0;accent-color:var(--anatomy-hi)}
 .kv-transport-note{font-variant-numeric:tabular-nums}

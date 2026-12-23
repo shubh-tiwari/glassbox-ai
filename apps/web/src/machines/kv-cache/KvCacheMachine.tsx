@@ -1,12 +1,13 @@
 import * as React from "react";
 import type { KvCacheConfig } from "@glassbox/shared-types";
 import { formatBytes } from "@glassbox/inference-core";
+import { PlayerBar, usePlayer, type Player } from "../../components/motion";
 import { Dots, IsoFigure, Line, Plate, Solid } from "../kit/react/draw";
-import { asksForStillness, follow, useInView, useLoop, useReadout } from "../kit/react/live";
+import { follow, useInView, useLoop, useReadout } from "../kit/react/live";
 import { slabOf, type SolidPaths } from "../kit/iso-kit";
 import { BENCH, CABINET, DRAWERS, KNOB, OPENING, TRAY, detentAngle, pointerAt } from "./geometry";
 import { FOLLOWER, atEnd, cardMarks, frontCards, stackBlocks, stackEnd } from "./frame";
-import { CONCEPT_OF, fillAt, machineSpec, manualFill, readoutOf, requestBytes, timeAtFill, tipOf, type Concept, type Fill, type PartId } from "./model";
+import { CONCEPT_OF, CYCLE_LENGTH, fillAt, machineSpec, manualFill, readoutOf, requestBytes, timeAtFill, tipOf, type Concept, type PartId } from "./model";
 import { CARD_TOP, FOLLOWER_T, FRONT_WALL_X, FULL_SCALE, HEIGHT, P, ROD_R, ROD_Z, STACK_X0, WIDTH, at } from "./view";
 import "./kv-cache.css";
 
@@ -74,8 +75,8 @@ function shareAt(px: number, py: number) {
 
 /** Commands for callers that drive the machine (the lesson's "try it" buttons). */
 export interface KvCacheMachineHandle {
-  /** Run the scripted request, from an empty drawer or from the current fill. */
-  play(fromEmpty?: boolean): void;
+  /** Run the scripted request from an empty drawer. */
+  play(): void;
   /** Stop and show exactly this many cached tokens. */
   hold(tokens: number): void;
   /** Stop and add (or remove) tokens relative to what is shown. */
@@ -103,7 +104,6 @@ export function KvCacheMachine({ config, promptTokens, focus = null, onFocus, on
   const { anchor, say } = useReadout<HTMLDivElement>();
   const visible = useInView(anchor);
   const svgRef = React.useRef<SVGSVGElement | null>(null);
-  const sliderRef = React.useRef<HTMLInputElement | null>(null);
   const tipRef = React.useRef<HTMLDivElement | null>(null);
 
   const blocks = React.useRef([emptySolid(), emptySolid()]);
@@ -113,26 +113,19 @@ export function KvCacheMachine({ config, promptTokens, focus = null, onFocus, on
   const dragging = React.useRef(false);
   const pointer = React.useRef<{ line: SVGPathElement | null; tip: SVGCircleElement | null }>({ line: null, tip: null });
 
-  // Reduced motion: no scripted tour. The drawer starts with the prompt filed and the reader drives it.
-  const [playing, setPlaying] = React.useState(() => !asksForStillness());
+  const player = usePlayer(CYCLE_LENGTH);
+  /** An exact token count the reader chose. The clock takes over again when the bar is used. */
+  const [manual, setManual] = React.useState<number | null>(null);
+  const S = config.contextLength;
+  const fill = manual !== null ? manualFill(manual, promptTokens, S) : fillAt(player.t * CYCLE_LENGTH, promptTokens, S);
   const [tip, setTip] = React.useState<{ part: PartId; index: number } | null>(null);
-  const state = React.useRef({
-    clock: 0,
-    manual: (asksForStillness() ? promptTokens : null) as number | null,
-    end: STACK_X0,
-    knob: detentAngle(spec.rangeIndex),
-    shown: { filed: 0, phase: "empty" } as Fill,
-  });
-  const live = React.useRef({ spec, promptTokens, playing });
-  live.current = { spec, promptTokens, playing };
+  const state = React.useRef({ end: STACK_X0, knob: detentAngle(spec.rangeIndex) });
+  const live = React.useRef({ spec, fill });
+  live.current = { spec, fill };
 
   const kick = useLoop((dt, calm) => {
     const s = state.current;
-    const { spec: sp, promptTokens: prompt, playing: on } = live.current;
-    const S = sp.estimate.config.contextLength;
-    if (s.manual === null && on) s.clock += dt;
-    const fill = s.manual !== null ? manualFill(s.manual, prompt, S) : fillAt(s.clock, prompt, S);
-    s.shown = fill;
+    const { spec: sp, fill } = live.current;
 
     const target = stackEnd(sp, requestBytes(sp, fill.filed));
     // Freeing the cache empties the drawer at once; filing eases like a real follower.
@@ -153,48 +146,38 @@ export function KvCacheMachine({ config, promptTokens, focus = null, onFocus, on
     pointer.current.tip?.setAttribute("cy", `${p.tip[1]}`);
 
     say(readoutOf(sp, fill));
-    if (sliderRef.current && Number(sliderRef.current.value) !== fill.filed) sliderRef.current.value = `${fill.filed}`;
 
     const settled = Math.abs(s.end - target) < 1e-3 && Math.abs(s.knob - detentAngle(sp.rangeIndex)) < 1e-4;
-    return on || !settled;
+    return !settled;
   }, visible);
 
   React.useEffect(() => {
     kick();
-  }, [spec, cards, playing, kick]);
+  }, [spec, cards, fill.filed, kick]);
 
   /** Stop the script and show exactly `tokens`. It stays there until the reader plays again. */
-  const hold = React.useCallback(
-    (tokens: number) => {
-      // Not clamped to the context here: "as many as fit" must keep meaning that when the context changes.
-      state.current.manual = Math.max(0, Math.round(tokens));
-      setPlaying(false);
-      kick();
-    },
-    [kick],
-  );
-
-  const play = React.useCallback(
-    (fromEmpty = false) => {
-      const s = state.current;
-      const { spec: sp, promptTokens: prompt } = live.current;
-      const S = sp.estimate.config.contextLength;
-      // Restart when asked to, or when the drawer is already full and there is nothing left to watch.
-      s.clock = fromEmpty || s.shown.filed >= S ? 0 : timeAtFill(s.shown.filed, prompt, S);
-      s.manual = null;
-      setPlaying(true);
-      kick();
-    },
-    [kick],
-  );
-
-  const pause = () => {
-    // Freeze on the token count that is showing right now.
-    state.current.manual = state.current.shown.filed;
-    setPlaying(false);
+  const hold = (tokens: number) => {
+    // Not clamped to the context here: "as many as fit" must keep meaning that when the context changes.
+    const wanted = Math.max(0, Math.round(tokens));
+    setManual(wanted);
+    player.seek(timeAtFill(wanted, promptTokens, S) / CYCLE_LENGTH);
   };
 
-  React.useImperativeHandle(ref, () => ({ play, hold, step: (tokens) => hold(state.current.shown.filed + tokens) }), [play, hold]);
+  const bar: Player = {
+    ...player,
+    play: (from, to) => (setManual(null), player.play(from, to)),
+    seek: (t) => (setManual(null), player.seek(t)),
+  };
+
+  // A changed setting shows its result at once; a drawer the reader has stopped keeps its tokens.
+  const last = React.useRef(config);
+  React.useEffect(() => {
+    if (last.current === config) return;
+    last.current = config;
+    if (player.playing) player.finish();
+  }, [config, player]);
+
+  React.useImperativeHandle(ref, () => ({ play: () => (setManual(null), player.show(0, 1)), hold, step: (tokens) => hold(fill.filed + tokens) }));
 
   /* Pointer: one delegated handler reads which part is under it. */
   const partUnder = (target: EventTarget) => {
@@ -259,8 +242,7 @@ export function KvCacheMachine({ config, promptTokens, focus = null, onFocus, on
   };
 
   const onKey = (event: React.KeyboardEvent) => {
-    const S = config.contextLength;
-    const now = state.current.shown.filed;
+    const now = fill.filed;
     const step = spec.tokensPerMark * (event.shiftKey ? 8 : 1);
     const moves: Record<string, number> = { ArrowRight: now + step, ArrowUp: now + step, ArrowLeft: now - step, ArrowDown: now - step, Home: 0, End: S };
     if (event.key in moves) {
@@ -268,8 +250,8 @@ export function KvCacheMachine({ config, promptTokens, focus = null, onFocus, on
       hold(moves[event.key]!);
     } else if (event.key === " ") {
       event.preventDefault();
-      if (playing) pause();
-      else play();
+      if (player.playing) player.pause();
+      else bar.play();
     }
   };
 
@@ -280,6 +262,11 @@ export function KvCacheMachine({ config, promptTokens, focus = null, onFocus, on
   const mark = spec.tokensPerMark;
 
   return (
+    <>
+    <PlayerBar player={bar} label="Run one request">
+      {{ empty: "Waiting for a request", prefill: fill.filed < promptTokens ? "Part of the prompt" : "Prefill: the whole prompt at once", decode: "Decode: one token per step", full: "Context full; the cache is freed when the request ends" }[fill.phase]} · <b>{fill.filed.toLocaleString("en-US")}</b> token{fill.filed === 1 ? "" : "s"},{" "}
+      <b>{formatBytes(requestBytes(spec, fill.filed))}</b>
+    </PlayerBar>
     <Plate
       fig="Fig 1"
       title="KV cache drawer"
@@ -302,7 +289,7 @@ export function KvCacheMachine({ config, promptTokens, focus = null, onFocus, on
         aria-label="KV cache drawer. Arrow keys file or remove tokens, Home empties, End fills to the context length, Space plays or pauses the scripted request."
         aria-valuemin={0}
         aria-valuemax={config.contextLength}
-        aria-valuenow={state.current.shown.filed}
+        aria-valuenow={fill.filed}
         aria-valuetext={`${config.contextLength.toLocaleString("en-US")} token context, ${formatBytes(spec.estimate.bytesPerRequest)} per full request, batch ${used}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -369,32 +356,19 @@ export function KvCacheMachine({ config, promptTokens, focus = null, onFocus, on
           <button type="button" className="kv-button" onClick={() => hold(promptTokens)} title="File every prompt token at once">
             Prefill
           </button>
-          <button type="button" className="kv-button" onClick={() => hold(state.current.shown.filed + 1)} title="One decode step files one token">
+          <button type="button" className="kv-button" onClick={() => hold(fill.filed + 1)} title="One decode step files one token">
             +1 token
           </button>
-          <button type="button" className="kv-button" onClick={() => hold(state.current.shown.filed + mark)} title={`${mark.toLocaleString("en-US")} decode steps: one drawn card edge`}>
+          <button type="button" className="kv-button" onClick={() => hold(fill.filed + mark)} title={`${mark.toLocaleString("en-US")} decode steps: one drawn card edge`}>
             +{mark.toLocaleString("en-US")}
           </button>
-          <button type="button" className="kv-button" data-primary="" onClick={() => (playing ? pause() : play())}>
-            {playing ? "Pause" : "Play"}
-          </button>
         </div>
-        <input
-          ref={sliderRef}
-          className="kv-slider"
-          type="range"
-          min={0}
-          max={config.contextLength}
-          step={1}
-          defaultValue={0}
-          aria-label="Tokens cached for this request"
-          onInput={(e) => hold(Number((e.target as HTMLInputElement).value))}
-        />
         <span className="kv-transport-note">
           full scale {range} · {perToken} per token · {config.contextLength.toLocaleString("en-US")} token context
         </span>
       </div>
     </Plate>
+    </>
   );
 }
 

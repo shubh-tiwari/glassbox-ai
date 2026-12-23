@@ -73,8 +73,8 @@ export function KvLesson({ s, config, gqa, set, loadPreset, machine, setFocus, o
           <p>Without it, step n would re-run the model over all n tokens. With it, each step does one token of work, and pays for that in memory.</p>
         </>
       ),
-      tries: <Try onClick={() => m()?.play(true)}>Watch one request</Try>,
-      watch: "The drawer fills as tokens arrive. When the request finishes, its cache is freed and the drawer empties.",
+      tries: <Try onClick={() => m()?.play()}>Watch one request</Try>,
+      watch: "The drawer fills as tokens arrive. When a request finishes, its cache is freed: press Empty under the figure to see that.",
     },
     {
       title: "One token, two cards",
@@ -116,7 +116,7 @@ export function KvLesson({ s, config, gqa, set, loadPreset, machine, setFocus, o
         <>
           <Try onClick={() => m()?.hold(s.promptTokens)}>Prefill the prompt</Try>
           <Try onClick={() => m()?.step(1)}>One decode step</Try>
-          <Try onClick={() => m()?.play(true)}>Play it through</Try>
+          <Try onClick={() => m()?.play()}>Play it through</Try>
         </>
       ),
       watch: "Prefill is one jump. Decode creeps: one card pair per step.",
