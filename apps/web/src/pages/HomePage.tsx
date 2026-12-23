@@ -25,11 +25,12 @@ export function HomePage({ focus }: { focus: string | null }) {
               </a>
             </li>
           ))}
-          {topic.next.map((name) => (
-            <li key={name}>
+          {topic.next.map((item) => (
+            <li key={item.name}>
               <div className="card" data-planned="">
-                <span className="card-name">{name}</span>
-                <span className="card-blurb">Not built yet.</span>
+                <span className="card-soon">Upcoming</span>
+                <span className="card-name">{item.name}</span>
+                <span className="card-blurb">{item.blurb}</span>
               </div>
             </li>
           ))}

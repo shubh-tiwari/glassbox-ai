@@ -239,6 +239,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 .card[data-planned] { background: none; box-shadow: none; outline: 1px dashed var(--anatomy-lo); outline-offset: -1px; }
 .card[data-planned] .card-name, .card[data-planned] .card-blurb { color: var(--anatomy-muted); }
 .card[data-planned]:hover { box-shadow: none; }
+.card-soon { font: 10px var(--anatomy-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--anatomy-muted); }
 @keyframes home-in { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .home-pages .cards { animation: none; } .flow-glyph, .flow-station text { transition: none; } }
 

@@ -24,6 +24,15 @@ An interactive, open-source study tool. Each page is something you operate. A pa
 
 Pages in bold have four tabs: Visualize, Learn, Code and Practice. The two maps open stage by stage.
 
+### Upcoming
+
+| Topic | Pages |
+|---|---|
+| Model architecture | Position encoding (RoPE), Mixture of experts, Long-context attention, State space models, Vision-language models |
+| Training | Tokenizer trainer, Backpropagation, Optimizers and schedules, Training on many GPUs, Scaling laws |
+| Fine-tuning | QLoRA, Reward models and RLHF, GRPO for reasoning, Distillation, Forgetting |
+| System design (backend systems) | Load balancer, Caching, Message queues and retries, Database scaling, Rate limiting |
+
 ## Practice exercises
 
 `practice/` holds one Python exercise per visualizer: a task, a starter with TODOs, tests, and a reference solution. See [practice/README.md](practice/README.md). The Python tests and the site's formulas are checked against the same `expected.json`, so both give the same numbers.

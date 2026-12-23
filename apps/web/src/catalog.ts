@@ -18,7 +18,8 @@ export interface Topic {
   /** What you do at this point in a model's life, in two or three words. */
   readonly verb: string;
   readonly items: readonly CatalogItem[];
-  readonly next: readonly string[];
+  /** Planned pages, not built yet. */
+  readonly next: readonly Pick<CatalogItem, "name" | "blurb">[];
 }
 
 export const TOPICS: readonly Topic[] = [
@@ -33,7 +34,13 @@ export const TOPICS: readonly Topic[] = [
       { name: "Attention", blurb: "Watch one token read the others.", href: "#/attention" },
       { name: "Parameter budget", blurb: "See where 8 billion weights go.", href: "#/parameter-budget" },
     ],
-    next: [],
+    next: [
+      { name: "Position encoding (RoPE)", blurb: "Turn vectors so the model knows word order." },
+      { name: "Mixture of experts", blurb: "Watch a router send each token to two experts." },
+      { name: "Long-context attention", blurb: "Look at a window instead of every token." },
+      { name: "State space models", blurb: "Read a sequence with a memory of fixed size." },
+      { name: "Vision-language models", blurb: "Turn a picture into tokens a text model can read." },
+    ],
   },
   {
     id: "training",
@@ -44,7 +51,13 @@ export const TOPICS: readonly Topic[] = [
       { name: "Next-token trainer", blurb: "Train a tiny language model live.", href: "#/next-token-trainer" },
       { name: "Diffusion training", blurb: "Teach a model to turn noise into data.", href: "#/diffusion-training" },
     ],
-    next: [],
+    next: [
+      { name: "Tokenizer trainer", blurb: "Build a vocabulary by merging letter pairs." },
+      { name: "Backpropagation", blurb: "Follow one error back through a small network." },
+      { name: "Optimizers and schedules", blurb: "Race SGD, momentum and Adam down one slope." },
+      { name: "Training on many GPUs", blurb: "Split the data, the layers or the matrices." },
+      { name: "Scaling laws", blurb: "Spend a fixed budget on size or on data." },
+    ],
   },
   {
     id: "finetuning",
@@ -55,7 +68,13 @@ export const TOPICS: readonly Topic[] = [
       { name: "LoRA", blurb: "Capture a big change with two thin matrices.", href: "#/lora" },
       { name: "SFT vs. DPO", blurb: "Tune with examples, comparisons, or both.", href: "#/sft-vs-dpo" },
     ],
-    next: [],
+    next: [
+      { name: "QLoRA", blurb: "Fine-tune a 4-bit model on one GPU." },
+      { name: "Reward models and RLHF", blurb: "Score answers, then train toward the score." },
+      { name: "GRPO for reasoning", blurb: "Learn from which tries got the answer right." },
+      { name: "Distillation", blurb: "Teach a small model with a large one." },
+      { name: "Forgetting", blurb: "See what a model loses as it learns a task." },
+    ],
   },
   {
     id: "inference",
@@ -95,7 +114,13 @@ export const TOPICS: readonly Topic[] = [
       { name: "RAG system", blurb: "Find where 1,000 questions lose their answers.", href: "#/rag-system" },
       { name: "Eval pipeline", blurb: "Let good changes ship and stop the bad ones.", href: "#/eval-pipeline" },
     ],
-    next: [],
+    next: [
+      { name: "Load balancer", blurb: "Spread requests over servers that slow down and fail." },
+      { name: "Caching", blurb: "Pick what to keep, for how long, and what to do when it is stale." },
+      { name: "Message queues and retries", blurb: "Survive a crash without doing the work twice." },
+      { name: "Database scaling", blurb: "Add replicas, then shards, and see what breaks." },
+      { name: "Rate limiting", blurb: "Stop one heavy user from slowing everyone." },
+    ],
   },
 ];
 
