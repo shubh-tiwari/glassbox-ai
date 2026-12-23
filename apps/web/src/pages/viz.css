@@ -168,3 +168,13 @@ label.viz-figure-title { display: block; }
 .viz-legend li[data-key="dot"]::before { width: 10px; height: 10px; border-radius: 50%; background: var(--anatomy-strong); }
 .viz-legend li[data-key="interval"]::before { background: var(--anatomy-mid); }
 .viz-legend li[data-key="truth"]::before { width: 3px; height: 14px; margin: 0 5px; background: var(--data-2); }
+
+/* training and LoRA */
+.chart-line[data-series="1"] { stroke: var(--data-1); }
+.chart-dot[data-series="1"] { fill: var(--data-1); }
+.corpus { margin: 0 0 8px; font: 12px/1.6 var(--anatomy-mono); color: var(--anatomy-text); }
+.grid-row { cursor: pointer; outline: none; }
+.grid-row:hover .viz-cell, .grid-row:focus-visible .viz-cell { stroke: var(--anatomy-mid); }
+.lora-cell { stroke: var(--rule); stroke-width: 1; }
+.lora-op { font: 22px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-text); }
+.lora-thin { fill: var(--anatomy-hi); }

@@ -23,6 +23,14 @@ import evalsReadme from "../../../practice/07-evals/README.md?raw";
 import evalsSolution from "../../../practice/07-evals/solution.py?raw";
 import evalsStarter from "../../../practice/07-evals/starter.py?raw";
 import evalsTests from "../../../practice/07-evals/test_evals.py?raw";
+import trainerReadme from "../../../practice/08-next-token-trainer/README.md?raw";
+import trainerSolution from "../../../practice/08-next-token-trainer/solution.py?raw";
+import trainerStarter from "../../../practice/08-next-token-trainer/starter.py?raw";
+import trainerTests from "../../../practice/08-next-token-trainer/test_next_token_trainer.py?raw";
+import loraReadme from "../../../practice/09-lora/README.md?raw";
+import loraSolution from "../../../practice/09-lora/solution.py?raw";
+import loraStarter from "../../../practice/09-lora/starter.py?raw";
+import loraTests from "../../../practice/09-lora/test_lora.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -40,4 +48,6 @@ export const EXERCISES = {
   agentLoop: { folder: "05-agent-loop", testFile: "test_agent_loop.py", readme: agentLoopReadme, solution: agentLoopSolution, starter: agentLoopStarter, tests: agentLoopTests },
   memoryRetrieval: { folder: "06-memory-retrieval", testFile: "test_memory_retrieval.py", readme: memoryRetrievalReadme, solution: memoryRetrievalSolution, starter: memoryRetrievalStarter, tests: memoryRetrievalTests },
   evals: { folder: "07-evals", testFile: "test_evals.py", readme: evalsReadme, solution: evalsSolution, starter: evalsStarter, tests: evalsTests },
+  trainer: { folder: "08-next-token-trainer", testFile: "test_next_token_trainer.py", readme: trainerReadme, solution: trainerSolution, starter: trainerStarter, tests: trainerTests },
+  lora: { folder: "09-lora", testFile: "test_lora.py", readme: loraReadme, solution: loraSolution, starter: loraStarter, tests: loraTests },
 } satisfies Record<string, Exercise>;

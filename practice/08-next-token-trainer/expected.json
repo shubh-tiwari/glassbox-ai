@@ -1,0 +1,53 @@
+{
+ "note": "Written from solution.py; checked by the Python tests and by the site's own tests.",
+ "train": "the cat sat on the mat . the dog sat on the rug . the cat saw the dog . the dog saw the cat .",
+ "held_out": "the dog sat on the mat . the mat saw the cat . the cat saw the rug .",
+ "vocab": [
+  "the",
+  "cat",
+  "sat",
+  "on",
+  "mat",
+  ".",
+  "dog",
+  "rug",
+  "saw"
+ ],
+ "pairs": 25,
+ "floor": 0.665421293338,
+ "runs": [
+  {
+   "learning_rate": 1,
+   "steps": 50,
+   "losses": [
+    2.197224577336,
+    2.138078327676,
+    1.706583554762,
+    1.006520729806
+   ],
+   "held_out": 1.186871009308
+  },
+  {
+   "learning_rate": 5,
+   "steps": 50,
+   "losses": [
+    2.197224577336,
+    1.914253696789,
+    0.993977902228,
+    0.719819460886
+   ],
+   "held_out": 0.983024890984
+  },
+  {
+   "learning_rate": 20,
+   "steps": 50,
+   "losses": [
+    2.197224577336,
+    1.299701485421,
+    0.728455261604,
+    0.677246304516
+   ],
+   "held_out": 1.028244061946
+  }
+ ]
+}

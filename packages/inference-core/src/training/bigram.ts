@@ -8,9 +8,11 @@ export interface BigramData {
   readonly pairs: number;
 }
 
-export function bigramData(tokens: readonly string[]): BigramData {
+/** Pass `vocab` to count held-out text against a vocabulary fixed by the training text. */
+export function bigramData(tokens: readonly string[], vocab: readonly string[] = [...new Set(tokens)]): BigramData {
   if (tokens.length < 2) throw new RangeError("need at least two tokens");
-  const vocab = [...new Set(tokens)];
+  const unknown = tokens.find((t) => !vocab.includes(t));
+  if (unknown !== undefined) throw new RangeError(`"${unknown}" is not in the vocabulary`);
   const index = new Map(vocab.map((t, i) => [t, i]));
   const counts = vocab.map(() => vocab.map(() => 0));
   for (let i = 0; i + 1 < tokens.length; i++) counts[index.get(tokens[i]!)!]![index.get(tokens[i + 1]!)!]!++;
@@ -50,4 +52,18 @@ export function entropyFloor(data: BigramData): number {
     for (const count of row) if (count) total -= count * Math.log(count / seen);
   }
   return total / data.pairs;
+}
+
+export interface TrainingRun {
+  /** logits[t] is the model after t steps. */
+  readonly logits: readonly (readonly (readonly number[])[])[];
+  readonly trainLoss: readonly number[];
+  readonly heldOutLoss: readonly number[];
+}
+
+/** Gradient descent from all-zero logits, recording the model and both losses after every step. */
+export function trainBigram(train: BigramData, heldOut: BigramData, learningRate: number, steps: number): TrainingRun {
+  const logits: number[][][] = [zeroLogits(train.vocab.length)];
+  for (let t = 0; t < steps; t++) logits.push(bigramStep(logits[t]!, train, learningRate));
+  return { logits, trainLoss: logits.map((w) => bigramLoss(w, train)), heldOutLoss: logits.map((w) => bigramLoss(w, heldOut)) };
 }

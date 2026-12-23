@@ -41,16 +41,16 @@ export const TOPICS: readonly Topic[] = [
     name: "Training",
     about: "How a model learns from data: the loss, the gradient step, and what the curves mean.",
     verb: "Teach it",
-    items: [],
-    next: ["Next-token trainer", "Diffusion training"],
+    items: [{ name: "Next-token trainer", blurb: "Train a tiny language model in your browser. Watch the loss fall, the table fill in, and the text improve, then push it into overfitting.", href: "#/next-token-trainer", kind: "Visualizer", has: ["Learn", "Code", "Practice"] }],
+    next: ["Diffusion training"],
   },
   {
     id: "finetuning",
     name: "Fine-tuning",
     about: "Adapting a trained model cheaply: adapters, preference tuning, and what each changes.",
     verb: "Adapt it",
-    items: [],
-    next: ["LoRA", "SFT vs. DPO"],
+    items: [{ name: "LoRA", blurb: "See how much of a weight change two thin matrices can capture, and what that saves when training a real model.", href: "#/lora", kind: "Visualizer", has: ["Learn", "Code", "Practice"] }],
+    next: ["SFT vs. DPO"],
   },
   {
     id: "inference",
@@ -87,4 +87,4 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning" };

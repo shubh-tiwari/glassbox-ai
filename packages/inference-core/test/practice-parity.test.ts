@@ -8,6 +8,9 @@ import agentRaw from "../../../practice/05-agent-loop/expected.json";
 import retrievalRaw from "../../../practice/06-memory-retrieval/expected.json";
 import evalsRaw from "../../../practice/07-evals/expected.json";
 import { buildIndex, passAll, rank, retrieve, scoreGaps, simulateAgent, simulateEval, tasksNeeded, terms, wilson, wrongWinnerRate } from "../src/index.js";
+import trainerRaw from "../../../practice/08-next-token-trainer/expected.json";
+import loraRaw from "../../../practice/09-lora/expected.json";
+import { bigramData, entropyFloor, loraForModel, lowRank, lowRankError, MODEL_PRESETS, spectrum, trainBigram, type LoraTarget } from "../src/index.js";
 import { attend, estimateKvCache, GiB, memoryBudget, previousTokenHead, sampleIndex, softmax, topK, topP, transformerParams, vectorStorage, weightBytes } from "../src/index.js";
 
 /**
@@ -124,5 +127,33 @@ describe("practice/07-evals/expected.json matches inference-core", () => {
   it.each(evalsRaw.wrong_winner)("wrong winner, n = $n", (c) => {
     expect(scoreGaps(c.p_better, c.p_worse, c.n, c.runs, c.seed).slice(0, 8)).toEqual(c.first_gaps);
     expect(wrongWinnerRate(c.p_better, c.p_worse, c.n, c.runs, c.seed)).toBeCloseTo(c.rate, 12);
+  });
+});
+
+describe("practice/08-next-token-trainer/expected.json matches inference-core", () => {
+  const train = bigramData(trainerRaw.train.split(" "));
+  const heldOut = bigramData(trainerRaw.held_out.split(" "), train.vocab);
+  it("data and floor", () => {
+    expect(train.vocab).toEqual(trainerRaw.vocab);
+    expect(train.pairs).toBe(trainerRaw.pairs);
+    expect(entropyFloor(train)).toBeCloseTo(trainerRaw.floor, 9);
+  });
+  it.each(trainerRaw.runs)("learning rate $learning_rate", (c) => {
+    const run = trainBigram(train, heldOut, c.learning_rate, c.steps);
+    [0, 1, 10, 50].forEach((step, i) => expect(run.trainLoss[step]).toBeCloseTo(c.losses[i]!, 9));
+    expect(run.heldOutLoss[c.steps]).toBeCloseTo(c.held_out, 9);
+  });
+  it("rejects held-out words outside the vocabulary", () => expect(() => bigramData(["the", "fish"], train.vocab)).toThrow(RangeError));
+});
+
+describe("practice/09-lora/expected.json matches inference-core", () => {
+  it.each(loraRaw.updates)("update with decay $decay", (c) => {
+    const sigmas = spectrum(c.decay);
+    close(lowRank(sigmas), c.delta);
+    c.errors.forEach((e, i) => expect(lowRankError(sigmas, i + 1)).toBeCloseTo(e, 6));
+  });
+  it.each(loraRaw.models)("$name, rank $rank", (c) => {
+    const model = Object.values(MODEL_PRESETS).find((m) => m.name.startsWith(c.name))!;
+    expect(loraForModel(model, c.rank, c.targets as LoraTarget[]).trainable).toBe(c.trainable);
   });
 });

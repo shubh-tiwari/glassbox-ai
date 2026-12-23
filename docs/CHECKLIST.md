@@ -54,8 +54,12 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] `practice/05-agent-loop`, `06-memory-retrieval`, `07-evals`, checked against the site through `expected.json`
 - [x] Agent questions added to the Questions page
 
+## Step 4 ✅
+- [x] Next-token trainer page: live training, both losses, probability grid, predicted minus actual, generated text
+- [x] LoRA page: low-rank copy of a change, adapter size and training memory on real model shapes
+- [x] `practice/08-next-token-trainer`, `09-lora`, checked against the site through `expected.json`
+
 ## Next steps (agreed order)
-4. Next-token trainer, LoRA
 5. Diffusion sampler, diffusion training
 6. Continuous batching, SFT vs. DPO
 7. System design: serving stack, agent harness, RAG system, eval pipeline (content not yet planned in detail)

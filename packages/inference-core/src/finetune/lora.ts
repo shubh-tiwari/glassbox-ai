@@ -56,3 +56,9 @@ export function lowRankError(sigmas: readonly number[], rank: number): number {
   const energy = (list: readonly number[]) => list.reduce((s, x) => s + x * x, 0);
   return Math.sqrt(energy(sigmas.slice(rank)) / energy(sigmas));
 }
+
+/**
+ * Bytes per trainable parameter when training in FP32 with Adam:
+ * the weight, its gradient and Adam's two running averages, 4 bytes each.
+ */
+export const ADAM_FP32_BYTES = 16;

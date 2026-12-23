@@ -4,12 +4,13 @@ import { resolveCompute } from "../study/StageView";
 import { AGENT_STAGES } from "../study/agents";
 import { IMAGE_TRACK, defaultImageCtx } from "../study/image";
 import { useProgress } from "../study/progress";
+import { TRAINING_STAGES } from "../study/training";
 import { TEXT_TRACK, defaultTextCtx } from "../study/text";
 import { KIND_HINT, KIND_LABEL, type QKind, type Question, type Track } from "../study/types";
 import "../study/study.css";
 
-type TrackId = "text" | "image" | "agents";
-const TRACK_LABEL: Record<TrackId, string> = { text: "Text", image: "Image", agents: "Agents" };
+type TrackId = "text" | "image" | "training" | "agents";
+const TRACK_LABEL: Record<TrackId, string> = { text: "Text", image: "Image", training: "Training", agents: "Agents" };
 
 interface Item {
   readonly id: string;
@@ -29,13 +30,13 @@ function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
   ]);
 }
 
-const AGENT_ITEMS: readonly Item[] = AGENT_STAGES.flatMap((stage) => {
-  const where = { track: "agents" as const, href: `#/${stage.id}`, stageName: stage.name };
+const PAGE_ITEMS: readonly Item[] = [...TRAINING_STAGES.map((stage) => ({ stage, track: "training" as const })), ...AGENT_STAGES.map((stage) => ({ stage, track: "agents" as const }))].flatMap(({ stage, track }) => {
+  const where = { track, href: `#/${stage.id}`, stageName: stage.name };
   return [...stage.questions.map((q): Item => ({ id: q.id, kind: q.kind, talk: q, ...where })), ...stage.compute.map((q): Item => ({ id: q.id, kind: q.kind, compute: q, ...where }))];
 });
 
 /** Numeric questions here use each track's default settings; the numbers are stated in the question. */
-const ALL: readonly Item[] = [...itemsOf(TEXT_TRACK, defaultTextCtx()), ...itemsOf(IMAGE_TRACK, defaultImageCtx()), ...AGENT_ITEMS];
+const ALL: readonly Item[] = [...itemsOf(TEXT_TRACK, defaultTextCtx()), ...itemsOf(IMAGE_TRACK, defaultImageCtx()), ...PAGE_ITEMS];
 
 type Status = "all" | "new" | "review" | "known";
 const STATUS_LABEL: Record<Status, string> = { all: "All", new: "Not answered", review: "Review again", known: "Got it" };
@@ -72,7 +73,7 @@ export function PracticePage() {
         <p className="lede">Answer out loud before you reveal anything, then rate yourself. Your ratings stay in this browser. Each question links back to the page that explains it.</p>
       </header>
       <section className="panel practice-bar">
-        <Filter label="Track" value={track} onChange={setTrack} options={[{ value: "all", label: "All" }, ...(["text", "image", "agents"] as const).map((t) => ({ value: t, label: TRACK_LABEL[t] }))]} />
+        <Filter label="Track" value={track} onChange={setTrack} options={[{ value: "all", label: "All" }, ...(["text", "image", "training", "agents"] as const).map((t) => ({ value: t, label: TRACK_LABEL[t] }))]} />
         <Filter
           label="Interview"
           value={kind}
