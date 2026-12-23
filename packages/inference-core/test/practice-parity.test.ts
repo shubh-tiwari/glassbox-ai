@@ -11,6 +11,9 @@ import { buildIndex, passAll, rank, retrieve, scoreGaps, simulateAgent, simulate
 import trainerRaw from "../../../practice/08-next-token-trainer/expected.json";
 import loraRaw from "../../../practice/09-lora/expected.json";
 import { bigramData, entropyFloor, loraForModel, lowRank, lowRankError, MODEL_PRESETS, spectrum, trainBigram, type LoraTarget } from "../src/index.js";
+import samplerRaw from "../../../practice/10-diffusion-sampler/expected.json";
+import flowRaw from "../../../practice/11-diffusion-training/expected.json";
+import { drawFlowExample, exactFlow, FLOW_GRID, flowCell, flowFloor, flowLoss, frameDistance, runToy, sampleFlow, seededRandom, trainFlow, type ToyMethod } from "../src/index.js";
 import { attend, estimateKvCache, GiB, memoryBudget, previousTokenHead, sampleIndex, softmax, topK, topP, transformerParams, vectorStorage, weightBytes } from "../src/index.js";
 
 /**
@@ -155,5 +158,49 @@ describe("practice/09-lora/expected.json matches inference-core", () => {
   it.each(loraRaw.models)("$name, rank $rank", (c) => {
     const model = Object.values(MODEL_PRESETS).find((m) => m.name.startsWith(c.name))!;
     expect(loraForModel(model, c.rank, c.targets as LoraTarget[]).trainable).toBe(c.trainable);
+  });
+});
+
+describe("practice/10-diffusion-sampler/expected.json matches inference-core", () => {
+  const blobs = samplerRaw.blobs.map(([x, y, weight]) => ({ x: x!, y: y!, weight: weight! }));
+  const target = { blobs, sigma: samplerRaw.sigma };
+  const condition = { blobs: [{ ...blobs[samplerRaw.prompt_blob]!, weight: 1 }], sigma: samplerRaw.sigma };
+  it.each(samplerRaw.runs)("$method, $steps steps, scale $scale", (c) => {
+    const run = runToy({ target, ...(c.scale === null ? {} : { condition, scale: c.scale }), steps: c.steps, count: samplerRaw.start.length, seed: samplerRaw.seed, method: c.method as ToyMethod });
+    samplerRaw.start.flat().forEach((v, i) => expect(run.frames[0]![i]).toBeCloseTo(v, 10));
+    c.end.flat().forEach((v, i) => expect(run.frames[c.steps]![i]).toBeCloseTo(v, 7));
+    expect(run.evaluations).toBe(c.steps * (c.method === "heun" ? 2 : 1) * (c.scale === null ? 1 : 2));
+  });
+  it("Heun is more accurate than Euler at equal cost", () => {
+    const end = (method: ToyMethod, steps: number) => runToy({ target, steps, count: 200, seed: 1, method }).frames[steps]!;
+    const best = end("heun", 200);
+    expect(frameDistance(end("heun", 5), best)).toBeLessThan(frameDistance(end("euler", 10), best) / 2);
+  });
+});
+
+describe("practice/11-diffusion-training/expected.json matches inference-core", () => {
+  const data = { blobs: flowRaw.blobs.map(([centre, weight]) => ({ centre: centre!, weight: weight! })), sigma: flowRaw.sigma };
+  it("training examples", () => {
+    const random = seededRandom(5);
+    for (const want of flowRaw.examples_seed_5) {
+      const e = drawFlowExample(random, data);
+      expect(e.x).toBeCloseTo(want.x, 8);
+      expect(e.t).toBeCloseTo(want.t, 10);
+      expect(e.target).toBeCloseTo(want.target, 8);
+      expect(flowCell(e.x, e.t)).toBe(want.cell[0]! * FLOW_GRID.columns + want.cell[1]!);
+    }
+  });
+  it.each(flowRaw.training)("$examples examples", (c) => {
+    const table = trainFlow(data, c.examples, c.learning_rate, c.seed).tables.at(-1)!;
+    expect(flowLoss(table, data, flowRaw.eval_count, flowRaw.eval_seed)).toBeCloseTo(c.loss, 6);
+    sampleFlow(table, 5, flowRaw.sample_steps, flowRaw.sample_seed).forEach((path, i) => expect(path.at(-1)).toBeCloseTo(c.first_samples[i]!, 6));
+  });
+  it("no trained table beats the exact answer", () => {
+    const table = trainFlow(data, 60_000, 0.05, 1).tables.at(-1)!;
+    const floor = flowFloor(data, 5000, 99);
+    const loss = flowLoss(table, data, 5000, 99);
+    expect(loss).toBeGreaterThan(floor);
+    expect(loss).toBeLessThan(floor * 1.1);
+    expect(exactFlow(0.4, 1, data)).toBeCloseTo(0.4 - (0.7 * -1.5 + 0.3 * 1.5), 9); // at t = 1, x is the noise and says nothing about the data
   });
 });

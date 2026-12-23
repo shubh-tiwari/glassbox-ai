@@ -405,6 +405,7 @@ const stages: Stage<ImageCtx>[] = [
     ],
     now: "Distillation has cut steps from tens to a handful: consistency models (LCM), adversarial distillation (SDXL Turbo) and FLUX.1-schnell run in 1 to 4 steps.",
     mini: () => <DenoiseToy start={{ prompt: -1, scale: 1, steps: 3 }} />,
+    link: { href: "#/diffusion-sampler", label: "Open the diffusion sampler visualizer" },
     questions: [
       {
         id: "i-stp-1",
@@ -499,6 +500,7 @@ const stages: Stage<ImageCtx>[] = [
       { label: "Frozen during training", value: "VAE and text encoders" },
     ],
     now: "Fine-tuning is mostly done with LoRA adapters: small low-rank updates that train in minutes to hours and ship as files of a few megabytes. Spatial control comes from add-on networks such as ControlNet.",
+    link: { href: "#/diffusion-training", label: "Open the diffusion training visualizer" },
     questions: [
       {
         id: "i-trn-1",

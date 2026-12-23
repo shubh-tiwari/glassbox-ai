@@ -178,3 +178,22 @@ label.viz-figure-title { display: block; }
 .lora-cell { stroke: var(--rule); stroke-width: 1; }
 .lora-op { font: 22px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-text); }
 .lora-thin { fill: var(--anatomy-hi); }
+
+/* diffusion */
+.viz-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.viz-pair > .viz-figure { margin: 0; }
+.viz-legend li[data-key="none"]::before { width: 9px; height: 9px; border-radius: 50%; background: var(--anatomy-text); }
+.ds-blob circle { fill: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); stroke: var(--rule); }
+.ds-blob[data-on] circle { fill: color-mix(in srgb, var(--anatomy-mid) 22%, transparent); stroke: var(--anatomy-hi); }
+.ds-blob text { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-muted); }
+.ds-blob[data-on] text { fill: var(--anatomy-strong); }
+.ds-arrow { fill: none; stroke: var(--anatomy-mid); stroke-width: 1; }
+.ds-head { fill: var(--anatomy-mid); }
+.ds-path { fill: none; stroke: var(--data-1); stroke-width: 1.1; opacity: .65; }
+.ds-point { fill: var(--anatomy-strong); }
+.flow-frame { fill: none; stroke: var(--rule); }
+.flow-path { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.1; opacity: .7; }
+.flow-bin { fill: var(--anatomy-mid); }
+.flow-density { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.6; }
+.viz-legend li[data-key="path"]::before { height: 0; background: none; border-top: 1.5px solid var(--anatomy-strong); opacity: .7; }
+.viz-legend li[data-key="curve"]::before { height: 0; background: none; border-top: 2px solid var(--anatomy-strong); }

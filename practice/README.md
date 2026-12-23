@@ -46,3 +46,5 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 07 | [Evals](07-evals/) | Evals |
 | 08 | [Next-token trainer](08-next-token-trainer/) | Next-token trainer |
 | 09 | [LoRA](09-lora/) | LoRA |
+| 10 | [Diffusion sampler](10-diffusion-sampler/) | Diffusion sampler |
+| 11 | [Diffusion training](11-diffusion-training/) | Diffusion training |

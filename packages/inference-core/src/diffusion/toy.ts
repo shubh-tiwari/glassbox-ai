@@ -59,19 +59,31 @@ export interface ToyRunOptions {
   readonly steps: number;
   readonly count: number;
   readonly seed: number;
+  /** Euler (default) uses one velocity per step; Heun averages two. */
+  readonly method?: ToyMethod;
 }
+
+export type ToyMethod = "euler" | "heun";
 
 export interface ToyRun {
   /** Time before each frame: 1 (noise) down to 0 (data). */
   readonly times: readonly number[];
   /** frames[i] holds x, y pairs for every point after i sampler steps. */
   readonly frames: readonly Float64Array[];
-  /** Velocity evaluations per point: steps × 2 with guidance, steps without. */
+  /** Velocity evaluations per point: steps, × 2 with guidance, × 2 with Heun. */
   readonly evaluations: number;
 }
 
-/** Euler sampler on a uniform time grid, with optional classifier-free guidance. */
-export function runToy({ target, condition, scale = 1, steps, count, seed }: ToyRunOptions): ToyRun {
+/** The velocity the sampler follows: the plain field, or the guided combination when there is a condition. */
+export function guidedVelocity(x: number, y: number, t: number, target: ToyTarget, condition?: ToyTarget, scale = 1): [number, number] {
+  const [vx, vy] = toyVelocity(x, y, t, target);
+  if (!condition) return [vx, vy];
+  const [cx, cy] = toyVelocity(x, y, t, condition);
+  return [vx + scale * (cx - vx), vy + scale * (cy - vy)];
+}
+
+/** Euler or Heun sampler on a uniform time grid, with optional classifier-free guidance. */
+export function runToy({ target, condition, scale = 1, steps, count, seed, method = "euler" }: ToyRunOptions): ToyRun {
   if (!Number.isInteger(steps) || steps < 1) throw new RangeError(`steps must be a positive integer (got ${steps})`);
   if (!Number.isInteger(count) || count < 1) throw new RangeError(`count must be a positive integer (got ${count})`);
   const random = seededRandom(seed);
@@ -86,11 +98,11 @@ export function runToy({ target, condition, scale = 1, steps, count, seed }: Toy
     for (let i = 0; i < count; i++) {
       const x = current[2 * i]!;
       const y = current[2 * i + 1]!;
-      let [vx, vy] = toyVelocity(x, y, t, target);
-      if (condition) {
-        const [cx, cy] = toyVelocity(x, y, t, condition);
-        vx += scale * (cx - vx);
-        vy += scale * (cy - vy);
+      let [vx, vy] = guidedVelocity(x, y, t, target, condition, scale);
+      if (method === "heun") {
+        const [wx, wy] = guidedVelocity(x - dt * vx, y - dt * vy, t - dt, target, condition, scale);
+        vx = (vx + wx) / 2;
+        vy = (vy + wy) / 2;
       }
       next[2 * i] = x - dt * vx;
       next[2 * i + 1] = y - dt * vy;
@@ -99,7 +111,7 @@ export function runToy({ target, condition, scale = 1, steps, count, seed }: Toy
     frames.push(current);
     times.push(1 - (step + 1) * dt);
   }
-  return { times, frames, evaluations: steps * (condition ? 2 : 1) };
+  return { times, frames, evaluations: steps * (condition ? 2 : 1) * (method === "heun" ? 2 : 1) };
 }
 
 /** Share of points within `radius` of any blob centre. */
@@ -112,4 +124,11 @@ export function landedShare(frame: Float64Array, target: ToyTarget, radius: numb
     if (target.blobs.some((b) => Math.hypot(x - b.x, y - b.y) <= radius)) inside++;
   }
   return inside / count;
+}
+
+/** Root-mean-square distance between matching points of two frames. */
+export function frameDistance(a: Float64Array, b: Float64Array): number {
+  let total = 0;
+  for (let i = 0; i < a.length; i++) total += (a[i]! - b[i]!) ** 2;
+  return Math.sqrt(total / (a.length / 2));
 }

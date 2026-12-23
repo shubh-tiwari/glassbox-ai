@@ -10,6 +10,7 @@ export * from "./diffusion/pipeline.js";
 export * from "./random.js";
 export * from "./sampling/filters.js";
 export * from "./diffusion/toy.js";
+export * from "./diffusion/flow1d.js";
 export * from "./attention/attention.js";
 export * from "./training/bigram.js";
 export * from "./finetune/lora.js";

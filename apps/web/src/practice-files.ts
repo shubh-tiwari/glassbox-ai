@@ -31,6 +31,14 @@ import loraReadme from "../../../practice/09-lora/README.md?raw";
 import loraSolution from "../../../practice/09-lora/solution.py?raw";
 import loraStarter from "../../../practice/09-lora/starter.py?raw";
 import loraTests from "../../../practice/09-lora/test_lora.py?raw";
+import diffusionSamplerReadme from "../../../practice/10-diffusion-sampler/README.md?raw";
+import diffusionSamplerSolution from "../../../practice/10-diffusion-sampler/solution.py?raw";
+import diffusionSamplerStarter from "../../../practice/10-diffusion-sampler/starter.py?raw";
+import diffusionSamplerTests from "../../../practice/10-diffusion-sampler/test_diffusion_sampler.py?raw";
+import diffusionTrainingReadme from "../../../practice/11-diffusion-training/README.md?raw";
+import diffusionTrainingSolution from "../../../practice/11-diffusion-training/solution.py?raw";
+import diffusionTrainingStarter from "../../../practice/11-diffusion-training/starter.py?raw";
+import diffusionTrainingTests from "../../../practice/11-diffusion-training/test_diffusion_training.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -50,4 +58,6 @@ export const EXERCISES = {
   evals: { folder: "07-evals", testFile: "test_evals.py", readme: evalsReadme, solution: evalsSolution, starter: evalsStarter, tests: evalsTests },
   trainer: { folder: "08-next-token-trainer", testFile: "test_next_token_trainer.py", readme: trainerReadme, solution: trainerSolution, starter: trainerStarter, tests: trainerTests },
   lora: { folder: "09-lora", testFile: "test_lora.py", readme: loraReadme, solution: loraSolution, starter: loraStarter, tests: loraTests },
+  diffusionSampler: { folder: "10-diffusion-sampler", testFile: "test_diffusion_sampler.py", readme: diffusionSamplerReadme, solution: diffusionSamplerSolution, starter: diffusionSamplerStarter, tests: diffusionSamplerTests },
+  diffusionTraining: { folder: "11-diffusion-training", testFile: "test_diffusion_training.py", readme: diffusionTrainingReadme, solution: diffusionTrainingSolution, starter: diffusionTrainingStarter, tests: diffusionTrainingTests },
 } satisfies Record<string, Exercise>;

@@ -41,8 +41,11 @@ export const TOPICS: readonly Topic[] = [
     name: "Training",
     about: "How a model learns from data: the loss, the gradient step, and what the curves mean.",
     verb: "Teach it",
-    items: [{ name: "Next-token trainer", blurb: "Train a tiny language model in your browser. Watch the loss fall, the table fill in, and the text improve, then push it into overfitting.", href: "#/next-token-trainer", kind: "Visualizer", has: ["Learn", "Code", "Practice"] }],
-    next: ["Diffusion training"],
+    items: [
+      { name: "Next-token trainer", blurb: "Train a tiny language model in your browser. Watch the loss fall, the table fill in, and the text improve, then push it into overfitting.", href: "#/next-token-trainer", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+      { name: "Diffusion training", blurb: "Hide data in noise and train a model to point back to it. The whole model is one coloured map you can watch fill in.", href: "#/diffusion-training", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+    ],
+    next: [],
   },
   {
     id: "finetuning",
@@ -61,8 +64,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "KV cache", blurb: "A machine you operate: one drawer per request, one pair of cards per token. See why memory grows with context and batch.", href: "#/kv-cache", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
       { name: "Sampling", blurb: "From scores to one chosen token. Turn temperature, top-k and top-p, then draw tokens and watch the same random numbers land differently.", href: "#/sampling", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
       { name: "GPU memory budget", blurb: "How many requests fit on one GPU? Weights once, a cache per request. Add requests until it overflows, then quantize and try again.", href: "#/gpu-memory", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+      { name: "Diffusion sampler", blurb: "Follow 260 points from noise to data. Compare solvers, change the step count, and bend the paths with a prompt.", href: "#/diffusion-sampler", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
     ],
-    next: ["Diffusion sampler", "Continuous batching"],
+    next: ["Continuous batching"],
   },
   {
     id: "agents",
@@ -87,4 +91,4 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference" };
