@@ -9,6 +9,7 @@ import { SftDpoPage } from "../pages/SftDpoPage";
 import { HarnessPage } from "../pages/HarnessPage";
 import { ServingStackPage } from "../pages/ServingStackPage";
 import { RagPage } from "../pages/RagPage";
+import { EvalPipelinePage } from "../pages/EvalPipelinePage";
 import { EvalsPage } from "../pages/EvalsPage";
 import { GpuMemoryPage } from "../pages/GpuMemoryPage";
 import { HomePage } from "../pages/HomePage";
@@ -24,7 +25,7 @@ import { useRoute } from "../study/route";
 
 type Theme = "dark" | "light";
 
-const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "questions"] as const;
+const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "questions"] as const;
 
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
@@ -32,7 +33,7 @@ export function App() {
   // "#kv-cache" and "#/practice" are older addresses that still work.
   const name = route.page === "practice" ? "questions" : route.page;
   const page = PAGES.find((p) => p === name) ?? "home";
-  const topic = page === "home" ? (route.page === "topic" ? route.stage : null) : (TOPIC_OF_PAGE[page] ?? null);
+  const topic = TOPIC_OF_PAGE[page] ?? null;
 
   // A new page starts at its top; moving between tabs or stages of one page does not jump.
   React.useEffect(() => {
@@ -45,12 +46,15 @@ export function App() {
         <a className="brand" href="#/">
           GLASSBOX
         </a>
-        <nav aria-label="Topics">
-          {TOPICS.map((t) => (
-            <a key={t.id} href={`#/topic/${t.id}`} aria-current={t.id === topic ? "true" : undefined}>
-              {t.name}
-            </a>
-          ))}
+        <nav aria-label="Site">
+          {/* On the home page the flow itself is the way into the topics. */}
+          {page === "home"
+            ? null
+            : TOPICS.map((t) => (
+                <a key={t.id} href={`#/topic/${t.id}`} aria-current={t.id === topic ? "true" : undefined}>
+                  {t.name}
+                </a>
+              ))}
           <a href="#/questions" aria-current={page === "questions" ? "page" : undefined}>
             Questions
           </a>
@@ -79,6 +83,7 @@ export function App() {
         {page === "agent-harness" ? <HarnessPage tab={route.stage} /> : null}
         {page === "serving-stack" ? <ServingStackPage tab={route.stage} /> : null}
         {page === "rag-system" ? <RagPage tab={route.stage} /> : null}
+        {page === "eval-pipeline" ? <EvalPipelinePage tab={route.stage} /> : null}
         {page === "questions" ? <PracticePage /> : null}
       </main>
     </div>

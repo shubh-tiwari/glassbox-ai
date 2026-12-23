@@ -23,3 +23,4 @@ export * from "./agents/retrieval.js";
 export * from "./evals/stats.js";
 export * from "./agents/harness.js";
 export * from "./agents/rag.js";
+export * from "./evals/pipeline.js";

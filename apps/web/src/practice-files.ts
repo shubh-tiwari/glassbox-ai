@@ -59,6 +59,10 @@ import ragSystemReadme from "../../../practice/16-rag-system/README.md?raw";
 import ragSystemSolution from "../../../practice/16-rag-system/solution.py?raw";
 import ragSystemStarter from "../../../practice/16-rag-system/starter.py?raw";
 import ragSystemTests from "../../../practice/16-rag-system/test_rag_system.py?raw";
+import evalPipelineReadme from "../../../practice/17-eval-pipeline/README.md?raw";
+import evalPipelineSolution from "../../../practice/17-eval-pipeline/solution.py?raw";
+import evalPipelineStarter from "../../../practice/17-eval-pipeline/starter.py?raw";
+import evalPipelineTests from "../../../practice/17-eval-pipeline/test_eval_pipeline.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -85,4 +89,5 @@ export const EXERCISES = {
   agentHarness: { folder: "14-agent-harness", testFile: "test_agent_harness.py", readme: agentHarnessReadme, solution: agentHarnessSolution, starter: agentHarnessStarter, tests: agentHarnessTests },
   servingStack: { folder: "15-serving-stack", testFile: "test_serving_stack.py", readme: servingStackReadme, solution: servingStackSolution, starter: servingStackStarter, tests: servingStackTests },
   ragSystem: { folder: "16-rag-system", testFile: "test_rag_system.py", readme: ragSystemReadme, solution: ragSystemSolution, starter: ragSystemStarter, tests: ragSystemTests },
+  evalPipeline: { folder: "17-eval-pipeline", testFile: "test_eval_pipeline.py", readme: evalPipelineReadme, solution: evalPipelineSolution, starter: evalPipelineStarter, tests: evalPipelineTests },
 } satisfies Record<string, Exercise>;

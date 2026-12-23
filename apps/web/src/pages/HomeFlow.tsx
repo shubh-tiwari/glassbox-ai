@@ -96,64 +96,43 @@ const GLYPH: Record<TopicId, React.ReactNode> = { architecture: Architecture, tr
 const STATION = 180;
 const GAP = 36;
 const TOP = 44;
-const HEIGHT = 262;
+const HEIGHT = 152;
+/** Length of the line that joins the chosen topic to its pages below. */
+const STEM = 22;
 const WIDTH = TOPICS.length * STATION + (TOPICS.length - 1) * GAP;
 
-/** The whole site as one path: the life of a model, with what is inside each stop. */
-export function HomeFlow() {
+/** The whole site as one path: the life of a model. Choosing a stop shows its pages below. */
+export function HomeFlow({ selected }: { selected: TopicId }) {
   return (
-    <figure className="flow">
-      <div className="flow-scroll">
-        <svg viewBox={`0 0 ${WIDTH} ${TOP + HEIGHT + 6}`} role="group" aria-label="The six topics as a path, from designing a model to running it at scale. Each stop lists its pages.">
-          <defs>
-            <marker id="flow-arrow" viewBox="0 0 8 8" refX={7} refY={4} markerWidth={7} markerHeight={7} orient="auto-start-reverse">
-              <path className="flow-head" d="M0 0 L8 4 L0 8 Z" />
-            </marker>
-          </defs>
-          {TOPICS.map((topic, i) => {
-            const x = i * (STATION + GAP);
-            const rows = [...topic.items.map((item) => ({ name: item.name, href: item.href as string | null })), ...topic.next.map((name) => ({ name, href: null as string | null }))];
-            return (
-              <g key={topic.id} transform={`translate(${x} 0)`}>
-                {i > 0 ? <path className="flow-line flow-march" data-strong="" d={`M${-GAP + 5} ${TOP + 60} H-6`} markerEnd="url(#flow-arrow)" /> : null}
+    <nav className="flow" aria-label="Topics, from designing a model to running it at scale">
+      <svg viewBox={`0 0 ${WIDTH} ${TOP + HEIGHT + STEM}`}>
+        <defs>
+          <marker id="flow-arrow" viewBox="0 0 8 8" refX={7} refY={4} markerWidth={7} markerHeight={7} orient="auto-start-reverse">
+            <path className="flow-head" d="M0 0 L8 4 L0 8 Z" />
+          </marker>
+        </defs>
+        {TOPICS.map((topic, i) => {
+          const on = topic.id === selected;
+          return (
+            <g key={topic.id} transform={`translate(${i * (STATION + GAP)} 0)`}>
+              {i > 0 ? <path className="flow-line flow-march" data-strong="" d={`M${-GAP + 5} ${TOP + 60} H-6`} markerEnd="url(#flow-arrow)" /> : null}
+              <a className="flow-station" href={`#/topic/${topic.id}`} aria-current={on ? "true" : undefined} aria-label={`${topic.name}: ${topic.about}`}>
                 <text className="flow-step" x={0} y={28}>
                   {String(i + 1).padStart(2, "0")} · {topic.verb.toUpperCase()}
                 </text>
-                <a className="flow-station" href={`#/topic/${topic.id}`} aria-label={`${topic.name}: ${topic.about}`}>
-                  <rect x={0.75} y={TOP} width={STATION - 1.5} height={HEIGHT} rx={3} />
-                  <g transform={`translate(15 ${TOP + 14})`}>{GLYPH[topic.id]}</g>
-                  <text className="flow-name" x={15} y={TOP + 134}>
-                    {topic.name}
-                  </text>
-                </a>
-                {rows.map((row, n) => {
-                  const y = TOP + 158 + n * 18;
-                  const label = (
-                    <>
-                      <circle className="flow-bullet" data-built={row.href ? "" : undefined} cx={19} cy={y - 3.5} r={3} />
-                      <text className="flow-item" data-built={row.href ? "" : undefined} x={30} y={y}>
-                        {row.name}
-                      </text>
-                    </>
-                  );
-                  return row.href ? (
-                    <a key={row.name} className="flow-link" href={row.href}>
-                      <rect className="flow-hit" x={10} y={y - 13} width={STATION - 20} height={18} />
-                      {label}
-                    </a>
-                  ) : (
-                    <g key={row.name}>{label}</g>
-                  );
-                })}
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-      <figcaption>
-        <span data-built="">Built: open it now</span>
-        <span>Next: planned, not built yet</span>
-      </figcaption>
-    </figure>
+                <rect x={1} y={TOP} width={STATION - 2} height={HEIGHT} rx={3} />
+                <g className="flow-glyph" transform={`translate(15 ${TOP + 14})`}>
+                  {GLYPH[topic.id]}
+                </g>
+                <text className="flow-name" x={STATION / 2} y={TOP + 134} textAnchor="middle">
+                  {topic.name}
+                </text>
+              </a>
+              {on ? <path className="flow-stem" d={`M${STATION / 2} ${TOP + HEIGHT} V${TOP + HEIGHT + STEM}`} /> : null}
+            </g>
+          );
+        })}
+      </svg>
+    </nav>
   );
 }

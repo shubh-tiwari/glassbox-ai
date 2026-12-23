@@ -268,3 +268,12 @@ label.viz-figure-title { display: block; }
 .loss-bars .prob-track { height: 12px; }
 .recall-line { stroke: var(--anatomy-mid); stroke-width: 1.6; }
 .recall-line[data-on] { stroke: var(--data-1); stroke-width: 2.4; }
+
+/* Eval pipeline */
+.year-bar { fill: var(--data-2); stroke: var(--data-2); stroke-width: 1.2; }
+.year-bar[data-up] { fill: var(--data-1); stroke: var(--data-1); }
+.year-bar[data-stopped] { fill: transparent; }
+.viz-legend li[data-year="helps"]::before { background: var(--data-1); }
+.viz-legend li[data-year="hurts"]::before { background: var(--data-2); }
+.viz-legend li[data-year="stopped"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--anatomy-text); }
+.ah-wire[data-off] { stroke-dasharray: 4 4; opacity: 0.5; }

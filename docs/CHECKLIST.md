@@ -33,7 +33,7 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [ ] Phone layout: dropped by request
 
 ## Step 1 of the topic plan ✅
-- [x] Six topics on a home page: architecture, training, fine-tuning, inference, agents, system design
+- [x] Home page: one clickable flow of six topics (architecture, training, fine-tuning, inference, agents, system design); the chosen topic lights up and its pages open below
 - [x] Page tabs: Visualize, Learn, Code, Practice (KV cache is the first complete page)
 - [x] `practice/01-kv-cache`: README, starter with TODOs, tests, solution; solution passes 11/11, starter fails until filled in
 - [x] `expected.json` shared by the Python tests and a test of inference-core, so the two cannot drift
@@ -69,12 +69,12 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] SFT vs. DPO page: six answers, exact gradients, choice of examples and pairs, beta, labeller agreement
 - [x] `practice/12-continuous-batching`, `13-sft-vs-dpo`, checked against the site through `expected.json`
 
-## Next steps (agreed order)
+## Step 7 ✅
 7. System design. Every page is a live diagram under load, with faults, fixes and a design challenge
    - [x] Agent harness, with `practice/14-agent-harness` (a real, working harness; its tests stand alone)
    - [x] LLM serving stack, with `practice/15-serving-stack` (rate limiter, prefix cache, load balancer, sizing; its tests stand alone)
    - [x] RAG system, with `practice/16-rag-system` (chunking, BM25, fusion, reranking, prompt, recall; its tests stand alone)
-   - [ ] Eval pipeline
+   - [x] Eval pipeline, with `practice/17-eval-pipeline` (judge checks, paired comparison, gate, canary, monitor, failures to tasks; its tests stand alone)
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

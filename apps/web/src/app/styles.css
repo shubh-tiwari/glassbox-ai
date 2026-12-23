@@ -146,22 +146,11 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 .topbar nav a[aria-current] { color: var(--anatomy-strong); border-color: var(--anatomy-hi); }
 
 /* ── home ── */
-.topic { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px 40px; padding: 26px 0 28px; border-top: 1px solid var(--rule); scroll-margin-top: 56px; }
-@media (max-width: 980px) { .topic { grid-template-columns: 1fr; } }
-.topic-head .eyebrow { margin-bottom: 8px; }
-.topic-head h2 { font-size: 21px; font-weight: 500; letter-spacing: -.01em; color: var(--anatomy-strong); margin: 0 0 8px; }
-.topic-head p:last-child { margin: 0; color: var(--anatomy-text); }
-.topic-body { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .card { display: grid; gap: 7px; height: 100%; align-content: start; padding: 16px 16px 14px; background: var(--anatomy-card); box-shadow: 0 0 0 1px var(--rule); text-decoration: none; color: var(--anatomy-text); }
 .card:hover { box-shadow: 0 0 0 1px var(--anatomy-hi); }
-.card-kind, .card-has { font: 10px var(--anatomy-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--anatomy-muted); }
 .card-name { font-size: 16px; font-weight: 500; color: var(--anatomy-strong); }
 .card-blurb { font-size: 13px; line-height: 1.5; }
-.card-has { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--rule); }
-.topic-empty { margin: 0; color: var(--anatomy-muted); }
-.topic-next { margin: 0; font-size: 13px; color: var(--anatomy-muted); }
-.topic-next span { font: 10px var(--anatomy-mono); letter-spacing: .12em; text-transform: uppercase; margin-right: 10px; }
 
 /* ── page tabs ── */
 .tabs { display: flex; flex-wrap: wrap; margin: -6px 0 22px; border-bottom: 1px solid var(--rule); }
@@ -203,22 +192,11 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 .md ol { list-style: decimal; }
 
 /* ── home: the path through the topics ── */
-.flow { margin: 0 0 34px; }
-.flow-scroll { overflow-x: auto; }
-.flow svg { display: block; width: 100%; min-width: 1040px; height: auto; }
 .flow-step { font: 10px var(--anatomy-mono); letter-spacing: .14em; fill: var(--anatomy-muted); }
 .flow-station > rect { fill: var(--anatomy-card); stroke: var(--rule); stroke-width: 1.5; transition: stroke .12s; }
 .flow-station:hover > rect, .flow-station:focus-visible > rect { stroke: var(--anatomy-hi); }
 .flow-station { outline: none; }
 .flow-name { font: 500 14.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
-.flow-item { font: 11.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-muted); }
-.flow-item[data-built] { fill: var(--anatomy-strong); }
-.flow-bullet { fill: none; stroke: var(--anatomy-mid); stroke-width: 1.2; }
-.flow-bullet[data-built] { fill: var(--anatomy-hi); stroke: var(--anatomy-hi); }
-.flow-hit { fill: transparent; }
-.flow-link:hover .flow-item, .flow-link:focus-visible .flow-item { text-decoration: underline; }
-.flow-link:hover .flow-hit { fill: color-mix(in srgb, var(--anatomy-mid) 16%, transparent); }
-.flow-link { outline: none; }
 
 .flow-part { fill: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); stroke: var(--anatomy-mid); stroke-width: 1.2; }
 .flow-token { fill: var(--anatomy-mid); stroke: none; }
@@ -245,7 +223,22 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
   .flow-station > rect { transition: none; }
 }
 
-.flow figcaption { display: flex; gap: 22px; margin-top: 12px; font: 10.5px var(--anatomy-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--anatomy-muted); }
-.flow figcaption span { display: flex; align-items: center; gap: 8px; }
-.flow figcaption span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px var(--anatomy-mid); }
-.flow figcaption span[data-built]::before { background: var(--anatomy-hi); box-shadow: none; }
+/* ── home: choose a stop, see its pages ── */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home { padding-top: 12px; }
+.flow { overflow-x: auto; }
+.flow svg { display: block; width: 100%; min-width: 900px; height: auto; }
+.flow-station .flow-step, .flow-station .flow-name { fill: var(--anatomy-muted); transition: fill .15s; }
+.flow-glyph { opacity: .5; transition: opacity .15s; }
+.flow-station:is(:hover, :focus-visible, [aria-current]) :is(.flow-step, .flow-name) { fill: var(--anatomy-strong); }
+.flow-station:is(:hover, :focus-visible, [aria-current]) .flow-glyph { opacity: 1; }
+.flow-station[aria-current] > rect { stroke: var(--data-1); stroke-width: 2.5; }
+.flow-station:focus-visible > rect { stroke-width: 3; }
+.flow-stem { fill: none; stroke: var(--data-1); stroke-width: 2.5; }
+.home-pages { border: 2px solid var(--data-1); border-radius: 3px; padding: 16px; }
+.home-pages .cards { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); animation: home-in .2s ease-out; }
+.card[data-planned] { background: none; box-shadow: none; outline: 1px dashed var(--anatomy-lo); outline-offset: -1px; }
+.card[data-planned] .card-name, .card[data-planned] .card-blurb { color: var(--anatomy-muted); }
+.card[data-planned]:hover { box-shadow: none; }
+@keyframes home-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .home-pages .cards { animation: none; } .flow-glyph, .flow-station text { transition: none; } }

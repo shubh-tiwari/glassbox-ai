@@ -1,7 +1,7 @@
-import { chunkCount, planCapacity } from "@glassbox/inference-core";
+import { chunkCount, judged, planCapacity } from "@glassbox/inference-core";
 import type { AgentStage } from "./agents";
 
-type SystemStage = Omit<AgentStage, "id"> & { readonly id: "agent-harness" | "serving-stack" | "rag-system" };
+type SystemStage = Omit<AgentStage, "id"> & { readonly id: "agent-harness" | "serving-stack" | "rag-system" | "eval-pipeline" };
 
 const cached = planCapacity("large", 30, true);
 
@@ -147,6 +147,55 @@ export const SYSTEM_STAGES: readonly SystemStage[] = [
     compute: [
       { id: "rg-c1", kind: "systems", q: "10,000 documents of 1,200 tokens each are split into 300-token chunks that overlap by 60 tokens. About how many chunks are there?", answer: chunkCount(10_000, 300, true), unit: "chunks", tolerance: 0.03, working: "Each chunk adds 300 − 60 = 240 new tokens. 10,000 × 1,200 ÷ 240 = 50,000." },
       { id: "rg-c2", kind: "systems", q: "Search finds the right chunk for 90% of questions, reranking keeps it in the prompt 95% of the time, and the model then answers correctly 96% of the time. What percentage of answers are right?", answer: 0.9 * 0.95 * 0.96 * 100, unit: "%", tolerance: 0.02, working: `0.90 × 0.95 × 0.96 = ${(0.9 * 0.95 * 0.96 * 100).toFixed(0)}%. Three good stages in a row still lose nearly one question in five.` },
+    ],
+  },
+  {
+    id: "eval-pipeline",
+    name: "Eval pipeline",
+    questions: [
+      {
+        id: "ep-1",
+        kind: "systems",
+        q: "Design the process that decides whether a new prompt or model reaches your users.",
+        a: "Run the new and the current version on the same tasks, with a judge that has been checked against people. Block on any must-pass failure, and on a drop in the score. Release to a small share of users and compare live results. Then release to everyone, monitor graded samples, and roll back automatically. Add every failure found on the way to the test set.",
+        follow: ["Which of these steps would you build first with one week of time?"],
+      },
+      {
+        id: "ep-2",
+        kind: "systems",
+        q: "How do you know that a model judge can be trusted?",
+        a: "Have people label a sample of answers and compare. Look at how often the judge accepts good answers and how often it rejects bad ones, not only at agreement: if 90% of answers are good, always saying “good” agrees 90% of the time. Kappa corrects for that. Check again when the judge, its prompt or the product changes.",
+        follow: ["The judge prefers longer answers. How would you notice?"],
+      },
+      {
+        id: "ep-3",
+        kind: "systems",
+        q: "Your offline scores keep rising but users are no happier. What could be wrong?",
+        a: "The test set may no longer look like real use, or you have tuned to it. The judge may reward something users do not care about, such as length. Or the gains are in areas few people use. Compare offline and online results for past releases, refresh the tasks from production, keep a held-out set, and check the judge against people again.",
+      },
+      {
+        id: "ep-4",
+        kind: "systems",
+        q: "Should a release have to prove that it is better, or only that it is not worse?",
+        a: "It depends on the cost of each mistake. Demanding proof stops most harm, but it also blocks many small real improvements, because proving a one-point gain takes thousands of tasks. Blocking only drops moves faster and relies on the canary and monitoring to catch the rest. Use the strict rule for costly or risky changes, such as a more expensive model.",
+        follow: ["What is a non-inferiority margin?"],
+      },
+      {
+        id: "ep-5",
+        kind: "systems",
+        q: "What should you monitor in production, when nobody tells you which answers are right?",
+        a: "Grade a random sample with the same judge as offline, and have people check some of it. Add signals from users: thumbs down, retries, edits, giving up, asking for a person. Watch cost, delay, tool errors and refusals too, since they move at once. Split by user group and task type, because an average can hide one group that got much worse.",
+      },
+      {
+        id: "ep-6",
+        kind: "systems",
+        q: "The provider updates the model behind your product and you changed nothing. How do you protect yourself?",
+        a: "Pin an exact model version where you can, and treat a new version like any other release: tests, canary, monitoring. Run the test set on a schedule as well, so you notice changes you did not make. Keep the old version, or a second provider, ready to switch back to, and record the model version with every logged answer.",
+      },
+    ],
+    compute: [
+      { id: "ep-c1", kind: "systems", q: "A new version raises the true share of good answers from 70% to 80%. The judge is right 90% of the time, for good and bad answers alike. How many points does the judged score rise?", answer: (judged(0.8, 0.9) - judged(0.7, 0.9)) * 100, unit: "points", tolerance: 0.02, working: "Judged score = 0.9 × true + 0.1 × (1 − true). 70% reads as 66% and 80% as 74%. The gap shrinks by 2 × 0.9 − 1 = 0.8, to 8 points." },
+      { id: "ep-c2", kind: "systems", q: "Two versions run on the same tasks. Only the new one passes 30 of them, and only the old one passes 18. What is the z-score?", answer: (30 - 18) / Math.sqrt(30 + 18), unit: "z", tolerance: 0.03, working: `(30 − 18) ÷ √(30 + 18) = ${(12 / Math.sqrt(48)).toFixed(2)}. That is below 1.96, so a difference this large could still be chance.` },
     ],
   },
 ];
