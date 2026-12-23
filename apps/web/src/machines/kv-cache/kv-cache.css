@@ -1,0 +1,48 @@
+.kv-stage{position:relative;outline:none;touch-action:pan-y}
+.kv-stage:focus-visible{outline:1px solid var(--anatomy-muted);outline-offset:6px}
+.kv-void{fill:var(--anatomy-shade-0);stroke:none}
+.kv-void-side{fill:var(--anatomy-shade-1);stroke:none}
+.kv-void-floor{fill:var(--anatomy-shade-2);stroke:none}
+.kv-label{fill:var(--anatomy-hi);opacity:.5;stroke:none}
+.kv-meta{fill:var(--anatomy-mid);opacity:.55;stroke:none}
+.kv-pointer-tip{fill:var(--anatomy-lit);stroke:none}
+
+/* what the pointer can do, by part */
+[data-zone="tray"]{cursor:grab}
+.kv-stage:active [data-zone="tray"]{cursor:grabbing}
+[data-part="drawer"],[data-part="opening"],[data-part="cards"],[data-part="tabs"]{cursor:pointer}
+[data-part="knob"],[data-part="meta"],[data-part="ruler"]{cursor:help}
+
+/* hovering a drawer previews the batch it would set: every drawer up to it */
+.kv-drawers [data-part="drawer"]:hover .iso-edge,
+.kv-drawers [data-part="drawer"]:has(~ [data-part="drawer"]:hover) .iso-edge{stroke:var(--anatomy-lit)}
+.kv-drawers [data-part="drawer"]:hover .iso-top{fill:var(--anatomy-lit-top)}
+
+/* a formula term (or the lesson) points at its part */
+@keyframes kv-point{0%,100%{stroke-opacity:1}50%{stroke-opacity:.3}}
+.kv-stage[data-focus="batch"] [data-part="drawer"][data-used] .iso-edge,
+.kv-stage[data-focus="batch"] [data-part="opening"] .iso-line,
+.kv-stage[data-focus="tokens"] [data-part="stack"] .iso-edge,
+.kv-stage[data-focus="tokens"] .kv-marks,
+.kv-stage[data-focus="heads"] [data-part="tabs"] .iso-edge,
+.kv-stage[data-focus="pair"] [data-part="cards"] .iso-edge,
+.kv-stage[data-focus="layers"] [data-part="cards"] .iso-edge,
+.kv-stage[data-focus="bytes"] [data-part="cards"] .iso-edge{stroke:var(--anatomy-lit);stroke-width:1.5px;animation:kv-point 1.1s ease-in-out infinite}
+.kv-stage[data-focus="bytes"] .kv-meta{fill:var(--anatomy-lit);opacity:.7}
+@media (prefers-reduced-motion:reduce){.kv-stage[data-focus] .iso-edge,.kv-stage[data-focus] .iso-line{animation:none}}
+
+/* tooltip */
+.kv-tip{position:absolute;top:0;left:0;z-index:2;width:220px;display:grid;gap:3px;padding:9px 11px;pointer-events:none;background:var(--anatomy-page);box-shadow:0 0 0 1px var(--anatomy-mid),0 8px 24px #0006;font-size:12px;line-height:1.45;color:var(--anatomy-text)}
+.kv-tip[hidden]{display:none}
+.kv-tip strong{font:500 11px var(--anatomy-mono);letter-spacing:.06em;color:var(--anatomy-strong)}
+.kv-tip em{font:normal 10.5px var(--anatomy-mono);letter-spacing:.04em;color:var(--anatomy-muted);margin-top:2px}
+
+/* transport */
+.kv-transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px;font-family:var(--anatomy-mono);font-size:11px;color:var(--anatomy-muted)}
+.kv-steps{display:flex;flex-wrap:wrap;row-gap:4px}
+.kv-button{font:inherit;color:var(--anatomy-text);background:transparent;border:1px solid var(--anatomy-lo);margin-left:-1px;padding:5px 10px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.kv-button:first-child{margin-left:0}
+.kv-button:hover{border-color:var(--anatomy-mid);color:var(--anatomy-strong);position:relative}
+.kv-button[data-primary]{color:var(--anatomy-page);background:var(--anatomy-hi);border-color:var(--anatomy-hi);min-width:64px}
+.kv-slider{flex:1 1 160px;min-width:0;accent-color:var(--anatomy-hi)}
+.kv-transport-note{font-variant-numeric:tabular-nums}

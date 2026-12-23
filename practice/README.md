@@ -1,0 +1,40 @@
+# Practice
+
+One small exercise per visualizer. Each folder has the same four files:
+
+| File | What it is |
+|---|---|
+| `README.md` | The task and how to run it |
+| `starter.py` | Working scaffold with `TODO`s to fill in |
+| `test_*.py` | Tells you whether you got it right |
+| `solution.py` | A reference answer: look after you have tried |
+
+Everything runs on a laptop CPU. No GPU and no API key are needed.
+
+## Setup (once)
+
+```sh
+cd practice
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Run an exercise
+
+```sh
+cd 01-kv-cache
+pytest                          # checks your starter.py
+PRACTICE_IMPL=solution pytest   # checks the reference answer
+```
+
+## Same numbers as the site
+
+Each exercise has an `expected.json`. The Python tests read it, and so does a test of the site's own
+formulas, so a number you compute here is the number the visualizer shows.
+
+## Exercises
+
+| # | Exercise | Visualizer |
+|---|---|---|
+| 01 | [KV cache](01-kv-cache/) | KV cache machine |

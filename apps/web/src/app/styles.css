@@ -1,0 +1,203 @@
+@import "tailwindcss";
+@import "../machines/kit/iso.css";
+
+:root { color-scheme: dark; }
+html, body { margin: 0; background: #0b0b0b; }
+
+.shell {
+  min-height: 100vh;
+  background: var(--anatomy-page);
+  color: var(--anatomy-text);
+  font: 14px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rule: color-mix(in srgb, var(--anatomy-mid) 45%, transparent);
+}
+.shell[data-theme="light"] { color-scheme: light; }
+
+/* top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 28px;
+  padding: 12px 28px;
+  background: color-mix(in srgb, var(--anatomy-page) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--anatomy-mono); font-size: 11px; letter-spacing: .12em;
+}
+.brand { color: var(--anatomy-strong); }
+.brand-sub { color: var(--anatomy-muted); margin-left: 10px; letter-spacing: .06em; }
+.topbar nav { display: flex; gap: 18px; margin-right: auto; }
+.topbar nav a { color: var(--anatomy-muted); text-decoration: none; text-transform: uppercase; padding: 2px 0; border-bottom: 1px solid transparent; }
+.topbar nav a[aria-current="page"] { color: var(--anatomy-strong); border-color: var(--anatomy-hi); }
+.theme { font: inherit; letter-spacing: .08em; text-transform: uppercase; color: var(--anatomy-muted); background: none; border: 1px solid var(--rule); padding: 4px 10px; cursor: pointer; }
+.theme:hover { color: var(--anatomy-strong); }
+
+main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
+
+/* page head */
+.page-head { max-width: 760px; margin-bottom: 28px; }
+.eyebrow { font-family: var(--anatomy-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--anatomy-muted); margin: 0 0 10px; }
+.page-head h1 { font-size: 26px; line-height: 1.25; font-weight: 500; color: var(--anatomy-strong); margin: 0 0 12px; letter-spacing: -.01em; }
+.lede { margin: 0; color: var(--anatomy-text); }
+
+/* layout */
+.lab { display: grid; grid-template-columns: 286px minmax(0, 1fr); gap: 24px; align-items: start; }
+.below { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; margin-top: 8px; }
+@media (max-width: 1080px) { .lab, .below { grid-template-columns: 1fr; } }
+
+.panel { background: var(--anatomy-card); box-shadow: 0 0 0 1px var(--rule); padding: 18px 18px 16px; }
+.machine .iso-figure { margin: 0; }
+
+/* controls */
+.controls { display: grid; gap: 16px; position: sticky; top: 64px; }
+.ctl { display: grid; gap: 6px; }
+.ctl-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--anatomy-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-muted); }
+.ctl-head output { color: var(--anatomy-strong); font-variant-numeric: tabular-nums; letter-spacing: .04em; text-transform: none; font-size: 12px; }
+.ctl input[type="range"] { width: 100%; accent-color: var(--anatomy-hi); }
+.ctl select { font: 13px var(--anatomy-mono); color: var(--anatomy-strong); background: var(--anatomy-page); border: 1px solid var(--rule); padding: 6px 8px; }
+.ctl-hint { margin: 0; font-size: 11.5px; color: var(--anatomy-muted); }
+.seg { display: flex; flex-wrap: wrap; gap: 0; }
+.seg button { flex: 1; font: 11px var(--anatomy-mono); letter-spacing: .04em; color: var(--anatomy-text); background: transparent; border: 1px solid var(--rule); margin-left: -1px; padding: 6px 4px; cursor: pointer; white-space: nowrap; }
+.seg button:first-child { margin-left: 0; }
+.seg button[aria-pressed="true"] { color: var(--anatomy-page); background: var(--anatomy-hi); border-color: var(--anatomy-hi); position: relative; }
+.seg button:disabled { opacity: .35; cursor: not-allowed; }
+.quant { display: grid; gap: 12px; padding: 12px; box-shadow: inset 0 0 0 1px var(--rule); }
+.errors { font-size: 12px; color: var(--anatomy-red); }
+.errors p { margin: 0 0 4px; }
+
+/* formula + comparison */
+.panel h2 { font: 500 11px var(--anatomy-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-strong); margin: 0 0 14px; }
+.tag { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--rule); color: var(--anatomy-muted); letter-spacing: .08em; font-size: 9.5px; vertical-align: 1px; }
+.formula dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; font: 12.5px/1.5 var(--anatomy-mono); font-variant-numeric: tabular-nums; }
+.formula dt { color: var(--anatomy-muted); }
+.formula dd { margin: 0; color: var(--anatomy-text); }
+.formula b { color: var(--anatomy-strong); font-weight: 500; }
+.note { margin: 14px 0 0; font-size: 12px; color: var(--anatomy-muted); }
+.compare table { width: 100%; border-collapse: collapse; font: 12px var(--anatomy-mono); font-variant-numeric: tabular-nums; }
+.compare th, .compare td { border-bottom: 1px solid var(--rule); padding: 0; text-align: right; }
+.compare thead th { font-weight: 400; color: var(--anatomy-muted); padding: 6px 8px; letter-spacing: .06em; }
+.compare tbody th { text-align: left; font-weight: 400; color: var(--anatomy-muted); padding: 6px 8px 6px 0; white-space: nowrap; }
+.compare td button { width: 100%; text-align: right; font: inherit; color: var(--anatomy-text); background: none; border: 0; padding: 7px 8px; cursor: pointer; }
+.compare td button:hover { color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 14%, transparent); }
+.compare td[aria-current] button { color: var(--anatomy-page); background: var(--anatomy-hi); }
+.compare td.na { color: var(--anatomy-lo); padding: 7px 8px; }
+
+.foot { max-width: 1320px; margin: 0 auto; padding: 18px 28px 40px; font-size: 12px; color: var(--anatomy-muted); }
+.foot code { font-family: var(--anatomy-mono); }
+
+@media (max-width: 640px) {
+  main { padding: 24px 14px; }
+  .topbar { padding: 10px 14px; gap: 14px; flex-wrap: wrap; }
+  .page-head h1 { font-size: 21px; }
+  .formula dl { grid-template-columns: 1fr; gap: 2px 0; }
+  .formula dd { margin-bottom: 8px; }
+  .compare { overflow-x: auto; }
+}
+.lab > *, .below > * { min-width: 0; }
+
+/* learn button + lesson */
+.page-head { position: relative; }
+.learn-button { float: right; margin: 0 0 12px 24px; font: 500 11px var(--anatomy-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-page); background: var(--anatomy-hi); border: 1px solid var(--anatomy-hi); padding: 9px 16px; cursor: pointer; }
+.learn-button[aria-expanded="true"] { color: var(--anatomy-strong); background: transparent; border-color: var(--rule); }
+.learn-button:hover { background: var(--anatomy-strong); border-color: var(--anatomy-strong); color: var(--anatomy-page); }
+.page-head { max-width: none; }
+.page-head h1, .page-head .lede { max-width: 760px; }
+
+/* While the lesson is open it takes the controls' column, so the machine keeps its size. */
+.lab[data-learning] { grid-template-columns: 372px minmax(0, 1fr); }
+.lab[data-learning] .controls { display: none; }
+.lab[data-learning] .lesson { grid-column: 1; grid-row: 1; }
+.lab[data-learning] .machine { grid-column: 2; grid-row: 1; }
+@media (max-width: 1080px) {
+  .lab[data-learning] { grid-template-columns: 1fr; }
+  .lab[data-learning] .lesson, .lab[data-learning] .machine { grid-column: 1; grid-row: auto; }
+  .lab[data-learning] .lesson { position: static; max-height: none; }
+}
+
+.lesson { position: sticky; top: 64px; max-height: calc(100vh - 84px); overflow: auto; display: grid; gap: 14px; align-content: start; }
+.lesson-head { display: flex; justify-content: space-between; align-items: center; font: 10.5px var(--anatomy-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--anatomy-muted); }
+.lesson-close { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--anatomy-muted); background: none; border: 1px solid var(--rule); padding: 3px 9px; cursor: pointer; }
+.lesson-close:hover { color: var(--anatomy-strong); }
+.panel .lesson-title { font: 500 19px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: -.005em; text-transform: none; color: var(--anatomy-strong); margin: 0; }
+.lesson-body { display: grid; gap: 10px; font-size: 13.5px; line-height: 1.6; }
+.lesson-body p { margin: 0; }
+.lesson-body b { color: var(--anatomy-strong); font-weight: 500; }
+.lesson-body .sum { font: 12.5px/1.5 var(--anatomy-mono); font-variant-numeric: tabular-nums; padding: 9px 11px; box-shadow: inset 2px 0 0 var(--anatomy-hi); background: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); }
+.lesson-label { display: block; font: 10px var(--anatomy-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--anatomy-muted); margin-bottom: 6px; }
+.tries { display: flex; flex-wrap: wrap; gap: 6px; }
+.try { font: 11.5px var(--anatomy-mono); letter-spacing: .02em; color: var(--anatomy-strong); background: transparent; border: 1px solid var(--anatomy-mid); padding: 6px 10px; cursor: pointer; }
+.try:hover { border-color: var(--anatomy-hi); background: color-mix(in srgb, var(--anatomy-mid) 16%, transparent); }
+.try[aria-pressed="true"] { color: var(--anatomy-page); background: var(--anatomy-hi); border-color: var(--anatomy-hi); }
+.lesson-watch { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--anatomy-text); }
+.lesson-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.lesson-nav > button { font: 11px var(--anatomy-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--anatomy-text); background: none; border: 1px solid var(--rule); padding: 6px 11px; cursor: pointer; }
+.lesson-nav > button[data-primary] { color: var(--anatomy-page); background: var(--anatomy-hi); border-color: var(--anatomy-hi); }
+.lesson-nav > button:disabled { opacity: .3; cursor: default; }
+.lesson-dots { display: flex; gap: 5px; }
+.lesson-dots button { width: 9px; height: 9px; padding: 0; border: 1px solid var(--anatomy-mid); background: none; cursor: pointer; }
+.lesson-dots button[aria-current] { background: var(--anatomy-hi); border-color: var(--anatomy-hi); }
+
+/* formula terms linked to the figure */
+.term { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--anatomy-strong); background: none; border: 0; border-bottom: 1px dashed var(--anatomy-mid); padding: 1px 3px; cursor: help; }
+.term:hover, .term[data-on] { color: var(--anatomy-page); background: var(--anatomy-hi); border-bottom-color: var(--anatomy-hi); }
+.term-note { margin: -4px 0 14px; min-height: 2.9em; font-size: 12.5px; line-height: 1.45; color: var(--anatomy-text); }
+
+/* ── topic navigation ── */
+.topbar nav { flex-wrap: wrap; row-gap: 4px; }
+.topbar nav a[aria-current] { color: var(--anatomy-strong); border-color: var(--anatomy-hi); }
+
+/* ── home ── */
+.topic { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px 40px; padding: 26px 0 28px; border-top: 1px solid var(--rule); scroll-margin-top: 56px; }
+@media (max-width: 980px) { .topic { grid-template-columns: 1fr; } }
+.topic-head .eyebrow { margin-bottom: 8px; }
+.topic-head h2 { font-size: 21px; font-weight: 500; letter-spacing: -.01em; color: var(--anatomy-strong); margin: 0 0 8px; }
+.topic-head p:last-child { margin: 0; color: var(--anatomy-text); }
+.topic-body { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.card { display: grid; gap: 7px; height: 100%; align-content: start; padding: 16px 16px 14px; background: var(--anatomy-card); box-shadow: 0 0 0 1px var(--rule); text-decoration: none; color: var(--anatomy-text); }
+.card:hover { box-shadow: 0 0 0 1px var(--anatomy-hi); }
+.card-kind, .card-has { font: 10px var(--anatomy-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--anatomy-muted); }
+.card-name { font-size: 16px; font-weight: 500; color: var(--anatomy-strong); }
+.card-blurb { font-size: 13px; line-height: 1.5; }
+.card-has { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--rule); }
+.topic-empty { margin: 0; color: var(--anatomy-muted); }
+.topic-next { margin: 0; font-size: 13px; color: var(--anatomy-muted); }
+.topic-next span { font: 10px var(--anatomy-mono); letter-spacing: .12em; text-transform: uppercase; margin-right: 10px; }
+
+/* ── page tabs ── */
+.tabs { display: flex; flex-wrap: wrap; margin: -6px 0 22px; border-bottom: 1px solid var(--rule); }
+.tabs a { font: 11.5px var(--anatomy-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-muted); text-decoration: none; padding: 10px 18px; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+.tabs a:hover { color: var(--anatomy-strong); }
+.tabs a[aria-current] { color: var(--anatomy-strong); border-bottom-color: var(--anatomy-hi); }
+.tab-body { display: grid; gap: 24px; }
+.tab-intro { max-width: 760px; }
+.tab-intro h2, .tab-body .panel > h2 { font-size: 18px; font-weight: 500; color: var(--anatomy-strong); margin: 0 0 8px; letter-spacing: -.005em; text-transform: none; font-family: inherit; }
+.tab-intro p { margin: 0; line-height: 1.6; }
+.tab-body code, .md code { font: 12.5px var(--anatomy-mono); color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 16%, transparent); padding: 1px 5px; }
+.practice-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
+@media (max-width: 1080px) { .practice-grid { grid-template-columns: 1fr; } }
+.practice-files { display: grid; gap: 14px; min-width: 0; }
+.practice-files .note { margin: 0; }
+.code-more summary { font: 11px var(--anatomy-mono); letter-spacing: .06em; color: var(--anatomy-text); cursor: pointer; padding: 8px 0; }
+.code-more summary:hover { color: var(--anatomy-strong); }
+
+/* ── code file ── */
+.code-file { margin: 0; background: var(--anatomy-card); box-shadow: 0 0 0 1px var(--rule); min-width: 0; }
+.code-file figcaption { display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--rule); font: 11px var(--anatomy-mono); }
+.code-path { color: var(--anatomy-strong); letter-spacing: .02em; }
+.code-note { color: var(--anatomy-muted); margin-right: auto; }
+.code-file button { font: inherit; letter-spacing: .08em; text-transform: uppercase; color: var(--anatomy-text); background: none; border: 1px solid var(--rule); padding: 5px 11px; cursor: pointer; min-width: 74px; }
+.code-file button:hover { color: var(--anatomy-strong); border-color: var(--anatomy-mid); }
+.code-file pre, .md pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 12.5px/1.6 var(--anatomy-mono); color: var(--anatomy-text); tab-size: 4; }
+.code-file pre code, .md pre code { font: inherit; color: inherit; background: none; padding: 0; }
+.code-file pre:focus-visible { outline: 1px solid var(--anatomy-mid); outline-offset: -1px; }
+
+/* ── exercise text ── */
+.md { display: grid; gap: 10px; max-width: 70ch; }
+.md h2 { font-size: 19px; font-weight: 500; color: var(--anatomy-strong); margin: 0 0 2px; letter-spacing: -.005em; text-transform: none; font-family: inherit; }
+.md h3 { font: 500 11px var(--anatomy-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-strong); margin: 12px 0 0; }
+.md p { margin: 0; line-height: 1.6; }
+.md ul, .md ol { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.55; }
+.md b { color: var(--anatomy-strong); font-weight: 500; }
+.md pre { background: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); box-shadow: inset 2px 0 0 var(--anatomy-mid); padding: 10px 14px; }
+.md ul, .q-answer ul { list-style: disc; }
+.md ol { list-style: decimal; }

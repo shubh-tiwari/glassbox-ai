@@ -1,0 +1,15 @@
+{
+  "note": "Checked by test_kv_cache.py and by packages/inference-core/test/practice-parity.test.ts.",
+  "sizes": [
+    { "name": "Llama-3-8B shape, FP16, 8,192 tokens", "layers": 32, "kv_heads": 8, "head_dim": 128, "tokens": 8192, "batch": 1, "precision": "FP16", "bytes": 1073741824 },
+    { "name": "Llama-2-7B shape (MHA), FP16, 4,096 tokens, batch 8", "layers": 32, "kv_heads": 32, "head_dim": 128, "tokens": 4096, "batch": 8, "precision": "FP16", "bytes": 17179869184 },
+    { "name": "Llama-3-8B shape, INT8, 8,192 tokens", "layers": 32, "kv_heads": 8, "head_dim": 128, "tokens": 8192, "batch": 1, "precision": "INT8", "bytes": 545259520 },
+    { "name": "Llama-3-8B shape, INT4, 8,192 tokens, batch 8", "layers": 32, "kv_heads": 8, "head_dim": 128, "tokens": 8192, "batch": 8, "precision": "INT4", "bytes": 2684354560 },
+    { "name": "Falcon-7B shape (MQA), FP32, 2,048 tokens", "layers": 32, "kv_heads": 1, "head_dim": 64, "tokens": 2048, "batch": 1, "precision": "FP32", "bytes": 33554432 }
+  ],
+  "vectors": [
+    { "head_dim": 128, "precision": "FP16", "bytes": 256 },
+    { "head_dim": 128, "precision": "INT8", "bytes": 130 },
+    { "head_dim": 128, "precision": "INT4", "bytes": 80 }
+  ]
+}

@@ -1,0 +1,52 @@
+# Checklist
+
+Done means: logic in a pure module, unit-tested, drawn from that module, typecheck + tests + build green, Anatomy line check at 0.
+
+## Machine 1 — KV cache drawer ✅
+- [x] Monorepo: pnpm workspace, strict TS, Vitest, Vite + React + Tailwind
+- [x] `shared-types`: ModelConfig, KvCacheConfig, Precision, QuantizationScheme
+- [x] Model config validation (ranges, H % H_kv, hiddenSize warning) + 4 architecture presets
+- [x] KV cache estimator with quantization metadata (27 core tests, hand-checked)
+- [x] Machine model: range knob, card marks, prefill/decode/free cycle (15 tests)
+- [x] Anatomy figure: 64-drawer cabinet, bench drawer, card stack, tabs per KV head, metadata band, follower, range knob
+- [x] Controls, live formula, attention × precision table (cells load a config)
+- [x] Verified: dark + light theme, 390 px, reduced motion, hover + keys, line ends 0, console clean
+- [x] Direct manipulation: click a drawer = batch, click tabs = next attention type, drag the drawer = scrub and hold
+- [x] Tooltips on every part with live numbers (text from the tested model)
+- [x] Step transport: Empty, Prefill, +1 token, +1 mark, Play/Pause (play resumes from the shown fill)
+- [x] Formula terms and figure parts highlight each other
+- [x] Lesson: 8 steps on demand ("Learn how it works"), try-it buttons drive the real machine, text uses live numbers
+- [ ] Phone: scale the figure ~115% inside the card (Anatomy `stretch.css` pattern)
+- [ ] Anatomy geometry audit (`A.recorder`/`settle`) — not wired; figure has no pipes or explode, order is hand-set
+
+## Architecture maps and interview practice ✅
+- [x] Core formulas with hand-checked tests: transformer parameter count (matches Llama 2 7B/70B and Llama 3 8B exactly), softmax, top-k, top-p, latent sizes, DiT tokens, CFG, denoiser passes
+- [x] Exact toy diffusion (mixture of Gaussians, rectified-flow path, Euler sampler, guidance) with tests
+- [x] Text map: 12 stages, prefill / decode switch, 3 model shapes, live shapes on every box
+- [x] Image map: 9 stages, 4 pipeline shapes, size / steps / guidance controls
+- [x] Per stage: explanation, calculated facts, current practice, interview questions (concepts / systems / theory)
+- [x] Numeric questions checked against the formulas; self-rating kept in the browser
+- [x] Practice page: all 99 questions, filters, progress, links back to the map
+- [x] Verified: labels fit at extreme settings for every preset, dark + light, 1100 and 1400 px, console clean
+- [ ] Deploy to Vercel: blocked on `vercel login` (the CLI is logged out)
+- [ ] Content has not been reviewed by a second person; published parameter counts for image models are quoted, not calculated
+- [ ] Phone layout: dropped by request
+
+## Step 1 of the topic plan ✅
+- [x] Six topics on a home page: architecture, training, fine-tuning, inference, agents, system design
+- [x] Page tabs: Visualize, Learn, Code, Practice (KV cache is the first complete page)
+- [x] `practice/01-kv-cache`: README, starter with TODOs, tests, solution; solution passes 11/11, starter fails until filled in
+- [x] `expected.json` shared by the Python tests and a test of inference-core, so the two cannot drift
+- [x] Tested maths ready for the next visualizers: attention, bigram trainer, LoRA, GPU memory budget, agent token accounting, TF-IDF retrieval, eval statistics
+
+## Next steps (agreed order)
+2. Attention, sampling, GPU memory
+3. Agents: loop and context, memory retrieval, evals
+4. Next-token trainer, LoRA
+5. Diffusion sampler, diffusion training
+6. Continuous batching, SFT vs. DPO
+7. System design: serving stack, agent harness, RAG system, eval pipeline (content not yet planned in detail)
+
+## Machine 2 — GPU serving bench
+## Machine 3 — Token engine
+## Machine 4 — Attention machine

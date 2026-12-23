@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+*.log
+coverage
+
+# Anatomy skill (install per CONTRIBUTING.md; ~40 MB, not vendored)
+.claude/skills/anatomy/
+
+# Python practice exercises
+practice/.venv/
+__pycache__/
+.pytest_cache/

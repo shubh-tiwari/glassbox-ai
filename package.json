@@ -1,0 +1,20 @@
+{
+  "name": "glassbox-ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive simulator for understanding LLM inference, GPU memory, KV cache and continuous batching.",
+  "license": "MIT",
+  "packageManager": "pnpm@12.9.1",
+  "scripts": {
+    "dev": "pnpm --filter @glassbox/web dev",
+    "build": "pnpm --filter @glassbox/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
