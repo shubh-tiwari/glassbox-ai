@@ -89,6 +89,30 @@ export function useGlide<T extends HTMLElement>(order: string): React.RefObject<
   return ref;
 }
 
+/** Numbers that glide to their new values when these change, over about half a second. */
+export function useEased(target: readonly number[]): readonly number[] {
+  const [shown, setShown] = React.useState(target);
+  const current = React.useRef(target);
+  const key = target.join();
+  React.useEffect(() => {
+    const [from, to] = [current.current, key.split(",").map(Number)];
+    const set = (values: readonly number[]) => {
+      current.current = values;
+      setShown(values);
+    };
+    if (from.join() === key) return;
+    if (reducedMotion()) return set(to);
+    const start = performance.now();
+    let frame = window.requestAnimationFrame(function tick(at) {
+      const f = Math.min(1, Math.max(0, at - start) / 500);
+      set(f >= 1 ? to : to.map((v, i) => from[i]! + (v - from[i]!) * (1 - (1 - f) ** 3)));
+      if (f < 1) frame = window.requestAnimationFrame(tick);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [key]);
+  return shown;
+}
+
 /** Play, pause, replay and scrub. `children` says what the reader is looking at right now. */
 export function PlayerBar({ player, label, disabled = false, children }: { player: Player; label: string; disabled?: boolean; children: React.ReactNode }) {
   const { t, playing } = player;

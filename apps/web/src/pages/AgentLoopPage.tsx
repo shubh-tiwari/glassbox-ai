@@ -3,6 +3,7 @@ import { simulateAgent, type AgentRunInput, type AgentTurn } from "@glassbox/inf
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { PRICES, agentStage } from "../study/agents";
@@ -23,10 +24,8 @@ interface State {
   window: number;
   caching: boolean;
   compact: boolean;
-  /** The turn being inspected. */
-  at: number;
 }
-const START: State = { fixed: 6000, output: 500, result: 3000, turns: 25, window: 128_000, caching: false, compact: false, at: 8 };
+const START: State = { fixed: 6000, output: 500, result: 3000, turns: 25, window: 128_000, caching: false, compact: false };
 
 const inputOf = (s: State): AgentRunInput => ({
   fixedTokens: s.fixed,
@@ -42,32 +41,27 @@ const inputOf = (s: State): AgentRunInput => ({
 
 export function AgentLoopPage({ tab }: { tab: string | null }) {
   const [s, setS] = React.useState<State>(START);
-  const [playing, setPlaying] = React.useState(false);
-  const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
   const run = simulateAgent(inputOf(s));
   const other = simulateAgent(inputOf({ ...s, caching: !s.caching }));
   const last = run.turns.at(-1);
-  const at = Math.min(s.at, Math.max(1, run.turns.length));
+  const count = run.turns.length;
+  const player = usePlayer(3 + 0.45 * count);
+  // One unit of the clock is one turn: the whole part is the turn, the rest is how far it has got.
+  const clock = player.t * Math.max(0, count - 1) + 1 + 1e-6;
+  const at = Math.floor(clock);
+  const within = at < count ? Math.max(0, clock - at - 1e-5) : 0;
+  /** A changed setting shows its result at once; an example is played. */
+  const set = (patch: Partial<State>) => {
+    setS((prev) => ({ ...prev, ...patch }));
+    player.finish();
+  };
+  const example = (patch: Partial<State>) => {
+    setS({ ...START, ...patch });
+    player.show(0, 1);
+  };
   const turn = run.turns[at - 1];
 
-  React.useEffect(() => {
-    if (!playing) return;
-    if (at >= run.turns.length) {
-      setPlaying(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setS((prev) => ({ ...prev, at: at + 1 })), 450);
-    return () => window.clearTimeout(timer);
-  }, [playing, at, run.turns.length]);
-
-  const pick = (next: number) => {
-    setPlaying(false);
-    set({ at: next });
-  };
-  const play = () => {
-    if (at >= run.turns.length) set({ at: 1 });
-    setPlaying((p) => !p);
-  };
+  const pick = (turn: number) => player.seek((turn - 1) / Math.max(1, count - 1));
 
   const steps: LessonStep[] = [
     {
@@ -81,10 +75,10 @@ export function AgentLoopPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Turn 1", run: () => (setPlaying(false), setS({ ...START, at: 1 })), on: at === 1 },
+        { label: "Turn 1", run: () => (setS(START), pick(1)), on: at === 1 },
         { label: "Turn 2", run: () => pick(2), on: at === 2 },
         { label: "Turn 3", run: () => pick(3), on: at === 3 },
-        { label: "Play the run", run: () => (setS({ ...START, at: 1 }), setPlaying(true)) },
+        { label: "Play the run", run: () => example({}) },
       ],
       watch: "The strip “What the model is sent”: each turn adds what the model wrote and what the tool returned.",
     },
@@ -97,7 +91,7 @@ export function AgentLoopPage({ tab }: { tab: string | null }) {
           <p>F is the fixed prompt, d is what each turn adds, and N is the number of turns. Doubling the turns makes the second part about four times larger.</p>
         </>
       ),
-      tries: [10, 20, 40].map((turns) => ({ label: `${turns} turns`, run: () => (setPlaying(false), setS({ ...START, window: 200_000, turns, at: turns })), on: s.turns === turns })),
+      tries: [10, 20, 40].map((turns) => ({ label: `${turns} turns`, run: () => example({ window: 200_000, turns }), on: s.turns === turns })),
       watch: "“Total input sent” against “Largest context”.",
     },
     {
@@ -111,8 +105,8 @@ export function AgentLoopPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Caching off", run: () => (setPlaying(false), setS({ ...START, at: 25 })), on: !s.caching },
-        { label: "Caching on", run: () => (setPlaying(false), setS({ ...START, caching: true, at: 25 })), on: s.caching },
+        { label: "Caching off", run: () => example({}), on: !s.caching },
+        { label: "Caching on", run: () => example({ caching: true }), on: s.caching },
       ],
       watch: "The bars turn mostly blue, and the cost of the run falls by 77%. The number of tokens does not change.",
     },
@@ -127,8 +121,8 @@ export function AgentLoopPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "64k window", run: () => (setPlaying(false), setS({ ...START, window: 64_000, caching: true, at: 25 })), on: s.window === 64_000 && s.result === 3000 },
-        { label: "Same, 1,000-token results", run: () => (setPlaying(false), setS({ ...START, window: 64_000, caching: true, result: 1000, at: 25 })), on: s.window === 64_000 && s.result === 1000 },
+        { label: "64k window", run: () => example({ window: 64_000, caching: true }), on: s.window === 64_000 && s.result === 3000 },
+        { label: "Same, 1,000-token results", run: () => example({ window: 64_000, caching: true, result: 1000 }), on: s.window === 64_000 && s.result === 1000 },
       ],
       watch: "The run stops at turn 18 in the first case, and finishes all 25 turns in the second.",
     },
@@ -143,8 +137,8 @@ export function AgentLoopPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Without", run: () => (setPlaying(false), setS({ ...START, window: 64_000, caching: true, at: 14 })), on: !s.compact },
-        { label: "With compaction", run: () => (setPlaying(false), setS({ ...START, window: 64_000, caching: true, compact: true, at: 14 })), on: s.compact },
+        { label: "Without", run: () => example({ window: 64_000, caching: true }), on: !s.compact },
+        { label: "With compaction", run: () => example({ window: 64_000, caching: true, compact: true }), on: s.compact },
       ],
       watch: "Turn 14: the bar drops to 8,000 tokens and the run finishes.",
     },
@@ -174,7 +168,7 @@ export function AgentLoopPage({ tab }: { tab: string | null }) {
         <>
           <div className="lab" data-learning={learning ? "" : undefined}>
             <aside className="panel controls" aria-label="Agent run settings">
-              <Slider label="Turns" value={s.turns} min={2} max={60} onChange={(turns) => set({ turns, at: Math.min(s.at, turns) })} />
+              <Slider label="Turns" value={s.turns} min={2} max={60} onChange={(turns) => set({ turns })} />
               <Slider label="Fixed prompt" value={s.fixed} min={1000} max={30_000} step={1000} display={`${n(s.fixed)} tok`} hint="System prompt, tool definitions and the task." onChange={(fixed) => set({ fixed })} />
               <Slider label="Model output per turn" value={s.output} min={100} max={3000} step={100} display={`${n(s.output)} tok`} onChange={(output) => set({ output })} />
               <Slider label="Tool result per turn" value={s.result} min={0} max={10_000} step={250} display={`${n(s.result)} tok`} onChange={(result) => set({ result })} />
@@ -187,13 +181,14 @@ export function AgentLoopPage({ tab }: { tab: string | null }) {
             <section className="viz-main" aria-label="Agent run">
               {turn && last ? (
                 <>
-                  <ContextStrip s={s} turns={run.turns} turn={turn} />
+                  <PlayerBar player={player} label="Run the agent">
+                    Turn <b>{at}</b> of {count} · <b>{k(turn.cumulativeInput)}</b> tokens sent in total
+                    {within > 0 ? (within < 0.5 ? " · the model is writing" : " · the tool is running") : ""}
+                  </PlayerBar>
+                  <ContextStrip s={s} turns={run.turns} turn={turn} within={within} />
                   <div className="stepper">
                     <button type="button" className="try" onClick={() => pick(at - 1)} disabled={at <= 1}>
                       ← Turn
-                    </button>
-                    <button type="button" className="try" onClick={play}>
-                      {playing ? "Pause" : "Play"}
                     </button>
                     <button type="button" className="try" onClick={() => pick(at + 1)} disabled={at >= run.turns.length}>
                       Turn →
@@ -308,7 +303,7 @@ export function AgentLoopPage({ tab }: { tab: string | null }) {
 
 /* ── One turn's context, block by block ──────────────────────────────── */
 
-function ContextStrip({ s, turns, turn }: { s: State; turns: readonly AgentTurn[]; turn: AgentTurn }) {
+function ContextStrip({ s, turns, turn, within }: { s: State; turns: readonly AgentTurn[]; turn: AgentTurn; within: number }) {
   const tip = useTooltip();
   const W = 720;
   const X = 10;
@@ -320,6 +315,12 @@ function ContextStrip({ s, turns, turn }: { s: State; turns: readonly AgentTurn[
   for (let t = compactedAt ?? 1; t < turn.turn; t++) {
     blocks.push({ kind: "output", size: s.output, label: `Turn ${t}: what the model wrote` });
     if (s.result) blocks.push({ kind: "result", size: s.result, label: `Turn ${t}: tool result` });
+  }
+  // During the turn, first the model's text and then the tool's result join the context.
+  const sent = blocks.length;
+  if (within > 0) {
+    blocks.push({ kind: "output", size: s.output * Math.min(1, 2 * within), label: `Turn ${turn.turn}: what the model is writing` });
+    if (s.result && within > 0.5) blocks.push({ kind: "result", size: s.result * (2 * within - 1), label: `Turn ${turn.turn}: tool result` });
   }
   let x = X;
   return (
@@ -339,7 +340,7 @@ function ContextStrip({ s, turns, turn }: { s: State; turns: readonly AgentTurn[
           const w = (block.size / s.window) * span;
           const from = x;
           x += w;
-          return <rect key={i} className="ctx-block" data-kind={block.kind} x={from} y={4} width={Math.max(0.6, w - (w > 4 ? 1.2 : 0.3))} height={36} onPointerMove={tip.show(`${block.label} · ${n(block.size)} tokens`)} onPointerLeave={tip.hide} />;
+          return <rect key={i} className="ctx-block" data-kind={block.kind} data-new={i >= sent ? "" : undefined} x={from} y={4} width={Math.max(0.6, w - (w > 4 ? 1.2 : 0.3))} height={36} onPointerMove={tip.show(`${block.label} · ${n(block.size)} tokens`)} onPointerLeave={tip.hide} />;
         })}
         <text className="viz-axis-note" x={X} y={58}>
           0
@@ -404,7 +405,7 @@ function TurnBars({ s, turns, failedAt, at, onPick }: { s: State; turns: readonl
           const full = t.input - t.cacheRead;
           const label = `Turn ${t.turn} · ${n(t.input)} in${s.caching ? ` (${n(t.cacheRead)} cached)` : ""} · cost ${n(t.cost)}${t.compacted ? " · compacted" : ""}`;
           return (
-            <g key={t.turn} className="turn-bar" data-on={t.turn === at ? "" : undefined} role="button" tabIndex={0} aria-label={label} onClick={() => onPick(t.turn)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onPick(t.turn))} onPointerMove={tip.show(label)} onPointerLeave={tip.hide}>
+            <g key={t.turn} className="turn-bar" data-on={t.turn === at ? "" : undefined} data-later={t.turn > at ? "" : undefined} role="button" tabIndex={0} aria-label={label} onClick={() => onPick(t.turn)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onPick(t.turn))} onPointerMove={tip.show(label)} onPointerLeave={tip.hide}>
               <rect className="chart-hit" x={cx(t.turn) - slot / 2} y={M.top} width={slot} height={H - M.top - M.bottom} />
               {t.cacheRead ? <rect className="mem-weights" x={cx(t.turn) - width / 2} y={y(t.cacheRead)} width={width} height={Math.max(0, y(0) - y(t.cacheRead))} /> : null}
               <rect className="mem-kv" x={cx(t.turn) - width / 2} y={y(t.input)} width={width} height={Math.max(1, y(t.cacheRead) - y(t.cacheRead + full) - (t.cacheRead ? 1.5 : 0))} />

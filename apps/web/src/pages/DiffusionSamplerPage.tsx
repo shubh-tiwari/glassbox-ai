@@ -3,6 +3,7 @@ import { frameDistance, guidedVelocity, landedShare, runToy, type ToyMethod, typ
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { resolveCompute } from "../study/StageView";
@@ -34,37 +35,35 @@ interface State {
   prompt: number;
   scale: number;
   seed: number;
-  frame: number;
 }
 
 const conditionOf = (prompt: number): ToyTarget | undefined => (prompt >= 0 ? { blobs: [{ ...BLOBS[prompt]!, weight: 1 }], sigma: SIGMA } : undefined);
 
 export function DiffusionSamplerPage({ tab }: { tab: string | null }) {
-  const [s, setS] = React.useState<State>({ method: "euler", steps: 20, prompt: -1, scale: 3, seed: 1, frame: 20 });
-  const [playing, setPlaying] = React.useState(false);
+  const [s, setS] = React.useState<State>({ method: "euler", steps: 20, prompt: -1, scale: 3, seed: 1 });
+  const player = usePlayer(2.5 + 0.18 * Math.min(30, s.steps));
   const [arrows, setArrows] = React.useState(true);
-  /** Any change to the run shows its finished result; Play replays it from noise. */
+  /** A changed setting shows its result at once; an example is played from noise. */
   const set = (patch: Partial<State>) => {
-    setPlaying(false);
-    setS((prev) => {
-      const next = { ...prev, ...patch };
-      return { ...next, frame: patch.frame ?? next.steps };
-    });
+    setS((prev) => ({ ...prev, ...patch }));
+    player.finish();
+  };
+  const play = (patch: Partial<State>) => {
+    setS((prev) => ({ ...prev, ...patch }));
+    player.show(0, 1);
   };
   const condition = React.useMemo(() => conditionOf(s.prompt), [s.prompt]);
   const run = React.useMemo(() => runToy({ target: TARGET, ...(condition ? { condition, scale: s.scale } : {}), steps: s.steps, count: POINTS, seed: s.seed, method: s.method }), [condition, s.scale, s.steps, s.seed, s.method]);
   const goal = condition ?? TARGET;
   const landed = landedShare(run.frames[s.steps]!, goal, 3 * SIGMA);
 
-  React.useEffect(() => {
-    if (!playing) return;
-    if (s.frame >= s.steps) {
-      setPlaying(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setS((prev) => ({ ...prev, frame: prev.frame + 1 })), Math.max(60, 1800 / s.steps));
-    return () => window.clearTimeout(timer);
-  }, [playing, s.frame, s.steps]);
+  // Within a step every point moves in a straight line, so the picture between two frames is exact for Euler.
+  const clock = player.t * s.steps + 1e-6;
+  const frame = Math.min(s.steps, Math.floor(clock));
+  const within = frame < s.steps ? Math.max(0, clock - frame - 1e-5) : 0;
+  const points = run.frames[frame]!.map((v, i) => (within ? v + (run.frames[frame + 1]![i]! - v) * within : v));
+  const time = within ? run.times[frame]! + (run.times[frame + 1]! - run.times[frame]!) * within : run.times[frame]!;
+  const landing = landedShare(points, goal, 3 * SIGMA);
 
   const steps: LessonStep[] = [
     {
@@ -79,9 +78,9 @@ export function DiffusionSamplerPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Play", run: () => (setS((p) => ({ ...p, method: "euler", steps: 20, prompt: -1, frame: 0 })), setPlaying(true)) },
-        { label: "Only noise", run: () => set({ method: "euler", steps: 20, prompt: -1, frame: 0 }), on: s.frame === 0 },
-        { label: "Halfway", run: () => set({ method: "euler", steps: 20, prompt: -1, frame: 10 }), on: s.steps === 20 && s.frame === 10 },
+        { label: "Play", run: () => play({ method: "euler", steps: 20, prompt: -1 }) },
+        { label: "Only noise", run: () => (set({ method: "euler", steps: 20, prompt: -1 }), player.seek(0)), on: player.t === 0 },
+        { label: "Halfway", run: () => (set({ method: "euler", steps: 20, prompt: -1 }), player.seek(0.5)), on: s.steps === 20 && player.t === 0.5 },
       ],
       watch: "The arrows change as time passes. Early on they all point at the middle; later they split toward the nearest cluster.",
     },
@@ -93,7 +92,7 @@ export function DiffusionSamplerPage({ tab }: { tab: string | null }) {
           <p>For images, the average of many pictures is a grey blur. That is why diffusion takes several steps.</p>
         </>
       ),
-      tries: [1, 3, 10].map((n) => ({ label: `${n} step${n === 1 ? "" : "s"}`, run: () => set({ method: "euler", prompt: -1, steps: n }), on: s.steps === n })),
+      tries: [1, 3, 10].map((n) => ({ label: `${n} step${n === 1 ? "" : "s"}`, run: () => play({ method: "euler", prompt: -1, steps: n }), on: s.steps === n })),
       watch: "The share that lands on a cluster: 0% with one step, most with three, nearly all with ten.",
     },
     {
@@ -107,8 +106,8 @@ export function DiffusionSamplerPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Euler, 10 steps", run: () => set({ method: "euler", steps: 10, prompt: -1 }), on: s.method === "euler" && s.steps === 10 },
-        { label: "Heun, 5 steps", run: () => set({ method: "heun", steps: 5, prompt: -1 }), on: s.method === "heun" && s.steps === 5 },
+        { label: "Euler, 10 steps", run: () => play({ method: "euler", steps: 10, prompt: -1 }), on: s.method === "euler" && s.steps === 10 },
+        { label: "Heun, 5 steps", run: () => play({ method: "heun", steps: 5, prompt: -1 }), on: s.method === "heun" && s.steps === 5 },
       ],
       watch: "Both make 10 calls. In the chart, the Heun dot is clearly lower. With only 4 calls or fewer, Euler wins.",
     },
@@ -123,7 +122,7 @@ export function DiffusionSamplerPage({ tab }: { tab: string | null }) {
           <p>At scale 0 the prompt is ignored, at 1 it is followed. Above 1 it is exaggerated, which image models use to match the prompt more closely.</p>
         </>
       ),
-      tries: [0, 1, 3, 10].map((scale) => ({ label: `Scale ${scale}`, run: () => set({ method: "euler", steps: 30, prompt: 1, scale }), on: s.prompt >= 0 && s.scale === scale })),
+      tries: [0, 1, 3, 10].map((scale) => ({ label: `Scale ${scale}`, run: () => play({ method: "euler", steps: 30, prompt: 1, scale }), on: s.prompt >= 0 && s.scale === scale })),
       watch: "At 1 the points fill cluster B. At 10 most are pushed past it. In images that shows up as harsh contrast and oversaturated colour.",
     },
   ];
@@ -156,12 +155,8 @@ export function DiffusionSamplerPage({ tab }: { tab: string | null }) {
               <Slider label="Steps" value={s.steps} min={1} max={50} onChange={(n) => set({ steps: n })} />
               <Segmented label="Prompt" value={s.prompt} options={[{ value: -1, label: "None" }, ...BLOBS.map((b, i) => ({ value: i, label: b.name }))]} onChange={(prompt) => set({ prompt })} />
               {s.prompt >= 0 ? <Slider label="Guidance scale" value={s.scale} min={0} max={10} step={0.5} display={s.scale.toFixed(1)} onChange={(scale) => set({ scale })} /> : null}
-              <Slider label="Show after step" value={s.frame} min={0} max={s.steps} display={`${s.frame} · t = ${run.times[s.frame]!.toFixed(2)}`} onChange={(frame) => set({ frame })} />
               <div className="tries">
-                <button type="button" className="try" onClick={() => (playing ? setPlaying(false) : (setS((p) => ({ ...p, frame: p.frame >= p.steps ? 0 : p.frame })), setPlaying(true)))}>
-                  {playing ? "Pause" : "Play"}
-                </button>
-                <button type="button" className="try" onClick={() => set({ seed: s.seed + 1 })}>
+                <button type="button" className="try" onClick={() => play({ seed: s.seed + 1 })}>
                   New noise
                 </button>
                 <button type="button" className="try" aria-pressed={arrows} onClick={() => setArrows((a) => !a)}>
@@ -172,8 +167,11 @@ export function DiffusionSamplerPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="Sampling run">
+              <PlayerBar player={player} label="Remove the noise">
+                Step <b>{Math.min(s.steps, within ? frame + 1 : frame)}</b> of {s.steps} · t = <b>{time.toFixed(2)}</b> · {pct(landing)} on the data
+              </PlayerBar>
               <div className="viz-pair">
-                <Plot run={run} frame={s.frame} condition={condition} scale={s.scale} prompt={s.prompt} arrows={arrows} />
+                <Plot run={run} frame={frame} within={within} points={points} condition={condition} scale={s.scale} prompt={s.prompt} arrows={arrows} />
                 <ErrorChart condition={condition} scale={s.scale} method={s.method} steps={s.steps} />
               </div>
               <dl className="viz-stats">
@@ -198,7 +196,7 @@ export function DiffusionSamplerPage({ tab }: { tab: string | null }) {
                 <div>
                   <dt>Time now</dt>
                   <dd>
-                    t = {run.times[s.frame]!.toFixed(2)}
+                    t = {time.toFixed(2)}
                     <small>1 is noise, 0 is data</small>
                   </dd>
                 </div>
@@ -251,8 +249,7 @@ const SIZE = 420;
 const VIEW = 3.4;
 const px = (v: number) => ((v + VIEW) / (2 * VIEW)) * SIZE;
 
-function Plot({ run, frame, condition, scale, prompt, arrows }: { run: ToyRun; frame: number; condition: ToyTarget | undefined; scale: number; prompt: number; arrows: boolean }) {
-  const points = run.frames[frame]!;
+function Plot({ run, frame, within, points, condition, scale, prompt, arrows }: { run: ToyRun; frame: number; within: number; points: ArrayLike<number>; condition: ToyTarget | undefined; scale: number; prompt: number; arrows: boolean }) {
   const t = run.times[frame]!;
   const field = React.useMemo(() => {
     const at = Array.from({ length: 11 }, (_, i) => -3 + i * 0.6);
@@ -268,7 +265,7 @@ function Plot({ run, frame, condition, scale, prompt, arrows }: { run: ToyRun; f
   return (
     <div className="viz-figure">
       <h2 className="viz-figure-title">
-        {frame === 0 ? "Pure noise" : frame === run.frames.length - 1 ? "The result" : `After step ${frame}`} <span className="tag">exact field</span>
+        {within ? `During step ${frame + 1}` : frame === 0 ? "Pure noise" : frame === run.frames.length - 1 ? "The result" : `After step ${frame}`} <span className="tag">exact field</span>
       </h2>
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`${POINTS} points at t = ${t.toFixed(2)}.`}>
         <defs>
@@ -291,7 +288,7 @@ function Plot({ run, frame, condition, scale, prompt, arrows }: { run: ToyRun; f
           ))}
           {arrows ? field.map((a, i) => <path key={i} className="ds-arrow" d={`M${a.x - a.dx / 2} ${a.y - a.dy / 2} l${a.dx} ${a.dy}`} markerEnd="url(#ds-head)" />) : null}
           {Array.from({ length: PATHS }, (_, i) => (
-            <path key={i} className="ds-path" d={run.frames.slice(0, frame + 1).map((f, n) => `${n ? "L" : "M"}${px(f[2 * i]!).toFixed(1)} ${px(f[2 * i + 1]!).toFixed(1)}`).join(" ")} />
+            <path key={i} className="ds-path" d={run.frames.slice(0, frame + 1).map((f, n) => `${n ? "L" : "M"}${px(f[2 * i]!).toFixed(1)} ${px(f[2 * i + 1]!).toFixed(1)}`).join(" ") + (within ? ` L${px(points[2 * i]!).toFixed(1)} ${px(points[2 * i + 1]!).toFixed(1)}` : "")} />
           ))}
           {Array.from({ length: POINTS }, (_, i) => (
             <circle key={i} className="ds-point" cx={px(points[2 * i]!)} cy={px(points[2 * i + 1]!)} r={2.4} />
@@ -307,7 +304,7 @@ function Plot({ run, frame, condition, scale, prompt, arrows }: { run: ToyRun; f
 
 const STEP_LIST = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 32, 40, 50];
 
-function ErrorChart({ condition, scale: liveScale, method, steps }: { condition: ToyTarget | undefined; scale: number; method: ToyMethod; steps: number }) {
+const ErrorChart = React.memo(function ErrorChart({ condition, scale: liveScale, method, steps }: { condition: ToyTarget | undefined; scale: number; method: ToyMethod; steps: number }) {
   const tip = useTooltip();
   const scale = React.useDeferredValue(condition ? liveScale : 1);
   const measure = React.useMemo(() => {
@@ -374,4 +371,4 @@ function ErrorChart({ condition, scale: liveScale, method, steps }: { condition:
       {tip.node}
     </div>
   );
-}
+});

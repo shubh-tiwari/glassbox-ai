@@ -3,6 +3,7 @@ import { dpoStep, klNats, sftStep, softmax, type Pair } from "@glassbox/inferenc
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { trainingStage } from "../study/training";
@@ -44,27 +45,38 @@ interface State {
   pairs: readonly boolean[];
   agreement: number;
   beta: number;
-  step: number;
 }
 
-const BASE: State = { method: "sft", demos: "careful", pairs: [true, true, true, false], agreement: 90, beta: 0.5, step: PHASE };
+const BASE: State = { method: "sft", demos: "careful", pairs: [true, true, true, false], agreement: 90, beta: 0.5 };
+
+// Most of the change happens early, so the first 40 steps of a phase play one at a time and the rest five at a time.
+const SLOW = 40;
+const TICKS = SLOW + (PHASE - SLOW) / 5;
+/** The training step at a moment of the clock, and the other way round. */
+function stepAt(t: number, phases: number): number {
+  const phase = Math.min(phases - 1, Math.floor(t * phases));
+  const tick = (t * phases - phase) * TICKS;
+  return phase * PHASE + Math.round(tick <= SLOW ? tick : SLOW + (tick - SLOW) * 5);
+}
+function timeOf(step: number, phases: number): number {
+  const phase = Math.min(phases - 1, Math.floor(step / PHASE));
+  const rest = step - phase * PHASE;
+  return (phase + (rest <= SLOW ? rest : SLOW + (rest - SLOW) / 5) / TICKS) / phases;
+}
 
 export function SftDpoPage({ tab }: { tab: string | null }) {
   const [s, setS] = React.useState<State>(BASE);
-  const [playing, setPlaying] = React.useState(false);
-  const last = s.method === "both" ? 2 * PHASE : PHASE;
-  const step = Math.min(s.step, last);
-  /** Changing a setting shows the trained result, so its effect is visible at once. */
+  const phases = s.method === "both" ? 2 : 1;
+  const player = usePlayer(6 * phases);
+  const step = stepAt(player.t, phases);
+  /** A changed setting shows the trained result at once; an example is trained from the start. */
   const set = (patch: Partial<State>) => {
-    setPlaying(false);
-    setS((prev) => {
-      const next = { ...prev, ...patch };
-      return { ...next, step: patch.step ?? (next.method === "both" ? 2 * PHASE : PHASE) };
-    });
+    setS((prev) => ({ ...prev, ...patch }));
+    player.finish();
   };
   const preset = (label: string, patch: Partial<State>) => {
     const goal = { ...BASE, ...patch };
-    return { label, run: () => set({ ...goal, step: goal.method === "both" ? 2 * PHASE : PHASE }), on: JSON.stringify({ ...s, step: 0 }) === JSON.stringify({ ...goal, step: 0 }) && step === last };
+    return { label, run: () => (setS(goal), player.show(0, 1)), on: JSON.stringify(s) === JSON.stringify(goal) };
   };
 
   const history = React.useMemo(() => {
@@ -88,16 +100,6 @@ export function SftDpoPage({ tab }: { tab: string | null }) {
     return out;
   }, [s.method, s.demos, s.pairs, s.agreement, s.beta]);
   const now = history[step]!;
-
-  React.useEffect(() => {
-    if (!playing) return;
-    if (step >= last) {
-      setPlaying(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setS((prev) => ({ ...prev, step: Math.min(last, prev.step + (prev.step % PHASE < 40 ? 1 : 5)) })), 45);
-    return () => window.clearTimeout(timer);
-  }, [playing, step, last]);
 
   const steps: LessonStep[] = [
     {
@@ -208,15 +210,12 @@ export function SftDpoPage({ tab }: { tab: string | null }) {
                   <Segmented label="Beta" value={s.beta} options={[0.5, 1, 2].map((b) => ({ value: b, label: `${b}` }))} onChange={(beta) => set({ beta })} />
                 </>
               ) : null}
-              <Slider label="Training steps" value={step} min={0} max={last} onChange={(v) => set({ step: v })} />
-              <div className="tries">
-                <button type="button" className="try" onClick={() => (playing ? setPlaying(false) : (setS((p) => ({ ...p, step: step >= last ? 0 : step })), setPlaying(true)))}>
-                  {playing ? "Pause" : "Train"}
-                </button>
-              </div>
             </aside>
 
             <section className="viz-main" aria-label="Tuning result">
+              <PlayerBar player={player} label="Tune the model">
+                {now.phase} step <b>{now.phase === "DPO" && phases === 2 ? step - PHASE : step}</b> of {PHASE} · best answer <b>{pct(now.p[0]!)}</b> · vague or wrong <b>{pct(now.p[2]! + now.p[4]!)}</b>
+              </PlayerBar>
               <div className="viz-figure">
                 <h2 className="viz-figure-title">
                   How often the model gives each answer <span className="tag">exact gradients</span>
@@ -272,7 +271,7 @@ export function SftDpoPage({ tab }: { tab: string | null }) {
                   </dd>
                 </div>
               </dl>
-              <TuneChart history={history} step={step} both={s.method === "both"} onPick={(v) => set({ step: v })} />
+              <TuneChart history={history} step={step} both={s.method === "both"} onPick={(v) => player.seek(timeOf(v, phases))} />
             </section>
 
             {learning ? <Lesson label="Lesson: SFT and DPO" steps={steps} onClose={() => go("sft-vs-dpo")} /> : null}

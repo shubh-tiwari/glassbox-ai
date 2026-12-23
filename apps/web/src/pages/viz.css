@@ -396,3 +396,13 @@ label.viz-figure-title { display: block; }
 .task-cell[data-group="running"] { fill: none; stroke: var(--data-1); stroke-width: 1.6; }
 .task-cell[data-group="stuck"] { fill: none; stroke: var(--anatomy-red); stroke-width: 1.6; }
 .worker-cell[data-state="person"] { fill: var(--data-2); }
+
+/* ── sizes that change ── */
+.turn-bar[data-later] > :not(.chart-hit) { opacity: .22; }
+.ctx-block[data-new] { opacity: .6; }
+.lora-thin[data-empty] { opacity: .25; }
+.weights[data-later], .weights-layer[data-later] { opacity: .08; }
+.prompt-box[data-steady] { min-height: calc(3lh + 28px); }
+@media (prefers-reduced-motion: no-preference) {
+  .weights, .weights-layer { transition-property: x, y, width, height, opacity; transition-duration: .5s; transition-timing-function: var(--anatomy-ease); }
+}

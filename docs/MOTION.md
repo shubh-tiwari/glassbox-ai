@@ -34,5 +34,6 @@ The home flow moves, and most pages inside do not. This is the plan for bringing
 - [x] Eval pipeline: the changes of a year run through, and stop where the pipeline stops them
 
 ## Round 4: sizes that change
-- [ ] LoRA, Parameter budget: shapes glide to their new size
-- [ ] Agent loop, Diffusion sampler, Diffusion training, SFT vs. DPO, Next-token trainer: move to the shared player and open playing
+- [x] LoRA: the change is built up one pattern at a time, and B and A grow with it
+- [x] Parameter budget: weights are counted layer by layer; a new shape glides instead of playing
+- [x] Agent loop, Diffusion sampler, Diffusion training, SFT vs. DPO, Next-token trainer: move to the shared player and open playing

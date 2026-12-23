@@ -3,6 +3,7 @@ import { FLOW_GRID, drawFlowExample, exactFlow, flowCell, flowFloor, flowLoss, s
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { resolveCompute } from "../study/StageView";
@@ -29,19 +30,24 @@ interface State {
   /** Percent of the data in the lower group. */
   low: number;
   rate: number;
-  /** Which snapshot of training is shown. */
-  at: number;
   view: "learned" | "perfect";
   example: number;
 }
 
 export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
-  const [s, setS] = React.useState<State>({ low: 70, rate: 0.1, at: 0, view: "learned", example: 1 });
-  const [playing, setPlaying] = React.useState(false);
+  const [s, setS] = React.useState<State>({ low: 70, rate: 0.1, view: "learned", example: 1 });
+  const player = usePlayer(10);
+  /** The snapshot of training on show. */
+  const at = Math.round(player.t * SNAPSHOTS);
   const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
+  /** A changed setting shows the trained result at once; an example is trained from the start. */
   const to = (patch: Partial<State>) => {
-    setPlaying(false);
     set(patch);
+    player.finish();
+  };
+  const train = (patch: Partial<State>) => {
+    set({ view: "learned", ...patch });
+    player.show(0, 1);
   };
 
   const data = React.useMemo<Data1d>(() => ({ blobs: [{ centre: -1.5, weight: s.low / 100 }, { centre: 1.5, weight: 1 - s.low / 100 }], sigma: SIGMA }), [s.low]);
@@ -54,22 +60,12 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
     const { xMin, xMax, columns, rows } = FLOW_GRID;
     return Float64Array.from({ length: rows * columns }, (_, i) => exactFlow(xMin + (((i % columns) + 0.5) / columns) * (xMax - xMin), (Math.floor(i / columns) + 0.5) / rows, data));
   }, [data]);
-  const table = s.view === "perfect" ? perfect : run.tables[s.at]!;
+  const table = s.view === "perfect" ? perfect : run.tables[at]!;
   const paths = React.useMemo(() => sampleFlow(table, SAMPLES, STEPS, 7), [table]);
-  const ends = paths.map((path) => path[STEPS]!);
+  const ends = React.useMemo(() => paths.map((path) => path[STEPS]!), [paths]);
   const near = ends.filter((x) => data.blobs.some((b) => Math.abs(x - b.centre) < 3 * SIGMA)).length / SAMPLES;
   const lower = ends.filter((x) => x < 0).length / SAMPLES;
-  const loss = s.view === "perfect" ? floor : run.losses[s.at]!;
-
-  React.useEffect(() => {
-    if (!playing) return;
-    if (s.at >= SNAPSHOTS) {
-      setPlaying(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setS((prev) => ({ ...prev, at: prev.at + 1 })), 90);
-    return () => window.clearTimeout(timer);
-  }, [playing, s.at]);
+  const loss = s.view === "perfect" ? floor : run.losses[at]!;
 
   const example = drawFlowExample(seededRandom(1000 + s.example), data);
   const guess = table[flowCell(example.x, example.t)]!;
@@ -87,7 +83,7 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
       ),
       tries: [
         { label: "Another example", run: () => set({ example: s.example + 1 }) },
-        { label: "Untrained", run: () => to({ low: 70, rate: 0.1, at: 0, view: "learned" }), on: s.at === 0 },
+        { label: "Untrained", run: () => (to({ low: 70, rate: 0.1, view: "learned" }), player.seek(0)), on: at === 0 },
       ],
       watch: "The time t. Near 0 the mixture is almost pure data; near 1 it is almost pure noise.",
     },
@@ -103,8 +99,8 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Train", run: () => (set({ low: 70, rate: 0.1, at: 0, view: "learned" }), setPlaying(true)) },
-        { label: "Fully trained", run: () => to({ low: 70, rate: 0.1, at: SNAPSHOTS, view: "learned" }), on: s.at === SNAPSHOTS && s.view === "learned" },
+        { label: "Train", run: () => train({ low: 70, rate: 0.1 }) },
+        { label: "Fully trained", run: () => to({ low: 70, rate: 0.1, view: "learned" }), on: at === SNAPSHOTS && s.view === "learned" },
       ],
       watch: "The lines start out flat, then bend into two bundles. Nobody told the model there were two groups.",
     },
@@ -119,7 +115,7 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Trained", run: () => to({ low: 70, rate: 0.1, at: SNAPSHOTS, view: "learned" }), on: s.view === "learned" && s.at === SNAPSHOTS },
+        { label: "Trained", run: () => to({ low: 70, rate: 0.1, view: "learned" }), on: s.view === "learned" && at === SNAPSHOTS },
         { label: "Perfect model", run: () => to({ low: 70, view: "perfect" }), on: s.view === "perfect" },
       ],
       watch: "The two maps look alike. The learned one is grainier, most of all in cells that few examples reach.",
@@ -134,7 +130,7 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
           <p>This also means it copies the imbalances in its training data. If one kind of picture is rare in training, it will be rare in what the model makes.</p>
         </>
       ),
-      tries: [50, 70, 90].map((low) => ({ label: `${low}% in the lower group`, run: () => to({ low, rate: 0.1, at: SNAPSHOTS, view: "learned" }), on: s.low === low })),
+      tries: [50, 70, 90].map((low) => ({ label: `${low}% in the lower group`, run: () => train({ low, rate: 0.1 }), on: s.low === low })),
       watch: "“In the lower group” compared with the share you set. It is close, not exact, because the model is trained on a limited number of examples.",
     },
     {
@@ -147,7 +143,7 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
           <p>That is why training runs start with a higher rate and lower it toward the end.</p>
         </>
       ),
-      tries: [0.02, 0.1, 0.8].map((rate) => ({ label: `Rate ${rate}`, run: () => to({ low: 70, rate, at: SNAPSHOTS, view: "learned" }), on: s.rate === rate })),
+      tries: [0.02, 0.1, 0.8].map((rate) => ({ label: `Rate ${rate}`, run: () => train({ low: 70, rate }), on: s.rate === rate })),
       watch: "At 0.8 the map is speckled and the loss stays far above the dashed line. Most points still land near the data, but in lumps instead of a smooth spread.",
     },
   ];
@@ -176,22 +172,22 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
         <>
           <div className="lab" data-learning={learning ? "" : undefined}>
             <aside className="panel controls" aria-label="Training settings">
-              <Slider label="Data in the lower group" value={s.low} min={10} max={90} step={10} display={`${s.low}%`} hint="The data: numbers near −1.5 and near +1.5." onChange={(low) => set({ low })} />
-              <Slider label="Learning rate" value={RATES.indexOf(s.rate)} min={0} max={RATES.length - 1} display={`${s.rate}`} onChange={(i) => set({ rate: RATES[i]! })} />
-              <Slider label="Examples seen" value={s.at} min={0} max={SNAPSHOTS} display={n(run.examples[s.at]!)} onChange={(at) => to({ at, view: "learned" })} />
-              <div className="tries">
-                <button type="button" className="try" onClick={() => (playing ? setPlaying(false) : (set({ view: "learned", at: s.at >= SNAPSHOTS ? 0 : s.at }), setPlaying(true)))}>
-                  {playing ? "Pause" : s.at >= SNAPSHOTS ? "Train again" : "Train"}
-                </button>
-                <button type="button" className="try" onClick={() => to({ at: 0, view: "learned" })} disabled={s.at === 0 && s.view === "learned"}>
-                  Reset
-                </button>
-              </div>
+              <Slider label="Data in the lower group" value={s.low} min={10} max={90} step={10} display={`${s.low}%`} hint="The data: numbers near −1.5 and near +1.5." onChange={(low) => to({ low })} />
+              <Slider label="Learning rate" value={RATES.indexOf(s.rate)} min={0} max={RATES.length - 1} display={`${s.rate}`} onChange={(i) => to({ rate: RATES[i]! })} />
               <Segmented label="Show" value={s.view} options={[{ value: "learned", label: "Learned" }, { value: "perfect", label: "Perfect" }]} onChange={(view) => to({ view })} />
               <p className="ctl-hint">“Perfect” is the exact best answer, from a formula.</p>
             </aside>
 
             <section className="viz-main" aria-label="Diffusion training">
+              <PlayerBar player={player} label="Train the model" disabled={s.view === "perfect"}>
+                {s.view === "perfect" ? (
+                  "The perfect model comes from a formula, so there is nothing to train"
+                ) : (
+                  <>
+                    <b>{n(run.examples[at]!)}</b> examples seen · loss <b>{loss.toFixed(2)}</b> · {pct(near)} look like the data
+                  </>
+                )}
+              </PlayerBar>
               <FlowMap table={table} paths={paths} ends={ends} data={data} />
               <dl className="viz-stats">
                 <div>
@@ -223,7 +219,7 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
                   </dd>
                 </div>
               </dl>
-              <FlowLossChart examples={run.examples} losses={run.losses} floor={floor} at={s.at} onPick={(at) => to({ at, view: "learned" })} />
+              <FlowLossChart examples={run.examples} losses={run.losses} floor={floor} at={at} onPick={(i) => (set({ view: "learned" }), player.seek(i / SNAPSHOTS))} />
             </section>
 
             {learning ? <Lesson label="Lesson: training a diffusion model" steps={steps} onClose={() => go("diffusion-training")} /> : null}
@@ -282,7 +278,7 @@ export function DiffusionTrainingPage({ tab }: { tab: string | null }) {
 
 /* ── The model as a map, with generated points running through it ────── */
 
-function FlowMap({ table, paths, ends, data }: { table: Float64Array; paths: readonly (readonly number[])[]; ends: readonly number[]; data: Data1d }) {
+const FlowMap = React.memo(function FlowMap({ table, paths, ends, data }: { table: Float64Array; paths: readonly (readonly number[])[]; ends: readonly number[]; data: Data1d }) {
   const tip = useTooltip();
   const W = 720;
   const H = 372;
@@ -364,7 +360,7 @@ function FlowMap({ table, paths, ends, data }: { table: Float64Array; paths: rea
       {tip.node}
     </div>
   );
-}
+});
 
 /* ── Loss against examples seen ──────────────────────────────────────── */
 

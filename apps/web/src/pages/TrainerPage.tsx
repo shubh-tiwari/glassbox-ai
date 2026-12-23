@@ -4,6 +4,7 @@ import expected from "../../../../practice/08-next-token-trainer/expected.json";
 import { Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { trainingStage } from "../study/training";
@@ -21,37 +22,28 @@ const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`;
 
 interface State {
   rate: number;
-  step: number;
   /** The current token whose row is being read. */
   at: number;
   seed: number;
 }
 
 export function TrainerPage({ tab }: { tab: string | null }) {
-  const [s, setS] = React.useState<State>({ rate: 5, step: 0, at: 0, seed: 1 });
-  const [playing, setPlaying] = React.useState(false);
+  const [s, setS] = React.useState<State>({ rate: 5, at: 0, seed: 1 });
+  const player = usePlayer(9);
+  const step = Math.round(player.t * STEPS);
   const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
   const run = React.useMemo(() => trainBigram(TRAIN, HELD_OUT, s.rate, STEPS), [s.rate]);
-  const probs = bigramProbs(run.logits[s.step]!);
+  const probs = React.useMemo(() => bigramProbs(run.logits[step]!), [run, step]);
   const best = run.heldOutLoss.indexOf(Math.min(...run.heldOutLoss));
 
-  React.useEffect(() => {
-    if (!playing) return;
-    if (s.step >= STEPS) {
-      setPlaying(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setS((prev) => ({ ...prev, step: prev.step + 1 })), 70);
-    return () => window.clearTimeout(timer);
-  }, [playing, s.step]);
-
-  const to = (patch: Partial<State>) => {
-    setPlaying(false);
+  /** Show one moment of training, or play it from the start. */
+  const to = ({ step: goal, ...patch }: Partial<State> & { step: number }) => {
     set(patch);
+    player.seek(goal / STEPS);
   };
   const train = (patch: Partial<State> = {}) => {
-    set({ step: 0, ...patch });
-    setPlaying(true);
+    set(patch);
+    player.show(0, 1);
   };
 
   const sample = React.useMemo(() => {
@@ -80,7 +72,7 @@ export function TrainerPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Untrained", run: () => to({ rate: 5, step: 0, at: 0 }), on: s.step === 0 },
+        { label: "Untrained", run: () => to({ rate: 5, step: 0, at: 0 }), on: step === 0 },
         { label: "Train it", run: () => train({ rate: 5, at: 0 }) },
       ],
       watch: "Every cell starts at 11%, one in nine. As it trains, a few cells light up and the generated text starts to look like sentences.",
@@ -96,7 +88,7 @@ export function TrainerPage({ tab }: { tab: string | null }) {
           <p>It cannot reach 0 here. After “the” come four different words, and no model can know which. The best possible is the floor, {FLOOR.toFixed(3)}.</p>
         </>
       ),
-      tries: [0, 10, 50].map((step) => ({ label: `Step ${step}`, run: () => to({ rate: 5, step }), on: s.step === step })),
+      tries: [0, 10, 50].map((goal) => ({ label: `Step ${goal}`, run: () => to({ rate: 5, step: goal }), on: step === goal })),
       watch: "The blue line approaching the dashed floor.",
     },
     {
@@ -110,9 +102,9 @@ export function TrainerPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "“the”, step 0", run: () => to({ rate: 5, step: 0, at: 0 }), on: s.step === 0 && s.at === 0 },
-        { label: "“the”, step 5", run: () => to({ rate: 5, step: 5, at: 0 }), on: s.step === 5 && s.at === 0 },
-        { label: "“the”, step 100", run: () => to({ rate: 5, step: 100, at: 0 }), on: s.step === 100 && s.at === 0 },
+        { label: "“the”, step 0", run: () => to({ rate: 5, step: 0, at: 0 }), on: step === 0 && s.at === 0 },
+        { label: "“the”, step 5", run: () => to({ rate: 5, step: 5, at: 0 }), on: step === 5 && s.at === 0 },
+        { label: "“the”, step 100", run: () => to({ rate: 5, step: 100, at: 0 }), on: step === 100 && s.at === 0 },
       ],
       watch: "The table for “the”: the difference column shrinks toward zero.",
     },
@@ -125,7 +117,7 @@ export function TrainerPage({ tab }: { tab: string | null }) {
           </p>
         </>
       ),
-      tries: [1, 10, 60].map((rate) => ({ label: `Rate ${rate}`, run: () => to({ rate, step: 100 }), on: s.rate === rate })),
+      tries: [1, 10, 60].map((rate) => ({ label: `Rate ${rate}`, run: () => train({ rate }), on: s.rate === rate })),
       watch: "At 1 the training loss is still 0.16 above the floor after 100 steps. At 60 it jumps up and down and never settles.",
     },
     {
@@ -141,8 +133,8 @@ export function TrainerPage({ tab }: { tab: string | null }) {
         </>
       ),
       tries: [
-        { label: "Best point", run: () => to({ rate: 20, step: 11 }), on: s.rate === 20 && s.step === 11 },
-        { label: "Too long", run: () => to({ rate: 20, step: 100 }), on: s.rate === 20 && s.step === 100 },
+        { label: "Best point", run: () => to({ rate: 20, step: 11 }), on: s.rate === 20 && step === 11 },
+        { label: "Too long", run: () => to({ rate: 20, step: 100 }), on: s.rate === 20 && step === 100 },
       ],
       watch: "Held-out loss goes from 0.98 up to 1.06, while training loss goes from 0.72 down to 0.67.",
     },
@@ -172,16 +164,12 @@ export function TrainerPage({ tab }: { tab: string | null }) {
         <>
           <div className="lab" data-learning={learning ? "" : undefined}>
             <aside className="panel controls" aria-label="Training settings">
-              <Slider label="Learning rate" value={RATES.indexOf(s.rate)} min={0} max={RATES.length - 1} display={`${s.rate}`} hint="Large by usual standards, because the gradient is averaged over so little text." onChange={(i) => set({ rate: RATES[i]! })} />
-              <Slider label="Training step" value={s.step} min={0} max={STEPS} onChange={(step) => to({ step })} />
+              <Slider label="Learning rate" value={RATES.indexOf(s.rate)} min={0} max={RATES.length - 1} display={`${s.rate}`} hint="Large by usual standards, because the gradient is averaged over so little text." onChange={(i) => to({ rate: RATES[i]!, step: STEPS })} />
               <div className="tries">
-                <button type="button" className="try" onClick={() => (playing ? setPlaying(false) : s.step >= STEPS ? train() : setPlaying(true))}>
-                  {playing ? "Pause" : s.step >= STEPS ? "Train again" : "Train"}
-                </button>
-                <button type="button" className="try" onClick={() => to({ step: Math.min(STEPS, s.step + 1) })} disabled={s.step >= STEPS}>
+                <button type="button" className="try" onClick={() => to({ step: Math.min(STEPS, step + 1) })} disabled={step >= STEPS}>
                   + 1 step
                 </button>
-                <button type="button" className="try" onClick={() => to({ step: 0 })} disabled={s.step === 0}>
+                <button type="button" className="try" onClick={() => to({ step: 0 })} disabled={step === 0}>
                   Reset
                 </button>
               </div>
@@ -198,23 +186,26 @@ export function TrainerPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="Training run">
-              <LossChart train={run.trainLoss} heldOut={run.heldOutLoss} step={s.step} onPick={(step) => to({ step })} />
+              <PlayerBar player={player} label="Train the model">
+                Step <b>{step}</b> of {STEPS} · loss <b>{run.trainLoss[step]!.toFixed(2)}</b> on the training text, <b>{run.heldOutLoss[step]!.toFixed(2)}</b> on held-out text
+              </PlayerBar>
+              <LossChart train={run.trainLoss} heldOut={run.heldOutLoss} step={step} onPick={(step) => to({ step })} />
               <dl className="viz-stats">
                 <div>
                   <dt>Training loss</dt>
-                  <dd>{run.trainLoss[s.step]!.toFixed(3)}</dd>
+                  <dd>{run.trainLoss[step]!.toFixed(3)}</dd>
                 </div>
                 <div>
                   <dt>Held-out loss</dt>
                   <dd>
-                    {run.heldOutLoss[s.step]!.toFixed(3)}
+                    {run.heldOutLoss[step]!.toFixed(3)}
                     <small>best {run.heldOutLoss[best]!.toFixed(3)} at step {best}</small>
                   </dd>
                 </div>
                 <div>
                   <dt>Perplexity</dt>
                   <dd>
-                    {Math.exp(run.trainLoss[s.step]!).toFixed(2)}
+                    {Math.exp(run.trainLoss[step]!).toFixed(2)}
                     <small>like guessing among this many</small>
                   </dd>
                 </div>
@@ -226,7 +217,7 @@ export function TrainerPage({ tab }: { tab: string | null }) {
                   </dd>
                 </div>
               </dl>
-              <ProbGrid probs={probs} at={s.at} step={s.step} onPick={(at) => set({ at })} />
+              <ProbGrid probs={probs} at={s.at} step={step} onPick={(at) => set({ at })} />
             </section>
 
             {learning ? <Lesson label="Lesson: training a language model" steps={steps} onClose={() => go("next-token-trainer")} /> : null}
@@ -265,8 +256,8 @@ export function TrainerPage({ tab }: { tab: string | null }) {
               </table>
             </section>
             <section className="panel" aria-labelledby="tr-gen">
-              <h2 id="tr-gen">What it writes at step {s.step}</h2>
-              <p className="prompt-box">{sample}</p>
+              <h2 id="tr-gen">What it writes at step {step}</h2>
+              <p className="prompt-box" data-steady="">{sample}</p>
               <div className="tries" style={{ marginTop: 12 }}>
                 <button type="button" className="try" onClick={() => set({ seed: s.seed + 1 })}>
                   Write another

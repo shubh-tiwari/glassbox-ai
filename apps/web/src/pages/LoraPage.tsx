@@ -3,6 +3,7 @@ import { ADAM_FP32_BYTES, GiB, MODEL_PRESETS, formatBytes, loraForModel, lowRank
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, useEased, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { trainingStage } from "../study/training";
@@ -30,12 +31,29 @@ interface State {
 
 export function LoraPage({ tab }: { tab: string | null }) {
   const [s, setS] = React.useState<State>({ change: "simple", rank: 2, preset: "llama3-8b", modelRank: 8, targets: "qv" });
+  const player = usePlayer(2 + s.rank);
   const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
+  /** A changed setting shows its result at once; an example is built up piece by piece. */
+  const to = (patch: Partial<State>) => {
+    set(patch);
+    player.finish();
+  };
+  const build = (patch: Partial<State>) => {
+    set(patch);
+    player.show(0, 1);
+  };
   const sigmas = spectrum(CHANGES[s.change].decay);
   const full = lowRank(sigmas);
-  const approx = lowRank(sigmas, s.rank);
+  // B · A is a sum of `rank` simple patterns, the strongest first. The clock adds them one at a time.
+  const pieces = player.t * s.rank;
+  const whole = Math.floor(pieces + 1e-6);
+  const part = Math.max(0, pieces - whole);
+  const [done, next] = [lowRank(sigmas, whole), lowRank(sigmas, Math.min(s.rank, whole + 1))];
+  const approx = done.map((row, i) => row.map((x, j) => x + part * (next[i]![j]! - x)));
   const missed = full.map((row, i) => row.map((x, j) => x - approx[i]![j]!));
   const error = lowRankError(sigmas, s.rank);
+  const energy = (rows: number[][]) => rows.flat().reduce((sum, x) => sum + x * x, 0);
+  const captured = 1 - energy(missed) / energy(full);
   const model = MODEL_PRESETS[s.preset];
   const lora = loraForModel(model, s.modelRank, TARGETS[s.targets]);
   const frozen = weightBytes(lora.total, "FP16");
@@ -53,7 +71,7 @@ export function LoraPage({ tab }: { tab: string | null }) {
           <p>The first grid is a small ΔW, 8 by 8. Blue raises a weight, orange lowers it.</p>
         </>
       ),
-      tries: [{ label: "Start here", run: () => set({ change: "simple", rank: 1 }) }],
+      tries: [{ label: "Start here", run: () => build({ change: "simple", rank: 1 }) }],
       watch: "The regular pattern in the first grid. That regularity is what LoRA relies on.",
     },
     {
@@ -66,7 +84,7 @@ export function LoraPage({ tab }: { tab: string | null }) {
           <p className="sum">W_new = W + (α ÷ r) × B · A</p>
         </>
       ),
-      tries: [1, 2, 3].map((rank) => ({ label: `Rank ${rank}`, run: () => set({ change: "simple", rank }), on: s.rank === rank })),
+      tries: [1, 2, 3].map((rank) => ({ label: `Rank ${rank}`, run: () => build({ change: "simple", rank }), on: s.rank === rank })),
       watch: "The middle grid becoming the first one, and the third, what is missed, fading out.",
     },
     {
@@ -77,7 +95,7 @@ export function LoraPage({ tab }: { tab: string | null }) {
           <p>In practice, adapting a model to a narrow task often needs only a low-rank change. That was the finding that made LoRA popular.</p>
         </>
       ),
-      tries: (Object.keys(CHANGES) as ChangeId[]).map((change) => ({ label: CHANGES[change].label, run: () => set({ change, rank: 2 }), on: s.change === change })),
+      tries: (Object.keys(CHANGES) as ChangeId[]).map((change) => ({ label: CHANGES[change].label, run: () => build({ change, rank: 2 }), on: s.change === change })),
       watch: "At rank 2, what is missed: 9%, then 49%, then 87%.",
     },
     {
@@ -133,8 +151,8 @@ export function LoraPage({ tab }: { tab: string | null }) {
         <>
           <div className="lab" data-learning={learning ? "" : undefined}>
             <aside className="panel controls" aria-label="LoRA settings">
-              <Segmented label="The change to learn" value={s.change} options={(Object.keys(CHANGES) as ChangeId[]).map((id) => ({ value: id, label: CHANGES[id].label }))} onChange={(change) => set({ change })} />
-              <Slider label="Rank in the 8 × 8 example" value={s.rank} min={1} max={N} onChange={(rank) => set({ rank })} />
+              <Segmented label="The change to learn" value={s.change} options={(Object.keys(CHANGES) as ChangeId[]).map((id) => ({ value: id, label: CHANGES[id].label }))} onChange={(change) => to({ change })} />
+              <Slider label="Rank in the 8 × 8 example" value={s.rank} min={1} max={N} onChange={(rank) => to({ rank })} />
               <p className="ctl-hint">The changes are constructed for this example, not taken from a trained model.</p>
               <Segmented label="Real model shape" value={s.preset} options={TEXT_PRESETS.map((id) => ({ value: id, label: SHORT[id], title: MODEL_PRESETS[id].name }))} onChange={(preset) => set({ preset })} />
               <Slider label="Rank on the real model" value={MODEL_RANKS.indexOf(s.modelRank)} min={0} max={MODEL_RANKS.length - 1} display={`${s.modelRank}`} onChange={(i) => set({ modelRank: MODEL_RANKS[i]! })} />
@@ -143,7 +161,10 @@ export function LoraPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="Low-rank approximation">
-              <Matrices full={full} approx={approx} missed={missed} rank={s.rank} />
+              <PlayerBar player={player} label="Build the change">
+                {pieces < s.rank ? "Adding pattern" : "All patterns added:"} <b>{Math.min(s.rank, whole + 1)}</b> of {s.rank} · <b>{pct(captured)}</b> of the change captured
+              </PlayerBar>
+              <Matrices full={full} approx={approx} missed={missed} rank={s.rank} built={pieces} />
               <dl className="viz-stats">
                 <div>
                   <dt>Captured</dt>
@@ -236,7 +257,7 @@ export function LoraPage({ tab }: { tab: string | null }) {
 
 /* ── ΔW, its rank-r copy, and what is left over ──────────────────────── */
 
-function Matrices({ full, approx, missed, rank }: { full: number[][]; approx: number[][]; missed: number[][]; rank: number }) {
+function Matrices({ full, approx, missed, rank, built }: { full: number[][]; approx: number[][]; missed: number[][]; rank: number; built: number }) {
   const tip = useTooltip();
   const CELL = 24;
   const SIZE = N * CELL;
@@ -244,7 +265,7 @@ function Matrices({ full, approx, missed, rank }: { full: number[][]; approx: nu
   const peak = Math.max(...full.flat().map(Math.abs));
   const grids = [
     { title: "ΔW: the change you need", cells: full },
-    { title: `B · A at rank ${rank}`, cells: approx },
+    { title: `B · A at rank ${Math.ceil(built - 1e-6)}`, cells: approx },
     { title: "What is missed", cells: missed },
   ];
   const W = 3 * SIZE + 2 * GAP + 20;
@@ -282,14 +303,16 @@ function Matrices({ full, approx, missed, rank }: { full: number[][]; approx: nu
           );
         })}
         <g>
-          <rect className="lora-thin" x={x1} y={SIZE + 44} width={rank * thin} height={56} />
+          <rect className="lora-thin" x={x1} y={SIZE + 44} width={rank * thin} height={56} data-empty="" />
+          <rect className="lora-thin" x={x1} y={SIZE + 44} width={built * thin} height={56} />
           <text className="viz-axis-note" x={x1 + rank * thin + 6} y={SIZE + 76}>
             B
           </text>
           <text className="lora-op" x={x1 + rank * thin + 26} y={SIZE + 78}>
             ·
           </text>
-          <rect className="lora-thin" x={x1 + rank * thin + 42} y={SIZE + 44} width={56} height={rank * thin} />
+          <rect className="lora-thin" x={x1 + rank * thin + 42} y={SIZE + 44} width={56} height={rank * thin} data-empty="" />
+          <rect className="lora-thin" x={x1 + rank * thin + 42} y={SIZE + 44} width={56} height={built * thin} />
           <text className="viz-axis-note" x={x1 + rank * thin + 104} y={SIZE + 44 + Math.max(10, (rank * thin) / 2 + 4)}>
             A
           </text>
@@ -313,8 +336,9 @@ function Matrices({ full, approx, missed, rank }: { full: number[][]; approx: nu
 
 /* ── Training memory: full fine-tuning against LoRA ──────────────────── */
 
-function MemoryBars({ label, frozen, adapter, fullTune }: { label: string; frozen: number; adapter: number; fullTune: number }) {
+function MemoryBars({ label, ...goal }: { label: string; frozen: number; adapter: number; fullTune: number }) {
   const tip = useTooltip();
+  const [frozen, adapter, fullTune] = useEased([goal.frozen, goal.adapter, goal.fullTune]) as [number, number, number];
   const W = 720;
   const X = 128;
   const span = W - X - 100;

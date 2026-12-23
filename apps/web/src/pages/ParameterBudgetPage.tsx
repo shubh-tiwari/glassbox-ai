@@ -3,6 +3,7 @@ import { PARAM_MODELS, paramBudget, widen, type ParamBudget, type ParamDesign, t
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { PARAMETER_STAGE } from "../study/architecture";
@@ -30,16 +31,35 @@ const PARTS = [
   { key: "small", label: "Norms and router" },
 ] as const;
 
+/** The weights placed so far; `total` stays that of the whole model, so shares can be read against it. */
+function countSoFar(budget: ParamBudget, placed: number, share: number, finished: boolean): ParamBudget & { counted: number } {
+  if (finished) return { ...budget, counted: budget.total };
+  const embedding = placed > 0 ? budget.embedding : 0;
+  const [attention, mlp, small] = [budget.attention * share, budget.mlp * share, budget.small * share];
+  return { ...budget, embedding, attention, mlp, small, output: 0, counted: embedding + attention + mlp + small };
+}
+
 export function ParameterBudgetPage({ tab }: { tab: string | null }) {
   const [m, setM] = React.useState<ParamDesign>(START);
-  const budget = paramBudget(m);
-  const change = (patch: Partial<ParamDesign>) => setM((d) => ({ ...d, ...patch }));
+  const player = usePlayer(8);
+  const budget = React.useMemo(() => paramBudget(m), [m]);
+  // The tables take one turn each and so does every layer, from top to bottom.
+  const turns = m.layers + (m.tied ? 1 : 2);
+  const placed = player.t >= 1 ? turns : Math.floor(player.t * (turns + 1));
+  const layers = Math.max(0, Math.min(m.layers, placed - 1));
+  const sofar = countSoFar(budget, placed, layers / m.layers, placed >= turns);
+  /** A new shape is shown at once, and the drawing glides to it. */
+  const show = (design: ParamDesign) => {
+    setM(design);
+    player.finish();
+  };
+  const change = (patch: Partial<ParamDesign>) => show({ ...m, ...patch });
   const kvOptions = KV.filter((v) => v <= m.heads);
   const resize = (hidden: number) => {
     const heads = Math.max(1, Math.round((m.heads * hidden) / m.hidden));
     change({ hidden, heads, kvHeads: Math.min(m.kvHeads, heads), mlp: Math.round((m.mlp * hidden) / m.hidden) });
   };
-  const preset = (label: string, design: ParamDesign) => ({ label, run: () => setM(design), on: same(m, design) });
+  const preset = (label: string, design: ParamDesign) => ({ label, run: () => show(design), on: same(m, design) });
   const small = shape("qwen3-0.6b");
   const mixtral = shape("mixtral-8x7b");
   const known = IDS.find((id) => same(shape(id), m));
@@ -144,7 +164,7 @@ export function ParameterBudgetPage({ tab }: { tab: string | null }) {
                 </div>
                 <div className="tries">
                   {IDS.map((id) => (
-                    <button key={id} type="button" className="try" aria-pressed={known === id} onClick={() => setM(shape(id))}>
+                    <button key={id} type="button" className="try" aria-pressed={known === id} onClick={() => show(shape(id))}>
                       {PARAM_MODELS[id].name}
                     </button>
                   ))}
@@ -160,8 +180,11 @@ export function ParameterBudgetPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="The model's weights">
-              <ModelMap m={m} budget={budget} />
-              <Shares budget={budget} />
+              <PlayerBar player={player} label="Count the weights">
+                <b>{layers}</b> of {m.layers} layers · <b>{big(sofar.counted)}</b> of {big(budget.total)} weights
+              </PlayerBar>
+              <ModelMap m={m} budget={budget} placed={placed} />
+              <Shares budget={sofar} />
               <Doubling m={m} total={budget.total} />
               <dl className="viz-stats">
                 <div>
@@ -265,7 +288,7 @@ function layout(m: ParamDesign) {
   }
 }
 
-function ModelMap({ m, budget }: { m: ParamDesign; budget: ParamBudget }) {
+const ModelMap = React.memo(function ModelMap({ m, budget, placed }: { m: ParamDesign; budget: ParamBudget; placed: number }) {
   const tip = useTooltip();
   const g = React.useMemo(() => layout(m), [m]);
   const top = (MAP_H - g.height) / 2;
@@ -273,7 +296,7 @@ function ModelMap({ m, budget }: { m: ParamDesign; budget: ParamBudget }) {
   const tableRects = (kind: "embedding" | "output", y: number) =>
     Array.from({ length: g.strips }, (_, i) => {
       const width = Math.min(MAP_W, m.vocab / g.s - i * MAP_W);
-      return <rect key={`${kind}${i}`} className="weights" data-part={kind} x={0} y={y + i * (g.row + g.gap)} width={width} height={g.row} onPointerMove={tip.show(`${kind === "embedding" ? (m.tied ? "Embedding, also used as the output layer" : "Embedding") : "Output layer"}: ${n(m.vocab)} × ${n(m.hidden)} = ${big(budget.embedding)}`)} onPointerLeave={tip.hide} />;
+      return <rect key={`${kind}${i}`} className="weights" data-part={kind} data-later={placed < (kind === "embedding" ? 1 : m.layers + 2) ? "" : undefined} x={0} y={y + i * (g.row + g.gap)} width={width} height={g.row} onPointerMove={tip.show(`${kind === "embedding" ? (m.tied ? "Embedding, also used as the output layer" : "Embedding") : "Output layer"}: ${n(m.vocab)} × ${n(m.hidden)} = ${big(budget.embedding)}`)} onPointerLeave={tip.hide} />;
     });
   return (
     <div className="viz-figure" ref={tip.hostRef}>
@@ -294,7 +317,7 @@ function ModelMap({ m, budget }: { m: ParamDesign; budget: ParamBudget }) {
           const attention = g.attention / g.s;
           const expert = g.mlp / g.s;
           return (
-            <g key={i}>
+            <g key={i} className="weights-layer" data-later={placed < i + 2 ? "" : undefined}>
               <rect className="weights" data-part="attention" x={x} y={y} width={attention} height={g.row} onPointerMove={tip.show(`Layer ${i + 1}, attention: ${big(budget.attention / m.layers)}`)} onPointerLeave={tip.hide} />
               {Array.from({ length: m.experts }, (_, e) => {
                 // Which experts work changes from token to token; this is one example.
@@ -313,7 +336,7 @@ function ModelMap({ m, budget }: { m: ParamDesign; budget: ParamBudget }) {
       {tip.node}
     </div>
   );
-}
+});
 
 function Shares({ budget }: { budget: ParamBudget }) {
   return (
