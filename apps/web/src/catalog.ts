@@ -52,8 +52,11 @@ export const TOPICS: readonly Topic[] = [
     name: "Fine-tuning",
     about: "Adapting a trained model cheaply: adapters, preference tuning, and what each changes.",
     verb: "Adapt it",
-    items: [{ name: "LoRA", blurb: "See how much of a weight change two thin matrices can capture, and what that saves when training a real model.", href: "#/lora", kind: "Visualizer", has: ["Learn", "Code", "Practice"] }],
-    next: ["SFT vs. DPO"],
+    items: [
+      { name: "LoRA", blurb: "See how much of a weight change two thin matrices can capture, and what that saves when training a real model.", href: "#/lora", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+      { name: "SFT vs. DPO", blurb: "Tune a small model with example answers, with comparisons, or with both. See what each can teach and what it cannot.", href: "#/sft-vs-dpo", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+    ],
+    next: [],
   },
   {
     id: "inference",
@@ -65,8 +68,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "Sampling", blurb: "From scores to one chosen token. Turn temperature, top-k and top-p, then draw tokens and watch the same random numbers land differently.", href: "#/sampling", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
       { name: "GPU memory budget", blurb: "How many requests fit on one GPU? Weights once, a cache per request. Add requests until it overflows, then quantize and try again.", href: "#/gpu-memory", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
       { name: "Diffusion sampler", blurb: "Follow 260 points from noise to data. Compare solvers, change the step count, and bend the paths with a prompt.", href: "#/diffusion-sampler", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+      { name: "Continuous batching", blurb: "Serve the same 16 requests two ways on one clock. See slots sit idle, the queue build up, and one huge prompt freeze everyone.", href: "#/continuous-batching", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
     ],
-    next: ["Continuous batching"],
+    next: [],
   },
   {
     id: "agents",
@@ -91,4 +95,4 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning" };

@@ -4,6 +4,7 @@ import { resolveCompute } from "../study/StageView";
 import { AGENT_STAGES } from "../study/agents";
 import { IMAGE_TRACK, defaultImageCtx } from "../study/image";
 import { useProgress } from "../study/progress";
+import { BATCHING_STAGE } from "../study/serving";
 import { TRAINING_STAGES } from "../study/training";
 import { TEXT_TRACK, defaultTextCtx } from "../study/text";
 import { KIND_HINT, KIND_LABEL, type QKind, type Question, type Track } from "../study/types";
@@ -30,7 +31,7 @@ function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
   ]);
 }
 
-const PAGE_ITEMS: readonly Item[] = [...TRAINING_STAGES.map((stage) => ({ stage, track: "training" as const })), ...AGENT_STAGES.map((stage) => ({ stage, track: "agents" as const }))].flatMap(({ stage, track }) => {
+const PAGE_ITEMS: readonly Item[] = [{ stage: BATCHING_STAGE, track: "text" as const }, ...TRAINING_STAGES.map((stage) => ({ stage, track: "training" as const })), ...AGENT_STAGES.map((stage) => ({ stage, track: "agents" as const }))].flatMap(({ stage, track }) => {
   const where = { track, href: `#/${stage.id}`, stageName: stage.name };
   return [...stage.questions.map((q): Item => ({ id: q.id, kind: q.kind, talk: q, ...where })), ...stage.compute.map((q): Item => ({ id: q.id, kind: q.kind, compute: q, ...where }))];
 });

@@ -10,8 +10,8 @@ An interactive, open-source study tool. Each page is something you operate. A pa
 |---|---|---|
 | Model architecture | Text model map, image model map, **Attention** | Parameter budget |
 | Training | **Next-token trainer**, **Diffusion training** | |
-| Fine-tuning | **LoRA** | SFT vs. DPO |
-| Inference | **KV cache**, **Sampling**, **GPU memory budget**, **Diffusion sampler** | Continuous batching |
+| Fine-tuning | **LoRA**, **SFT vs. DPO** | |
+| Inference | **KV cache**, **Sampling**, **GPU memory budget**, **Diffusion sampler**, **Continuous batching** | |
 | AI agents | **Agent loop and context**, **Memory retrieval**, **Evals** | |
 | System design | | LLM serving stack, agent harness, RAG system, eval pipeline |
 

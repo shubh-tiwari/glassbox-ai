@@ -1,7 +1,7 @@
 import { ADAM_FP32_BYTES, GiB, MODEL_PRESETS, loraForModel } from "@glassbox/inference-core";
 import type { AgentStage } from "./agents";
 
-type TrainingStage = Omit<AgentStage, "id"> & { readonly id: "next-token-trainer" | "lora" };
+type TrainingStage = Omit<AgentStage, "id"> & { readonly id: "next-token-trainer" | "lora" | "sft-vs-dpo" };
 
 const lora7b = loraForModel(MODEL_PRESETS["llama2-7b"], 16, ["q", "v"]).trainable;
 const full8b = (loraForModel(MODEL_PRESETS["llama3-8b"], 8, ["q"]).total * ADAM_FP32_BYTES) / GiB;
@@ -91,6 +91,48 @@ export const TRAINING_STAGES: readonly TrainingStage[] = [
     compute: [
       { id: "lo-c1", kind: "systems", q: "A model has 32 layers and hidden size 4,096. Its query and value projections are both 4,096 × 4,096. How many trainable parameters does LoRA add at rank 16 on those two?", answer: lora7b, unit: "parameters", tolerance: 0.02, working: `32 × 2 × 16 × (4,096 + 4,096) = ${lora7b.toLocaleString("en-US")}.` },
       { id: "lo-c2", kind: "systems", q: "Fully fine-tuning 8.03 billion parameters in FP32 with Adam needs 16 bytes per parameter (weight, gradient, two averages). How many GiB is that, before activations?", answer: full8b, unit: "GiB", tolerance: 0.02, working: `8.03 × 10⁹ × 16 ÷ 2³⁰ ≈ ${full8b.toFixed(0)} GiB.` },
+    ],
+  },
+  {
+    id: "sft-vs-dpo",
+    name: "SFT vs. DPO",
+    questions: [
+      {
+        id: "sd-1",
+        kind: "concepts",
+        q: "When would you use SFT, and when DPO?",
+        a: "SFT when you can write or collect good answers: a new format, tone or task. DPO when it is easier to say which of two answers is better than to write the ideal one, or when you need to remove behaviour. They are usually combined: SFT first, so the model gives reasonable answers, then DPO to refine them.",
+      },
+      {
+        id: "sd-2",
+        kind: "theory",
+        q: "Write down the DPO loss and say what each part does.",
+        a: "L = −log σ( β [ (log π(w) − log π_ref(w)) − (log π(l) − log π_ref(l)) ] ), where w is the preferred answer and l the rejected one. The bracket is how much more the model has raised w than l, relative to a frozen reference. The loss pushes that up, and β sets how strongly the reference holds it back.",
+        follow: ["What is the loss at the first step, and why? (ln 2, since the model equals its reference.)"],
+      },
+      {
+        id: "sd-3",
+        kind: "theory",
+        q: "How does DPO relate to RLHF with a reward model?",
+        a: "RLHF trains a reward model on the preferences, then optimises the policy against it with reinforcement learning, usually PPO, with a KL penalty. That objective has a closed-form best policy, so the reward can be written in terms of the policy itself. Substituting it into the preference loss gives DPO: ordinary supervised training, with no reward model and no sampling.",
+        follow: ["What do you lose? (New answers explored during training, and a reusable reward model.)"],
+      },
+      {
+        id: "sd-4",
+        kind: "concepts",
+        q: "After DPO, your model's answers became much longer. Why, and what do you do?",
+        a: "Labellers tend to prefer longer answers, so length is an easy signal for the model to exploit. Check whether length predicts the winner in your pairs. Then balance the pairs by length, ask labellers to ignore it, or use a variant with a length penalty. Also compare quality at equal length in your evals.",
+      },
+      {
+        id: "sd-5",
+        kind: "systems",
+        q: "During DPO, the probability of the preferred answers goes down. Is that a bug?",
+        a: "Not necessarily. The loss only rewards the gap between preferred and rejected, so both can fall as long as the rejected one falls faster. The probability then goes to answers in neither set, which may be worse. Watch both log-probabilities, not just the loss, and consider SFT on the preferred answers first, a higher β, or fewer steps.",
+      },
+    ],
+    compute: [
+      { id: "sd-c1", kind: "theory", q: "What is the DPO loss of a pair before any training, in nats?", answer: Math.log(2), unit: "nats", tolerance: 0.02, working: "The model equals its reference, so the margin is 0: −ln σ(0) = −ln 0.5 = ln 2 ≈ 0.69." },
+      { id: "sd-c2", kind: "theory", q: "80% of labellers prefer answer A to answer B, and beta is 0.5. Trained to the end on this pair alone, by how much does DPO widen the log-probability gap between A and B, in nats?", answer: Math.log(4) / 0.5, unit: "nats", tolerance: 0.02, working: `ln(0.8 ÷ 0.2) ÷ 0.5 = ${Math.log(4).toFixed(3)} ÷ 0.5 = ${(Math.log(4) / 0.5).toFixed(2)}.` },
     ],
   },
 ];

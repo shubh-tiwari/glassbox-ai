@@ -65,11 +65,13 @@ export function StageView<C>({ stage, ctx, index, total, onStep }: StageViewProp
             <div className="prose">
               <p>{stage.now}</p>
             </div>
-            {stage.link ? (
-              <a className="stage-link" href={stage.link.href}>
-                {stage.link.label} →
-              </a>
-            ) : null}
+            {[stage.link, stage.link2].map((link) =>
+              link ? (
+                <a key={link.href} className="stage-link" href={link.href}>
+                  {link.label} →
+                </a>
+              ) : null,
+            )}
           </div>
           {stage.mini ? (
             <div className="panel" key={stage.id}>

@@ -14,6 +14,9 @@ import { bigramData, entropyFloor, loraForModel, lowRank, lowRankError, MODEL_PR
 import samplerRaw from "../../../practice/10-diffusion-sampler/expected.json";
 import flowRaw from "../../../practice/11-diffusion-training/expected.json";
 import { drawFlowExample, exactFlow, FLOW_GRID, flowCell, flowFloor, flowLoss, frameDistance, runToy, sampleFlow, seededRandom, trainFlow, type ToyMethod } from "../src/index.js";
+import batchRaw from "../../../practice/12-continuous-batching/expected.json";
+import tuneRaw from "../../../practice/13-sft-vs-dpo/expected.json";
+import { dpoStep, klNats, serveWorkload, sftStep, simulateBatching, softmax as probabilities, summarizeBatching, type BatchPolicy, type Pair } from "../src/index.js";
 import { attend, estimateKvCache, GiB, memoryBudget, previousTokenHead, sampleIndex, softmax, topK, topP, transformerParams, vectorStorage, weightBytes } from "../src/index.js";
 
 /**
@@ -202,5 +205,53 @@ describe("practice/11-diffusion-training/expected.json matches inference-core", 
     expect(loss).toBeGreaterThan(floor);
     expect(loss).toBeLessThan(floor * 1.1);
     expect(exactFlow(0.4, 1, data)).toBeCloseTo(0.4 - (0.7 * -1.5 + 0.3 * 1.5), 9); // at t = 1, x is the noise and says nothing about the data
+  });
+});
+
+describe("practice/12-continuous-batching/expected.json matches inference-core", () => {
+  it.each(batchRaw.runs)("$name", (c) => {
+    const run = simulateBatching(c.requests, c.slots, c.policy as BatchPolicy, c.chunk);
+    const got = summarizeBatching(c.requests, run, c.slots);
+    expect(got.tokensPerSecond).toBeCloseTo(c.summary.tokens_per_second, 6);
+    expect(got.meanFirstToken).toBeCloseTo(c.summary.mean_first_token, 6);
+    expect(got.longestPause).toBeCloseTo(c.summary.longest_pause, 6);
+    run.tokenTimes.forEach((t, i) => {
+      expect(t).toHaveLength(c.requests[i]!.output);
+      expect(t[0]).toBeCloseTo(c.first[i]!, 6);
+      expect(t.at(-1)).toBeCloseTo(c.last[i]!, 6);
+    });
+  });
+  it("never uses a slot twice at once, and continuous batching never holds a finished request", () => {
+    const requests = serveWorkload(16, 8, "mixed", 1);
+    for (const policy of ["static", "continuous"] as const) {
+      const run = simulateBatching(requests, 4, policy);
+      for (let slot = 0; slot < 4; slot++) {
+        const own = run.segments.filter((x) => x.slot === slot);
+        own.slice(1).forEach((x, i) => expect(x.start).toBeGreaterThanOrEqual(own[i]!.end));
+      }
+      expect(run.segments.some((x) => x.state === "held")).toBe(policy === "static");
+      run.admitted.forEach((t, i) => expect(t).toBeGreaterThanOrEqual(requests[i]!.arrival));
+    }
+  });
+});
+
+describe("practice/13-sft-vs-dpo/expected.json matches inference-core", () => {
+  const start = tuneRaw.start.map(Math.log);
+  it.each(tuneRaw.runs)("$name", (c) => {
+    let scores: readonly number[] = start;
+    let loss = 0;
+    for (let i = 0; i < c.sft_steps; i++) ({ scores, loss } = sftStep(scores, tuneRaw.examples, c.learning_rate));
+    const options = { reference: scores, pairs: c.pairs as unknown as Pair[], agreement: c.agreement, beta: c.beta };
+    for (let i = 0; i < c.dpo_steps; i++) ({ scores, loss } = dpoStep(scores, options, c.learning_rate));
+    const p = probabilities(scores);
+    c.probabilities.forEach((x, i) => expect(p[i]).toBeCloseTo(x, 8));
+    expect(loss).toBeCloseTo(c.last_loss, 8);
+    expect(klNats(p, tuneRaw.start)).toBeCloseTo(c.kl, 8);
+  });
+  it("at the DPO optimum one pair moves by ln(a / (1 − a)) / beta", () => {
+    let scores: readonly number[] = start;
+    for (let i = 0; i < 3000; i++) scores = dpoStep(scores, { reference: start, pairs: [[0, 3]], agreement: 0.8, beta: 0.5 }, 1).scores;
+    expect(scores[0]! - scores[3]! - (start[0]! - start[3]!)).toBeCloseTo(Math.log(4) / 0.5, 6);
+    expect(scores[5]).toBe(start[5]);
   });
 });

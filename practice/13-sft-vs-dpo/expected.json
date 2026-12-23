@@ -1,0 +1,176 @@
+{
+ "note": "Written from solution.py; checked by the Python tests and by the site's own tests.",
+ "answers": [
+  "Correct, with steps",
+  "Correct but curt",
+  "Vague",
+  "Long and padded",
+  "Confident and wrong",
+  "Refuses"
+ ],
+ "start": [
+  0.1,
+  0.22,
+  0.3,
+  0.18,
+  0.15,
+  0.05
+ ],
+ "examples": [
+  0.7,
+  0.2,
+  0.0,
+  0.1,
+  0.0,
+  0.0
+ ],
+ "runs": [
+  {
+   "name": "sft",
+   "sft_steps": 200,
+   "dpo_steps": 0,
+   "pairs": [],
+   "agreement": 0.9,
+   "beta": 0.5,
+   "learning_rate": 1.0,
+   "probabilities": [
+    0.697560118985,
+    0.197515268225,
+    0.002723275983,
+    0.097444235222,
+    0.002595235579,
+    0.002161866005
+   ],
+   "last_loss": 0.809389747818,
+   "kl": 1.243736004646
+  },
+  {
+   "name": "dpo",
+   "sft_steps": 0,
+   "dpo_steps": 200,
+   "pairs": [
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "agreement": 0.9,
+   "beta": 0.5,
+   "learning_rate": 1.0,
+   "probabilities": [
+    0.475059461185,
+    0.483177623114,
+    0.009071229902,
+    0.010803645065,
+    0.009003037554,
+    0.012885003179
+   ],
+   "last_loss": 0.325133829477,
+   "kl": 1.015487616943
+  },
+  {
+   "name": "dpo, tight leash",
+   "sft_steps": 0,
+   "dpo_steps": 200,
+   "pairs": [
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "agreement": 0.9,
+   "beta": 2.0,
+   "learning_rate": 1.0,
+   "probabilities": [
+    0.199801752829,
+    0.366017428584,
+    0.166371558447,
+    0.119881051698,
+    0.099900876415,
+    0.048027332027
+   ],
+   "last_loss": 0.325082973391,
+   "kl": 0.135265362106
+  },
+  {
+   "name": "dpo, split labellers",
+   "sft_steps": 0,
+   "dpo_steps": 200,
+   "pairs": [
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "agreement": 0.5,
+   "beta": 0.5,
+   "learning_rate": 1.0,
+   "probabilities": [
+    0.1,
+    0.22,
+    0.3,
+    0.18,
+    0.15,
+    0.05
+   ],
+   "last_loss": 0.69314718056,
+   "kl": 0.0
+  },
+  {
+   "name": "sft then dpo",
+   "sft_steps": 200,
+   "dpo_steps": 200,
+   "pairs": [
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "agreement": 0.9,
+   "beta": 0.5,
+   "learning_rate": 1.0,
+   "probabilities": [
+    0.882682980964,
+    0.11554733764,
+    2.1933691e-05,
+    0.001557862388,
+    4.1490601e-05,
+    0.000148394716
+   ],
+   "last_loss": 0.325133829477,
+   "kl": 1.839085261874
+  }
+ ]
+}

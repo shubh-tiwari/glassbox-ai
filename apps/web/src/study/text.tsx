@@ -645,6 +645,7 @@ const stages: Stage<TextCtx>[] = [
       },
     ],
     link: { href: "#/gpu-memory", label: "Open the GPU memory visualizer" },
+    link2: { href: "#/continuous-batching", label: "Open the continuous batching visualizer" },
     questions: [
       {
         id: "t-srv-1",

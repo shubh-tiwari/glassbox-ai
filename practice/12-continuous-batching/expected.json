@@ -1,0 +1,642 @@
+{
+ "note": "Written from solution.py; checked by the Python tests and by the site's own tests.",
+ "runs": [
+  {
+   "name": "static, mixed lengths",
+   "slots": 4,
+   "policy": "static",
+   "chunk": null,
+   "requests": [
+    {
+     "arrival": 0,
+     "prompt": 118,
+     "output": 35
+    },
+    {
+     "arrival": 195,
+     "prompt": 82,
+     "output": 163
+    },
+    {
+     "arrival": 389,
+     "prompt": 280,
+     "output": 22
+    },
+    {
+     "arrival": 590,
+     "prompt": 157,
+     "output": 103
+    },
+    {
+     "arrival": 818,
+     "prompt": 249,
+     "output": 34
+    },
+    {
+     "arrival": 1014,
+     "prompt": 51,
+     "output": 18
+    },
+    {
+     "arrival": 1198,
+     "prompt": 167,
+     "output": 13
+    },
+    {
+     "arrival": 1428,
+     "prompt": 212,
+     "output": 103
+    },
+    {
+     "arrival": 1594,
+     "prompt": 327,
+     "output": 148
+    },
+    {
+     "arrival": 1769,
+     "prompt": 160,
+     "output": 33
+    },
+    {
+     "arrival": 1776,
+     "prompt": 320,
+     "output": 156
+    },
+    {
+     "arrival": 2016,
+     "prompt": 303,
+     "output": 21
+    }
+   ],
+   "first": [
+    31.8,
+    800.7,
+    800.7,
+    800.7,
+    4371.6,
+    4371.6,
+    4371.6,
+    4371.6,
+    6746.6,
+    6746.6,
+    6746.6,
+    6746.6
+   ],
+   "last": [
+    728.8,
+    4283.7,
+    1252.2,
+    2993.7,
+    5097.6,
+    4745.6,
+    4635.6,
+    6615.6,
+    9980.6,
+    7450.6,
+    10156.6,
+    7186.6
+   ],
+   "summary": {
+    "tokens_per_second": 83.590965481,
+    "mean_first_token": 2843.308333333,
+    "longest_pause": 22.0
+   }
+  },
+  {
+   "name": "continuous, mixed lengths",
+   "slots": 4,
+   "policy": "continuous",
+   "chunk": null,
+   "requests": [
+    {
+     "arrival": 0,
+     "prompt": 118,
+     "output": 35
+    },
+    {
+     "arrival": 195,
+     "prompt": 82,
+     "output": 163
+    },
+    {
+     "arrival": 389,
+     "prompt": 280,
+     "output": 22
+    },
+    {
+     "arrival": 590,
+     "prompt": 157,
+     "output": 103
+    },
+    {
+     "arrival": 818,
+     "prompt": 249,
+     "output": 34
+    },
+    {
+     "arrival": 1014,
+     "prompt": 51,
+     "output": 18
+    },
+    {
+     "arrival": 1198,
+     "prompt": 167,
+     "output": 13
+    },
+    {
+     "arrival": 1428,
+     "prompt": 212,
+     "output": 103
+    },
+    {
+     "arrival": 1594,
+     "prompt": 327,
+     "output": 148
+    },
+    {
+     "arrival": 1769,
+     "prompt": 160,
+     "output": 33
+    },
+    {
+     "arrival": 1776,
+     "prompt": 320,
+     "output": 156
+    },
+    {
+     "arrival": 2016,
+     "prompt": 303,
+     "output": 21
+    }
+   ],
+   "first": [
+    31.8,
+    224.5,
+    441.5,
+    629.2,
+    873.1,
+    1051.7,
+    1463.9,
+    1660.6,
+    1802.8,
+    3006.3,
+    3763.8,
+    4013.6
+   ],
+   "last": [
+    805.2,
+    3961.8,
+    939.1,
+    2968.8,
+    1617.9,
+    1425.7,
+    1748.6,
+    4013.6,
+    5073.6,
+    3710.3,
+    7021.1,
+    4443.6
+   ],
+   "summary": {
+    "tokens_per_second": 120.92122317,
+    "mean_first_token": 514.65,
+    "longest_pause": 54.2
+   }
+  },
+  {
+   "name": "one slot",
+   "slots": 1,
+   "policy": "continuous",
+   "chunk": null,
+   "requests": [
+    {
+     "arrival": 0,
+     "prompt": 118,
+     "output": 35
+    },
+    {
+     "arrival": 195,
+     "prompt": 82,
+     "output": 163
+    },
+    {
+     "arrival": 389,
+     "prompt": 280,
+     "output": 22
+    },
+    {
+     "arrival": 590,
+     "prompt": 157,
+     "output": 103
+    },
+    {
+     "arrival": 818,
+     "prompt": 249,
+     "output": 34
+    },
+    {
+     "arrival": 1014,
+     "prompt": 51,
+     "output": 18
+    },
+    {
+     "arrival": 1198,
+     "prompt": 167,
+     "output": 13
+    },
+    {
+     "arrival": 1428,
+     "prompt": 212,
+     "output": 103
+    },
+    {
+     "arrival": 1594,
+     "prompt": 327,
+     "output": 148
+    },
+    {
+     "arrival": 1769,
+     "prompt": 160,
+     "output": 33
+    },
+    {
+     "arrival": 1776,
+     "prompt": 320,
+     "output": 156
+    },
+    {
+     "arrival": 2016,
+     "prompt": 303,
+     "output": 21
+    }
+   ],
+   "first": [
+    31.8,
+    757.0,
+    4126.0,
+    4592.2,
+    6728.1,
+    7429.7,
+    7814.9,
+    8102.1,
+    10245.8,
+    13295.3,
+    14003.3,
+    17231.1
+   ],
+   "last": [
+    728.8,
+    4078.0,
+    4556.5,
+    6683.2,
+    7404.6,
+    7778.2,
+    8060.9,
+    10193.1,
+    13259.3,
+    13951.3,
+    17180.8,
+    17641.1
+   ],
+   "summary": {
+    "tokens_per_second": 48.126250631,
+    "mean_first_token": 6797.525,
+    "longest_pause": 20.5
+   }
+  },
+  {
+   "name": "long prompt",
+   "slots": 4,
+   "policy": "continuous",
+   "chunk": null,
+   "requests": [
+    {
+     "arrival": 0,
+     "prompt": 118,
+     "output": 35
+    },
+    {
+     "arrival": 195,
+     "prompt": 82,
+     "output": 163
+    },
+    {
+     "arrival": 389,
+     "prompt": 280,
+     "output": 22
+    },
+    {
+     "arrival": 590,
+     "prompt": 157,
+     "output": 103
+    },
+    {
+     "arrival": 818,
+     "prompt": 249,
+     "output": 34
+    },
+    {
+     "arrival": 1014,
+     "prompt": 6000,
+     "output": 18
+    },
+    {
+     "arrival": 1198,
+     "prompt": 167,
+     "output": 13
+    },
+    {
+     "arrival": 1428,
+     "prompt": 212,
+     "output": 103
+    },
+    {
+     "arrival": 1594,
+     "prompt": 327,
+     "output": 148
+    },
+    {
+     "arrival": 1769,
+     "prompt": 160,
+     "output": 33
+    },
+    {
+     "arrival": 1776,
+     "prompt": 320,
+     "output": 156
+    },
+    {
+     "arrival": 2016,
+     "prompt": 303,
+     "output": 21
+    }
+   ],
+   "first": [
+    31.8,
+    224.5,
+    441.5,
+    629.2,
+    873.1,
+    1646.6,
+    2058.8,
+    2255.5,
+    2397.7,
+    3601.2,
+    4358.7,
+    4608.5
+   ],
+   "last": [
+    805.2,
+    4556.7,
+    939.1,
+    3563.7,
+    2212.8,
+    2020.6,
+    2343.5,
+    4608.5,
+    5668.5,
+    4305.2,
+    7616.0,
+    5038.5
+   ],
+   "summary": {
+    "tokens_per_second": 111.475840336,
+    "mean_first_token": 861.675,
+    "longest_pause": 621.5
+   }
+  },
+  {
+   "name": "long prompt in chunks",
+   "slots": 4,
+   "policy": "continuous",
+   "chunk": 256,
+   "requests": [
+    {
+     "arrival": 0,
+     "prompt": 118,
+     "output": 35
+    },
+    {
+     "arrival": 195,
+     "prompt": 82,
+     "output": 163
+    },
+    {
+     "arrival": 389,
+     "prompt": 280,
+     "output": 22
+    },
+    {
+     "arrival": 590,
+     "prompt": 157,
+     "output": 103
+    },
+    {
+     "arrival": 818,
+     "prompt": 249,
+     "output": 34
+    },
+    {
+     "arrival": 1014,
+     "prompt": 6000,
+     "output": 18
+    },
+    {
+     "arrival": 1198,
+     "prompt": 167,
+     "output": 13
+    },
+    {
+     "arrival": 1428,
+     "prompt": 212,
+     "output": 103
+    },
+    {
+     "arrival": 1594,
+     "prompt": 327,
+     "output": 148
+    },
+    {
+     "arrival": 1769,
+     "prompt": 160,
+     "output": 33
+    },
+    {
+     "arrival": 1776,
+     "prompt": 320,
+     "output": 156
+    },
+    {
+     "arrival": 2016,
+     "prompt": 303,
+     "output": 21
+    }
+   ],
+   "first": [
+    31.8,
+    224.5,
+    462.5,
+    628.7,
+    872.6,
+    2141.1,
+    2223.3,
+    2530.0,
+    2627.7,
+    3589.2,
+    4368.2,
+    4617.5
+   ],
+   "last": [
+    804.7,
+    4544.2,
+    960.6,
+    3551.7,
+    2185.1,
+    2552.0,
+    2487.3,
+    4881.5,
+    5893.5,
+    4293.2,
+    7636.0,
+    5053.5
+   ],
+   "summary": {
+    "tokens_per_second": 111.183865898,
+    "mean_first_token": 960.841666667,
+    "longest_pause": 47.1
+   }
+  },
+  {
+   "name": "static in chunks",
+   "slots": 4,
+   "policy": "static",
+   "chunk": 256,
+   "requests": [
+    {
+     "arrival": 0,
+     "prompt": 118,
+     "output": 35
+    },
+    {
+     "arrival": 195,
+     "prompt": 82,
+     "output": 163
+    },
+    {
+     "arrival": 389,
+     "prompt": 280,
+     "output": 22
+    },
+    {
+     "arrival": 590,
+     "prompt": 157,
+     "output": 103
+    },
+    {
+     "arrival": 818,
+     "prompt": 249,
+     "output": 34
+    },
+    {
+     "arrival": 1014,
+     "prompt": 6000,
+     "output": 18
+    },
+    {
+     "arrival": 1198,
+     "prompt": 167,
+     "output": 13
+    },
+    {
+     "arrival": 1428,
+     "prompt": 212,
+     "output": 103
+    },
+    {
+     "arrival": 1594,
+     "prompt": 327,
+     "output": 148
+    },
+    {
+     "arrival": 1769,
+     "prompt": 160,
+     "output": 33
+    },
+    {
+     "arrival": 1776,
+     "prompt": 320,
+     "output": 156
+    },
+    {
+     "arrival": 2016,
+     "prompt": 303,
+     "output": 21
+    }
+   ],
+   "first": [
+    31.8,
+    774.4,
+    820.5,
+    842.2,
+    4327.8,
+    5434.2,
+    5478.0,
+    5478.0,
+    7813.2,
+    7813.2,
+    7906.4,
+    7936.5
+   ],
+   "last": [
+    728.8,
+    4282.2,
+    1272.2,
+    3035.2,
+    5654.0,
+    5830.0,
+    5742.0,
+    7722.0,
+    11104.5,
+    8574.5,
+    11324.5,
+    8376.5
+   ],
+   "summary": {
+    "tokens_per_second": 74.97019736,
+    "mean_first_token": 3489.1,
+    "longest_pause": 46.6
+   }
+  },
+  {
+   "name": "quiet period between requests",
+   "slots": 2,
+   "policy": "continuous",
+   "chunk": null,
+   "requests": [
+    {
+     "arrival": 0,
+     "prompt": 100,
+     "output": 3
+    },
+    {
+     "arrival": 1000,
+     "prompt": 100,
+     "output": 3
+    }
+   ],
+   "first": [
+    30.0,
+    1030.0
+   ],
+   "last": [
+    71.0,
+    1071.0
+   ],
+   "summary": {
+    "tokens_per_second": 5.602240896,
+    "mean_first_token": 30.0,
+    "longest_pause": 20.5
+   }
+  }
+ ]
+}

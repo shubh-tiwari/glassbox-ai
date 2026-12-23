@@ -1,6 +1,11 @@
 import type * as React from "react";
 
 /** Which interview a question belongs to. */
+export interface StageLink {
+  readonly href: string;
+  readonly label: string;
+}
+
 export type QKind = "concepts" | "systems" | "theory";
 
 export const KIND_LABEL: Record<QKind, string> = { concepts: "Concepts", systems: "Systems", theory: "Theory" };
@@ -54,7 +59,9 @@ export interface Stage<C> {
   readonly compute?: readonly ComputeQuestion<C>[];
   readonly mini?: (ctx: C) => React.ReactNode;
   /** A deeper page on this stage, when one is built. */
-  readonly link?: { readonly href: string; readonly label: string };
+  readonly link?: StageLink;
+  /** A second page that goes deeper, if there is one. */
+  readonly link2?: StageLink;
 }
 
 /* ── The diagram ───────────────────────────────────────────────────── */

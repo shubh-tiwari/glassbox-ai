@@ -64,8 +64,12 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Diffusion training page: a 1D model trained live, shown whole as a map, with samples, loss and the best possible loss
 - [x] `practice/10-diffusion-sampler`, `11-diffusion-training`, checked against the site through `expected.json`
 
+## Step 6 ✅
+- [x] Continuous batching page: static and continuous schedules on one clock, the queue, chunked prefill
+- [x] SFT vs. DPO page: six answers, exact gradients, choice of examples and pairs, beta, labeller agreement
+- [x] `practice/12-continuous-batching`, `13-sft-vs-dpo`, checked against the site through `expected.json`
+
 ## Next steps (agreed order)
-6. Continuous batching, SFT vs. DPO
 7. System design: serving stack, agent harness, RAG system, eval pipeline (content not yet planned in detail)
 
 ## Machine 2 — GPU serving bench

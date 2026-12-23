@@ -39,6 +39,14 @@ import diffusionTrainingReadme from "../../../practice/11-diffusion-training/REA
 import diffusionTrainingSolution from "../../../practice/11-diffusion-training/solution.py?raw";
 import diffusionTrainingStarter from "../../../practice/11-diffusion-training/starter.py?raw";
 import diffusionTrainingTests from "../../../practice/11-diffusion-training/test_diffusion_training.py?raw";
+import continuousBatchingReadme from "../../../practice/12-continuous-batching/README.md?raw";
+import continuousBatchingSolution from "../../../practice/12-continuous-batching/solution.py?raw";
+import continuousBatchingStarter from "../../../practice/12-continuous-batching/starter.py?raw";
+import continuousBatchingTests from "../../../practice/12-continuous-batching/test_continuous_batching.py?raw";
+import sftVsDpoReadme from "../../../practice/13-sft-vs-dpo/README.md?raw";
+import sftVsDpoSolution from "../../../practice/13-sft-vs-dpo/solution.py?raw";
+import sftVsDpoStarter from "../../../practice/13-sft-vs-dpo/starter.py?raw";
+import sftVsDpoTests from "../../../practice/13-sft-vs-dpo/test_sft_vs_dpo.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -60,4 +68,6 @@ export const EXERCISES = {
   lora: { folder: "09-lora", testFile: "test_lora.py", readme: loraReadme, solution: loraSolution, starter: loraStarter, tests: loraTests },
   diffusionSampler: { folder: "10-diffusion-sampler", testFile: "test_diffusion_sampler.py", readme: diffusionSamplerReadme, solution: diffusionSamplerSolution, starter: diffusionSamplerStarter, tests: diffusionSamplerTests },
   diffusionTraining: { folder: "11-diffusion-training", testFile: "test_diffusion_training.py", readme: diffusionTrainingReadme, solution: diffusionTrainingSolution, starter: diffusionTrainingStarter, tests: diffusionTrainingTests },
+  continuousBatching: { folder: "12-continuous-batching", testFile: "test_continuous_batching.py", readme: continuousBatchingReadme, solution: continuousBatchingSolution, starter: continuousBatchingStarter, tests: continuousBatchingTests },
+  sftVsDpo: { folder: "13-sft-vs-dpo", testFile: "test_sft_vs_dpo.py", readme: sftVsDpoReadme, solution: sftVsDpoSolution, starter: sftVsDpoStarter, tests: sftVsDpoTests },
 } satisfies Record<string, Exercise>;

@@ -48,3 +48,5 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 09 | [LoRA](09-lora/) | LoRA |
 | 10 | [Diffusion sampler](10-diffusion-sampler/) | Diffusion sampler |
 | 11 | [Diffusion training](11-diffusion-training/) | Diffusion training |
+| 12 | [Continuous batching](12-continuous-batching/) | Continuous batching |
+| 13 | [SFT vs. DPO](13-sft-vs-dpo/) | SFT vs. DPO |

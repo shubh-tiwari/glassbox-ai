@@ -2,8 +2,10 @@ import * as React from "react";
 import { TOPICS, TOPIC_OF_PAGE } from "../catalog";
 import { AgentLoopPage } from "../pages/AgentLoopPage";
 import { AttentionPage } from "../pages/AttentionPage";
+import { BatchingPage } from "../pages/BatchingPage";
 import { DiffusionSamplerPage } from "../pages/DiffusionSamplerPage";
 import { DiffusionTrainingPage } from "../pages/DiffusionTrainingPage";
+import { SftDpoPage } from "../pages/SftDpoPage";
 import { EvalsPage } from "../pages/EvalsPage";
 import { GpuMemoryPage } from "../pages/GpuMemoryPage";
 import { HomePage } from "../pages/HomePage";
@@ -19,7 +21,7 @@ import { useRoute } from "../study/route";
 
 type Theme = "dark" | "light";
 
-const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "questions"] as const;
+const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "questions"] as const;
 
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
@@ -69,6 +71,8 @@ export function App() {
         {page === "lora" ? <LoraPage tab={route.stage} /> : null}
         {page === "diffusion-sampler" ? <DiffusionSamplerPage tab={route.stage} /> : null}
         {page === "diffusion-training" ? <DiffusionTrainingPage tab={route.stage} /> : null}
+        {page === "continuous-batching" ? <BatchingPage tab={route.stage} /> : null}
+        {page === "sft-vs-dpo" ? <SftDpoPage tab={route.stage} /> : null}
         {page === "questions" ? <PracticePage /> : null}
       </main>
     </div>
