@@ -257,3 +257,14 @@ label.viz-figure-title { display: block; }
 .gpu-fill { fill: var(--data-1); }
 .gpu-fill[data-pool="small"] { fill: var(--data-2); }
 .ss-spike { fill: color-mix(in srgb, var(--anatomy-mid) 18%, transparent); }
+
+/* RAG system */
+.fate-bar[data-fate="right"], .viz-legend li[data-fate="right"]::before { fill: var(--data-1); background: var(--data-1); }
+.fate-bar[data-fate="rightly"], .viz-legend li[data-fate="rightly"]::before { fill: var(--anatomy-hi); background: var(--anatomy-hi); }
+.fate-bar[data-fate="missed"], .viz-legend li[data-fate="missed"]::before { fill: var(--anatomy-mid); background: var(--anatomy-mid); }
+.fate-bar[data-fate="wrong"], .viz-legend li[data-fate="wrong"]::before { fill: var(--data-2); background: var(--data-2); }
+.loss-bars { margin-top: 8px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px; color: var(--anatomy-text); }
+.loss-bars li { grid-template-columns: 236px minmax(0, 1fr) 40px; }
+.loss-bars .prob-track { height: 12px; }
+.recall-line { stroke: var(--anatomy-mid); stroke-width: 1.6; }
+.recall-line[data-on] { stroke: var(--data-1); stroke-width: 2.4; }

@@ -1,7 +1,7 @@
-import { planCapacity } from "@glassbox/inference-core";
+import { chunkCount, planCapacity } from "@glassbox/inference-core";
 import type { AgentStage } from "./agents";
 
-type SystemStage = Omit<AgentStage, "id"> & { readonly id: "agent-harness" | "serving-stack" };
+type SystemStage = Omit<AgentStage, "id"> & { readonly id: "agent-harness" | "serving-stack" | "rag-system" };
 
 const cached = planCapacity("large", 30, true);
 
@@ -98,6 +98,55 @@ export const SYSTEM_STAGES: readonly SystemStage[] = [
     compute: [
       { id: "ss-c1", kind: "systems", q: "One request keeps a GPU busy for 0.3 s in total. 40 requests arrive per second. How many GPUs do you need if you keep 20% of each one free?", answer: (40 * 0.3) / 0.8, unit: "GPUs", tolerance: 0.02, working: "40 × 0.3 = 12 GPUs of work per second. 12 ÷ 0.8 = 15." },
       { id: "ss-c2", kind: "systems", q: `A request reads ${Math.round(cached.read)} tokens at 0.1 ms each and writes ${cached.output} at 0.5 ms each. Each step also costs a fixed 30 ms, shared by a batch of 64. How many ms of GPU time does the request use?`, answer: cached.secondsPerRequest * 1000, unit: "ms", tolerance: 0.03, working: `${(cached.readSeconds * 1000).toFixed(0)} to read + ${(cached.writeSeconds * 1000).toFixed(0)} to write + ${cached.output} × 30 ÷ 64 = ${(cached.stepSeconds * 1000).toFixed(0)} for the steps, so ${(cached.secondsPerRequest * 1000).toFixed(0)} ms.` },
+    ],
+  },
+  {
+    id: "rag-system",
+    name: "RAG system",
+    questions: [
+      {
+        id: "rg-1",
+        kind: "systems",
+        q: "Users say your RAG assistant gives wrong answers. How do you find the cause?",
+        a: "Collect real failures and check each stage in order. Is the answer in the documents at all, and current? Is it whole in one chunk? Is that chunk in the search results, and is it in the prompt? If it is, the model misread it. Count failures by stage and fix the largest group first. Changing the prompt will not help if retrieval lost the passage.",
+        follow: ["How would you build a test set for the retrieval step alone?"],
+      },
+      {
+        id: "rg-2",
+        kind: "systems",
+        q: "Why combine keyword and embedding search?",
+        a: "They fail on different questions. Embeddings match meaning but blur rare exact strings, such as error codes, product numbers and names. Keyword search matches those exactly but misses rephrasings. Running both and merging by rank covers most of each one's gaps. Merge by rank, because the raw scores are on different scales.",
+        follow: ["What does the constant 60 in reciprocal rank fusion do?"],
+      },
+      {
+        id: "rg-3",
+        kind: "systems",
+        q: "Models now accept a million tokens. Do you still need retrieval?",
+        a: "Often, yes. Most libraries are larger than any window, you pay for every token on every question, and long prompts are slower to start. Accuracy can also drop when the answer sits among a lot of unrelated text. For a small, fixed set of documents, sending all of them with prompt caching is simpler and works well.",
+      },
+      {
+        id: "rg-4",
+        kind: "systems",
+        q: "Some documents are confidential. How do you make sure RAG respects permissions?",
+        a: "Store access rights with each chunk and filter inside the search, using the identity of the person asking. Do not search everything and hide results afterwards: that leaks through answers, and it can leave too few results. Update the rights when they change, include them in any cache key, and never rely on the prompt to keep secrets.",
+        follow: ["What goes wrong if you cache answers across users?"],
+      },
+      {
+        id: "rg-5",
+        kind: "systems",
+        q: "How do you choose a chunk size?",
+        a: "By measuring recall and answer quality on your own questions. Small chunks match precisely but lose context, and an answer may be spread over several. Large ones mix topics and fill the prompt. Splitting along headings and paragraphs with some overlap is a good start. A common refinement is to search small chunks but give the model the larger section around them.",
+      },
+      {
+        id: "rg-6",
+        kind: "systems",
+        q: "Your RAG demo worked well on 500 documents and poorly on 500,000. Why?",
+        a: "The right chunk has the same score as before, but now competes with a thousand times as many wrong ones, and some of those score higher by chance. Near-duplicates and old versions make it worse. Narrow the search first with filters such as product, date or team, then use hybrid search and a reranker, and remove duplicates.",
+      },
+    ],
+    compute: [
+      { id: "rg-c1", kind: "systems", q: "10,000 documents of 1,200 tokens each are split into 300-token chunks that overlap by 60 tokens. About how many chunks are there?", answer: chunkCount(10_000, 300, true), unit: "chunks", tolerance: 0.03, working: "Each chunk adds 300 − 60 = 240 new tokens. 10,000 × 1,200 ÷ 240 = 50,000." },
+      { id: "rg-c2", kind: "systems", q: "Search finds the right chunk for 90% of questions, reranking keeps it in the prompt 95% of the time, and the model then answers correctly 96% of the time. What percentage of answers are right?", answer: 0.9 * 0.95 * 0.96 * 100, unit: "%", tolerance: 0.02, working: `0.90 × 0.95 × 0.96 = ${(0.9 * 0.95 * 0.96 * 100).toFixed(0)}%. Three good stages in a row still lose nearly one question in five.` },
     ],
   },
 ];

@@ -55,6 +55,10 @@ import servingStackReadme from "../../../practice/15-serving-stack/README.md?raw
 import servingStackSolution from "../../../practice/15-serving-stack/solution.py?raw";
 import servingStackStarter from "../../../practice/15-serving-stack/starter.py?raw";
 import servingStackTests from "../../../practice/15-serving-stack/test_serving_stack.py?raw";
+import ragSystemReadme from "../../../practice/16-rag-system/README.md?raw";
+import ragSystemSolution from "../../../practice/16-rag-system/solution.py?raw";
+import ragSystemStarter from "../../../practice/16-rag-system/starter.py?raw";
+import ragSystemTests from "../../../practice/16-rag-system/test_rag_system.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -80,4 +84,5 @@ export const EXERCISES = {
   sftVsDpo: { folder: "13-sft-vs-dpo", testFile: "test_sft_vs_dpo.py", readme: sftVsDpoReadme, solution: sftVsDpoSolution, starter: sftVsDpoStarter, tests: sftVsDpoTests },
   agentHarness: { folder: "14-agent-harness", testFile: "test_agent_harness.py", readme: agentHarnessReadme, solution: agentHarnessSolution, starter: agentHarnessStarter, tests: agentHarnessTests },
   servingStack: { folder: "15-serving-stack", testFile: "test_serving_stack.py", readme: servingStackReadme, solution: servingStackSolution, starter: servingStackStarter, tests: servingStackTests },
+  ragSystem: { folder: "16-rag-system", testFile: "test_rag_system.py", readme: ragSystemReadme, solution: ragSystemSolution, starter: ragSystemStarter, tests: ragSystemTests },
 } satisfies Record<string, Exercise>;

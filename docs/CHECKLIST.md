@@ -73,7 +73,7 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 7. System design. Every page is a live diagram under load, with faults, fixes and a design challenge
    - [x] Agent harness, with `practice/14-agent-harness` (a real, working harness; its tests stand alone)
    - [x] LLM serving stack, with `practice/15-serving-stack` (rate limiter, prefix cache, load balancer, sizing; its tests stand alone)
-   - [ ] Retrieval (RAG) system
+   - [x] RAG system, with `practice/16-rag-system` (chunking, BM25, fusion, reranking, prompt, recall; its tests stand alone)
    - [ ] Eval pipeline
 
 ## Machine 2 — GPU serving bench

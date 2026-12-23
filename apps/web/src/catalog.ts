@@ -92,10 +92,11 @@ export const TOPICS: readonly Topic[] = [
     items: [
       { name: "Agent harness", blurb: "Send 400 tasks through an agent system where tools hang, workers crash and models loop. Add safeguards until it meets every goal.", href: "#/agent-harness", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
       { name: "LLM serving stack", blurb: "Serve 30 requests a second through a gateway, a router and two groups of GPUs. Meet five goals for the lowest price.", href: "#/serving-stack", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+      { name: "RAG system", blurb: "Follow 1,000 questions through chunking, search, reranking and the prompt. See where each one is lost, and fix that stage.", href: "#/rag-system", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
     ],
-    next: ["Retrieval (RAG) system", "Eval pipeline"],
+    next: ["Eval pipeline"],
   },
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design" };
