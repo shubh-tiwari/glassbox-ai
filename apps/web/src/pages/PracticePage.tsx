@@ -5,13 +5,14 @@ import { AGENT_STAGES } from "../study/agents";
 import { IMAGE_TRACK, defaultImageCtx } from "../study/image";
 import { useProgress } from "../study/progress";
 import { BATCHING_STAGE } from "../study/serving";
+import { SYSTEM_STAGES } from "../study/systems";
 import { TRAINING_STAGES } from "../study/training";
 import { TEXT_TRACK, defaultTextCtx } from "../study/text";
 import { KIND_HINT, KIND_LABEL, type QKind, type Question, type Track } from "../study/types";
 import "../study/study.css";
 
-type TrackId = "text" | "image" | "training" | "agents";
-const TRACK_LABEL: Record<TrackId, string> = { text: "Text", image: "Image", training: "Training", agents: "Agents" };
+type TrackId = "text" | "image" | "training" | "agents" | "systems";
+const TRACK_LABEL: Record<TrackId, string> = { text: "Text", image: "Image", training: "Training", agents: "Agents", systems: "System design" };
 
 interface Item {
   readonly id: string;
@@ -31,7 +32,7 @@ function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
   ]);
 }
 
-const PAGE_ITEMS: readonly Item[] = [{ stage: BATCHING_STAGE, track: "text" as const }, ...TRAINING_STAGES.map((stage) => ({ stage, track: "training" as const })), ...AGENT_STAGES.map((stage) => ({ stage, track: "agents" as const }))].flatMap(({ stage, track }) => {
+const PAGE_ITEMS: readonly Item[] = [{ stage: BATCHING_STAGE, track: "text" as const }, ...TRAINING_STAGES.map((stage) => ({ stage, track: "training" as const })), ...AGENT_STAGES.map((stage) => ({ stage, track: "agents" as const })), ...SYSTEM_STAGES.map((stage) => ({ stage, track: "systems" as const }))].flatMap(({ stage, track }) => {
   const where = { track, href: `#/${stage.id}`, stageName: stage.name };
   return [...stage.questions.map((q): Item => ({ id: q.id, kind: q.kind, talk: q, ...where })), ...stage.compute.map((q): Item => ({ id: q.id, kind: q.kind, compute: q, ...where }))];
 });
@@ -74,7 +75,7 @@ export function PracticePage() {
         <p className="lede">Answer out loud before you reveal anything, then rate yourself. Your ratings stay in this browser. Each question links back to the page that explains it.</p>
       </header>
       <section className="panel practice-bar">
-        <Filter label="Track" value={track} onChange={setTrack} options={[{ value: "all", label: "All" }, ...(["text", "image", "training", "agents"] as const).map((t) => ({ value: t, label: TRACK_LABEL[t] }))]} />
+        <Filter label="Track" value={track} onChange={setTrack} options={[{ value: "all", label: "All" }, ...(["text", "image", "training", "agents", "systems"] as const).map((t) => ({ value: t, label: TRACK_LABEL[t] }))]} />
         <Filter
           label="Interview"
           value={kind}

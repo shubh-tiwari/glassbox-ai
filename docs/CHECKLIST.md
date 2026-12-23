@@ -70,7 +70,11 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] `practice/12-continuous-batching`, `13-sft-vs-dpo`, checked against the site through `expected.json`
 
 ## Next steps (agreed order)
-7. System design: serving stack, agent harness, RAG system, eval pipeline (content not yet planned in detail)
+7. System design. Every page is a live diagram under load, with faults, fixes and a design challenge
+   - [x] Agent harness, with `practice/14-agent-harness` (a real, working harness; its tests stand alone)
+   - [ ] LLM serving stack
+   - [ ] Retrieval (RAG) system
+   - [ ] Eval pipeline
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

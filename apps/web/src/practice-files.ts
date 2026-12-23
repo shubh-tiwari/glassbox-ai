@@ -47,6 +47,10 @@ import sftVsDpoReadme from "../../../practice/13-sft-vs-dpo/README.md?raw";
 import sftVsDpoSolution from "../../../practice/13-sft-vs-dpo/solution.py?raw";
 import sftVsDpoStarter from "../../../practice/13-sft-vs-dpo/starter.py?raw";
 import sftVsDpoTests from "../../../practice/13-sft-vs-dpo/test_sft_vs_dpo.py?raw";
+import agentHarnessReadme from "../../../practice/14-agent-harness/README.md?raw";
+import agentHarnessSolution from "../../../practice/14-agent-harness/solution.py?raw";
+import agentHarnessStarter from "../../../practice/14-agent-harness/starter.py?raw";
+import agentHarnessTests from "../../../practice/14-agent-harness/test_agent_harness.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -70,4 +74,5 @@ export const EXERCISES = {
   diffusionTraining: { folder: "11-diffusion-training", testFile: "test_diffusion_training.py", readme: diffusionTrainingReadme, solution: diffusionTrainingSolution, starter: diffusionTrainingStarter, tests: diffusionTrainingTests },
   continuousBatching: { folder: "12-continuous-batching", testFile: "test_continuous_batching.py", readme: continuousBatchingReadme, solution: continuousBatchingSolution, starter: continuousBatchingStarter, tests: continuousBatchingTests },
   sftVsDpo: { folder: "13-sft-vs-dpo", testFile: "test_sft_vs_dpo.py", readme: sftVsDpoReadme, solution: sftVsDpoSolution, starter: sftVsDpoStarter, tests: sftVsDpoTests },
+  agentHarness: { folder: "14-agent-harness", testFile: "test_agent_harness.py", readme: agentHarnessReadme, solution: agentHarnessSolution, starter: agentHarnessStarter, tests: agentHarnessTests },
 } satisfies Record<string, Exercise>;

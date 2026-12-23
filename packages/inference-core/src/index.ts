@@ -20,3 +20,4 @@ export * from "./serving/batching.js";
 export * from "./agents/context.js";
 export * from "./agents/retrieval.js";
 export * from "./evals/stats.js";
+export * from "./agents/harness.js";

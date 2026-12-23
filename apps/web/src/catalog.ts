@@ -89,10 +89,12 @@ export const TOPICS: readonly Topic[] = [
     name: "System design",
     about: "Putting the pieces together under load: serving stacks, agent harnesses and retrieval systems, with their trade-offs.",
     verb: "Scale it",
-    items: [],
-    next: ["LLM serving stack", "Agent harness", "Retrieval (RAG) system", "Eval pipeline"],
+    items: [
+      { name: "Agent harness", blurb: "Send 400 tasks through an agent system where tools hang, workers crash and models loop. Add safeguards until it meets every goal.", href: "#/agent-harness", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+    ],
+    next: ["LLM serving stack", "Retrieval (RAG) system", "Eval pipeline"],
   },
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design" };
