@@ -76,6 +76,10 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
    - [x] RAG system, with `practice/16-rag-system` (chunking, BM25, fusion, reranking, prompt, recall; its tests stand alone)
    - [x] Eval pipeline, with `practice/17-eval-pipeline` (judge checks, paired comparison, gate, canary, monitor, failures to tasks; its tests stand alone)
 
+## Step 8 ✅
+- [x] Parameter budget page: a whole model drawn to scale, checked against five released models to the last weight, with `practice/18-parameter-budget`
+- [x] MCP and A2A page: real messages from a small server and agent in the browser (MCP 2026-07-28, A2A 1.0), with `practice/19-agent-protocols`
+
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine
 ## Machine 4 — Attention machine

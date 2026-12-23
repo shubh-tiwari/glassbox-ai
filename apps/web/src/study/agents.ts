@@ -5,7 +5,7 @@ import type { Question } from "./types";
 /** Relative prices in units of one uncached input token: typical ratios, not any provider's price list. */
 export const PRICES: TokenPrices = { input: 1, cacheRead: 0.1, cacheWrite: 1.25, output: 5 };
 
-export type AgentStageId = "agent-loop" | "memory-retrieval" | "evals";
+export type AgentStageId = "agent-loop" | "memory-retrieval" | "evals" | "agent-protocols";
 export interface AgentStage {
   readonly id: AgentStageId;
   readonly name: string;
@@ -180,6 +180,55 @@ export const AGENT_STAGES: readonly AgentStage[] = [
         tolerance: 0.02,
         working: `7.84 × (0.24 + 0.21) ÷ 0.01 ≈ ${tasksNeeded(0.6, 0.7)}. For comparison, 80 passes out of 100 has a 95% interval of ${(w.low * 100).toFixed(0)}% to ${(w.high * 100).toFixed(0)}%.`,
       },
+    ],
+  },
+  {
+    id: "agent-protocols",
+    name: "MCP and A2A",
+    questions: [
+      {
+        id: "a-prot-1",
+        kind: "concepts",
+        q: "What is the difference between MCP and A2A?",
+        a: "MCP connects an agent to tools and data: you call a named tool with exact arguments and get a result. A2A connects an agent to another agent: you send a message, it opens a task, and it decides how to do the work. They fit together. An agent you reach through A2A may well use MCP for its own tools, and you will not see that.",
+        follow: ["Could you wrap an agent as an MCP tool? What would you lose?"],
+      },
+      {
+        id: "a-prot-2",
+        kind: "systems",
+        q: "Why use MCP when models already support function calling?",
+        a: "They solve different parts. Function calling is how a model tells your program which function it wants. MCP is how your program finds and calls functions that someone else runs. With MCP, a tool is written once and works in any app that speaks the protocol. For a few functions inside your own program, plain function calling is simpler.",
+      },
+      {
+        id: "a-prot-3",
+        kind: "systems",
+        q: "An MCP tool call fails. When should the model see the error, and when should it not?",
+        a: "If the tool ran and failed, the result has isError set to true. Give it to the model, since it can often fix its arguments and try again. If the request itself was invalid, for example an unknown tool or an unsupported version, you get a JSON-RPC error. That is mostly your program's problem: handle it in code, and log it.",
+        follow: ["How do you stop a model that repeats the same failing call?"],
+      },
+      {
+        id: "a-prot-4",
+        kind: "systems",
+        q: "What are the main security risks of connecting an agent to third-party MCP servers?",
+        a: "Tool descriptions and results enter the model's context, so a bad server can inject instructions, or change a tool after you approved it. Together with private data and a way to send things out, that can leak data. Connect only trusted servers, pin and review their tools, give each its own narrow token, ask a person before risky actions, and limit what one session can combine.",
+        follow: ["Why must a server reject a token that was issued for a different server?"],
+      },
+      {
+        id: "a-prot-5",
+        kind: "concepts",
+        q: "Why does A2A have tasks with states, instead of just a request and a response?",
+        a: "Work given to an agent can take minutes or days, and it may need more information or a permission on the way. A task gives that work an id and a state, so both sides can disconnect, check on it, answer a question or cancel. The final states are completed, failed, canceled and rejected, and a finished task never opens again.",
+      },
+      {
+        id: "a-prot-6",
+        kind: "systems",
+        q: "MCP removed sessions in its 2026-07-28 version. What does that make easier, and what must you now do yourself?",
+        a: "Any copy of a server can answer any request, so ordinary load balancing works and a restart loses nothing. Each request carries its version and the client's abilities. In return, the protocol remembers nothing for you. If a tool needs state, such as an open cart, return an id from one call and pass it to the next as an argument.",
+      },
+    ],
+    compute: [
+      { id: "a-prot-c1", kind: "systems", q: "A company has 8 AI apps and 15 tools, and every app should reach every tool. How many fewer pieces of integration code are needed with a shared protocol than without one?", answer: 8 * 15 - (8 + 15), unit: "pieces", tolerance: 0, working: "Without: 8 × 15 = 120. With: each app and each tool speaks the protocol once, 8 + 15 = 23. The difference is 97." },
+      { id: "a-prot-c2", kind: "systems", q: "Five MCP servers offer 12 tools each, and one tool definition takes about 180 tokens. How many tokens do the definitions add to every request, if you send them all?", answer: 5 * 12 * 180, unit: "tokens", tolerance: 0.01, working: "5 × 12 × 180 = 10,800 tokens, before the person has said a word. That is why large setups load only the tools they need." },
     ],
   },
 ];

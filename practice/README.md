@@ -54,3 +54,5 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 15 | [LLM serving stack](15-serving-stack/) | LLM serving stack |
 | 16 | [RAG system](16-rag-system/) | RAG system |
 | 17 | [Eval pipeline](17-eval-pipeline/) | Eval pipeline |
+| 18 | [Parameter budget](18-parameter-budget/) | Parameter budget |
+| 19 | [MCP and A2A](19-agent-protocols/) | MCP and A2A |

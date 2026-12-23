@@ -1,0 +1,129 @@
+{
+  "models": [
+    {
+      "name": "Qwen3 0.6B",
+      "published": 751632384,
+      "config": {
+        "hidden": 1024,
+        "layers": 28,
+        "heads": 16,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "mlp": 3072,
+        "vocab": 151936,
+        "tied": true,
+        "qk_norm": true,
+        "experts": 1,
+        "active": 1
+      },
+      "parts": {
+        "embedding": 155582464,
+        "attention": 176160768,
+        "mlp": 264241152,
+        "small": 65536,
+        "output": 0
+      },
+      "used": 596049920
+    },
+    {
+      "name": "Llama 3.1 8B",
+      "published": 8030261248,
+      "config": {
+        "hidden": 4096,
+        "layers": 32,
+        "heads": 32,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "mlp": 14336,
+        "vocab": 128256,
+        "tied": false,
+        "qk_norm": false,
+        "experts": 1,
+        "active": 1
+      },
+      "parts": {
+        "embedding": 525336576,
+        "attention": 1342177280,
+        "mlp": 5637144576,
+        "small": 266240,
+        "output": 525336576
+      },
+      "used": 8030261248
+    },
+    {
+      "name": "Qwen3 8B",
+      "published": 8190735360,
+      "config": {
+        "hidden": 4096,
+        "layers": 36,
+        "heads": 32,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "mlp": 12288,
+        "vocab": 151936,
+        "tied": false,
+        "qk_norm": true,
+        "experts": 1,
+        "active": 1
+      },
+      "parts": {
+        "embedding": 622329856,
+        "attention": 1509949440,
+        "mlp": 5435817984,
+        "small": 308224,
+        "output": 622329856
+      },
+      "used": 8190735360
+    },
+    {
+      "name": "Mixtral 8x7B",
+      "published": 46702792704,
+      "config": {
+        "hidden": 4096,
+        "layers": 32,
+        "heads": 32,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "mlp": 14336,
+        "vocab": 32000,
+        "tied": false,
+        "qk_norm": false,
+        "experts": 8,
+        "active": 2
+      },
+      "parts": {
+        "embedding": 131072000,
+        "attention": 1342177280,
+        "mlp": 45097156608,
+        "small": 1314816,
+        "output": 131072000
+      },
+      "used": 12879925248
+    },
+    {
+      "name": "Llama 3.1 70B",
+      "published": 70553706496,
+      "config": {
+        "hidden": 8192,
+        "layers": 80,
+        "heads": 64,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "mlp": 28672,
+        "vocab": 128256,
+        "tied": false,
+        "qk_norm": false,
+        "experts": 1,
+        "active": 1
+      },
+      "parts": {
+        "embedding": 1050673152,
+        "attention": 12079595520,
+        "mlp": 56371445760,
+        "small": 1318912,
+        "output": 1050673152
+      },
+      "used": 70553706496
+    }
+  ]
+}

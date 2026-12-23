@@ -2,6 +2,7 @@ import * as React from "react";
 import { ComputeCard, QuestionCard, type ResolvedCompute } from "../study/Questions";
 import { resolveCompute } from "../study/StageView";
 import { AGENT_STAGES } from "../study/agents";
+import { PARAMETER_STAGE } from "../study/architecture";
 import { IMAGE_TRACK, defaultImageCtx } from "../study/image";
 import { useProgress } from "../study/progress";
 import { BATCHING_STAGE } from "../study/serving";
@@ -32,7 +33,7 @@ function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
   ]);
 }
 
-const PAGE_ITEMS: readonly Item[] = [{ stage: BATCHING_STAGE, track: "text" as const }, ...TRAINING_STAGES.map((stage) => ({ stage, track: "training" as const })), ...AGENT_STAGES.map((stage) => ({ stage, track: "agents" as const })), ...SYSTEM_STAGES.map((stage) => ({ stage, track: "systems" as const }))].flatMap(({ stage, track }) => {
+const PAGE_ITEMS: readonly Item[] = [{ stage: PARAMETER_STAGE, track: "text" as const }, { stage: BATCHING_STAGE, track: "text" as const }, ...TRAINING_STAGES.map((stage) => ({ stage, track: "training" as const })), ...AGENT_STAGES.map((stage) => ({ stage, track: "agents" as const })), ...SYSTEM_STAGES.map((stage) => ({ stage, track: "systems" as const }))].flatMap(({ stage, track }) => {
   const where = { track, href: `#/${stage.id}`, stageName: stage.name };
   return [...stage.questions.map((q): Item => ({ id: q.id, kind: q.kind, talk: q, ...where })), ...stage.compute.map((q): Item => ({ id: q.id, kind: q.kind, compute: q, ...where }))];
 });

@@ -31,8 +31,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "Text model map", blurb: "An LLM on one screen, in 12 stages.", href: "#/text" },
       { name: "Image model map", blurb: "A diffusion pipeline on one screen, in 9 stages.", href: "#/image" },
       { name: "Attention", blurb: "Watch one token read the others.", href: "#/attention" },
+      { name: "Parameter budget", blurb: "See where 8 billion weights go.", href: "#/parameter-budget" },
     ],
-    next: ["Parameter budget"],
+    next: [],
   },
   {
     id: "training",
@@ -79,6 +80,7 @@ export const TOPICS: readonly Topic[] = [
       { name: "Agent loop and context", blurb: "Step through a run as its context grows.", href: "#/agent-loop" },
       { name: "Memory retrieval", blurb: "See which saved notes reach the prompt.", href: "#/memory-retrieval" },
       { name: "Evals", blurb: "Find out how often a test picks the wrong model.", href: "#/evals" },
+      { name: "MCP and A2A", blurb: "Read the messages agents send to tools and to each other.", href: "#/agent-protocols" },
     ],
     next: [],
   },
@@ -98,4 +100,4 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents" };

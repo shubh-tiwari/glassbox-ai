@@ -63,6 +63,14 @@ import evalPipelineReadme from "../../../practice/17-eval-pipeline/README.md?raw
 import evalPipelineSolution from "../../../practice/17-eval-pipeline/solution.py?raw";
 import evalPipelineStarter from "../../../practice/17-eval-pipeline/starter.py?raw";
 import evalPipelineTests from "../../../practice/17-eval-pipeline/test_eval_pipeline.py?raw";
+import parameterBudgetReadme from "../../../practice/18-parameter-budget/README.md?raw";
+import parameterBudgetSolution from "../../../practice/18-parameter-budget/solution.py?raw";
+import parameterBudgetStarter from "../../../practice/18-parameter-budget/starter.py?raw";
+import parameterBudgetTests from "../../../practice/18-parameter-budget/test_parameter_budget.py?raw";
+import agentProtocolsReadme from "../../../practice/19-agent-protocols/README.md?raw";
+import agentProtocolsSolution from "../../../practice/19-agent-protocols/solution.py?raw";
+import agentProtocolsStarter from "../../../practice/19-agent-protocols/starter.py?raw";
+import agentProtocolsTests from "../../../practice/19-agent-protocols/test_agent_protocols.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -90,4 +98,6 @@ export const EXERCISES = {
   servingStack: { folder: "15-serving-stack", testFile: "test_serving_stack.py", readme: servingStackReadme, solution: servingStackSolution, starter: servingStackStarter, tests: servingStackTests },
   ragSystem: { folder: "16-rag-system", testFile: "test_rag_system.py", readme: ragSystemReadme, solution: ragSystemSolution, starter: ragSystemStarter, tests: ragSystemTests },
   evalPipeline: { folder: "17-eval-pipeline", testFile: "test_eval_pipeline.py", readme: evalPipelineReadme, solution: evalPipelineSolution, starter: evalPipelineStarter, tests: evalPipelineTests },
+  parameterBudget: { folder: "18-parameter-budget", testFile: "test_parameter_budget.py", readme: parameterBudgetReadme, solution: parameterBudgetSolution, starter: parameterBudgetStarter, tests: parameterBudgetTests },
+  agentProtocols: { folder: "19-agent-protocols", testFile: "test_agent_protocols.py", readme: agentProtocolsReadme, solution: agentProtocolsSolution, starter: agentProtocolsStarter, tests: agentProtocolsTests },
 } satisfies Record<string, Exercise>;
