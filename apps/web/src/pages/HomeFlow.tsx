@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { TOPICS, type TopicId } from "../catalog";
+import { TOPICS, type Topic, type TopicId } from "../catalog";
 
 /* One small drawing per topic, each in a 150 × 90 box. They hint at the visualizers inside. */
 
@@ -101,8 +101,8 @@ const HEIGHT = 152;
 const STEM = 22;
 const WIDTH = TOPICS.length * STATION + (TOPICS.length - 1) * GAP;
 
-/** The whole site as one path: the life of a model. Choosing a stop shows its pages below. */
-export function HomeFlow({ selected }: { selected: TopicId }) {
+/** The whole site as one path: the life of a model. `hrefOf` says where a stop leads. */
+export function HomeFlow({ selected, hrefOf = (topic) => `#/topic/${topic.id}` }: { selected: TopicId | null; hrefOf?: (topic: Topic) => string }) {
   return (
     <nav className="flow" aria-label="Topics, from designing a model to running it at scale">
       <svg viewBox={`0 0 ${WIDTH} ${TOP + HEIGHT + STEM}`}>
@@ -116,7 +116,7 @@ export function HomeFlow({ selected }: { selected: TopicId }) {
           return (
             <g key={topic.id} transform={`translate(${i * (STATION + GAP)} 0)`}>
               {i > 0 ? <path className="flow-line flow-march" data-strong="" d={`M${-GAP + 5} ${TOP + 60} H-6`} markerEnd="url(#flow-arrow)" /> : null}
-              <a className="flow-station" href={`#/topic/${topic.id}`} aria-current={on ? "true" : undefined} aria-label={`${topic.name}: ${topic.about}`}>
+              <a className="flow-station" href={hrefOf(topic)} aria-current={on ? "true" : undefined} aria-label={`${topic.name}: ${topic.about}`}>
                 <text className="flow-step" x={0} y={28}>
                   {String(i + 1).padStart(2, "0")} · {topic.verb.toUpperCase()}
                 </text>

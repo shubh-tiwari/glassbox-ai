@@ -1,4 +1,6 @@
 import * as React from "react";
+import { TOPICS, TOPIC_OF_PAGE } from "../catalog";
+import { QuestionStrip } from "../components/Path";
 import { ComputeCard, QuestionCard, type ResolvedCompute } from "../study/Questions";
 import { resolveCompute } from "../study/StageView";
 import { AGENT_STAGES } from "../study/agents";
@@ -12,34 +14,60 @@ import { TEXT_TRACK, defaultTextCtx } from "../study/text";
 import { KIND_HINT, KIND_LABEL, type QKind, type Question, type Track } from "../study/types";
 import "../study/study.css";
 
-type TrackId = "text" | "image" | "training" | "agents" | "systems";
-const TRACK_LABEL: Record<TrackId, string> = { text: "Text", image: "Image", training: "Training", agents: "Agents", systems: "System design" };
-
 interface Item {
   readonly id: string;
   readonly kind: QKind;
-  readonly track: TrackId;
+  /** The page this question belongs to, such as "kv-cache". */
+  readonly page: string;
   /** Where the question is explained. */
   readonly href: string;
-  readonly stageName: string;
+  readonly where: string;
   readonly talk?: Question;
   readonly compute?: ResolvedCompute;
 }
 
-function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
-  return track.stages.flatMap((stage) => [
-    ...stage.questions.map((q): Item => ({ id: q.id, kind: q.kind, track: track.id, href: `#/${track.id}/${stage.id}`, stageName: stage.name, talk: q })),
-    ...(stage.compute ?? []).map((q): Item => ({ id: q.id, kind: q.kind, track: track.id, href: `#/${track.id}/${stage.id}`, stageName: stage.name, compute: resolveCompute(q, ctx) })),
-  ]);
+const TOPIC_NAME = new Map(TOPICS.map((t) => [t.id, t.name]));
+const PAGE_NAME = new Map(TOPICS.flatMap((t) => t.items.map((item) => [item.href.slice(2), item.name] as const)));
+const PAGE_ORDER = [...PAGE_NAME.keys()];
+
+/** Stages of the two maps that have a page of their own; every other stage belongs to its map. */
+const PAGE_OF_STAGE: Readonly<Record<string, string>> = {
+  "text/attention": "attention",
+  "text/kv": "kv-cache",
+  "text/sample": "sampling",
+  "text/serve": "gpu-memory",
+  "image/step": "diffusion-sampler",
+  "image/cfg": "diffusion-sampler",
+  "image/train": "diffusion-training",
+  "image/schedule": "diffusion-training",
+};
+
+function item(page: string, href: string, name: string) {
+  const at = { page, href, where: `${TOPIC_NAME.get(TOPIC_OF_PAGE[page]!)} · ${name}` };
+  return {
+    talk: (q: Question): Item => ({ id: q.id, kind: q.kind, talk: q, ...at }),
+    compute: (q: ResolvedCompute): Item => ({ id: q.id, kind: q.kind, compute: q, ...at }),
+  };
 }
 
-const PAGE_ITEMS: readonly Item[] = [{ stage: PARAMETER_STAGE, track: "text" as const }, { stage: BATCHING_STAGE, track: "text" as const }, ...TRAINING_STAGES.map((stage) => ({ stage, track: "training" as const })), ...AGENT_STAGES.map((stage) => ({ stage, track: "agents" as const })), ...SYSTEM_STAGES.map((stage) => ({ stage, track: "systems" as const }))].flatMap(({ stage, track }) => {
-  const where = { track, href: `#/${stage.id}`, stageName: stage.name };
-  return [...stage.questions.map((q): Item => ({ id: q.id, kind: q.kind, talk: q, ...where })), ...stage.compute.map((q): Item => ({ id: q.id, kind: q.kind, compute: q, ...where }))];
+function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
+  return track.stages.flatMap((stage) => {
+    const own = PAGE_OF_STAGE[`${track.id}/${stage.id}`];
+    const make = own ? item(own, `#/${own}`, PAGE_NAME.get(own)!) : item(track.id, `#/${track.id}/${stage.id}`, stage.name);
+    return [...stage.questions.map(make.talk), ...(stage.compute ?? []).map((q) => make.compute(resolveCompute(q, ctx)))];
+  });
+}
+
+const PAGE_ITEMS = [PARAMETER_STAGE, BATCHING_STAGE, ...TRAINING_STAGES, ...AGENT_STAGES, ...SYSTEM_STAGES].flatMap((stage) => {
+  const make = item(stage.id, `#/${stage.id}`, PAGE_NAME.get(stage.id)!);
+  return [...stage.questions.map(make.talk), ...stage.compute.map(make.compute)];
 });
 
-/** Numeric questions here use each track's default settings; the numbers are stated in the question. */
-const ALL: readonly Item[] = [...itemsOf(TEXT_TRACK, defaultTextCtx()), ...itemsOf(IMAGE_TRACK, defaultImageCtx()), ...PAGE_ITEMS];
+/** In the order of the flow. Numeric questions use each track's default settings; the numbers are stated in the question. */
+const ALL: readonly Item[] = [...itemsOf(TEXT_TRACK, defaultTextCtx()), ...itemsOf(IMAGE_TRACK, defaultImageCtx()), ...PAGE_ITEMS].sort((a, b) => PAGE_ORDER.indexOf(a.page) - PAGE_ORDER.indexOf(b.page));
+
+/** `choice` is a topic, a page, or null for every question. */
+const questionsAbout = (choice: string | null) => ALL.filter((q) => choice === null || q.page === choice || TOPIC_OF_PAGE[q.page] === choice);
 
 type Status = "all" | "new" | "review" | "known";
 const STATUS_LABEL: Record<Status, string> = { all: "All", new: "Not answered", review: "Review again", known: "Got it" };
@@ -57,25 +85,26 @@ function Filter<T extends string>({ label, value, options, onChange }: { label: 
   );
 }
 
-export function PracticePage() {
+export function PracticePage({ about }: { about: string | null }) {
+  // An address nobody recognises shows everything.
+  const choice = about !== null && questionsAbout(about).length > 0 ? about : null;
   const [marks] = useProgress();
-  const [track, setTrack] = React.useState<"all" | TrackId>("all");
   const [kind, setKind] = React.useState<QKind | "all">("all");
   const [status, setStatus] = React.useState<Status>("all");
 
-  const inScope = ALL.filter((item) => (track === "all" || item.track === track) && (kind === "all" || item.kind === kind));
+  const inScope = questionsAbout(choice).filter((item) => kind === "all" || item.kind === kind);
   const shown = inScope.filter((item) => status === "all" || (status === "new" ? !marks[item.id] : marks[item.id] === status));
   const known = inScope.filter((item) => marks[item.id] === "known").length;
   const review = inScope.filter((item) => marks[item.id] === "review").length;
 
   return (
     <>
+      <QuestionStrip choice={choice} count={(id) => questionsAbout(id).length} />
       <header className="page-head">
         <h1>Every question on the site, in one list.</h1>
         <p className="lede">Answer out loud before you reveal anything, then rate yourself. Your ratings stay in this browser. Each question links back to the page that explains it.</p>
       </header>
       <section className="panel practice-bar">
-        <Filter label="Track" value={track} onChange={setTrack} options={[{ value: "all", label: "All" }, ...(["text", "image", "training", "agents", "systems"] as const).map((t) => ({ value: t, label: TRACK_LABEL[t] }))]} />
         <Filter
           label="Interview"
           value={kind}
@@ -101,7 +130,7 @@ export function PracticePage() {
           {shown.map((item) => {
             const where = (
               <a className="q-where" href={item.href}>
-                {TRACK_LABEL[item.track]} · {item.stageName} →
+                {item.where} →
               </a>
             );
             return item.talk ? <QuestionCard key={item.id} question={item.talk} where={where} /> : <ComputeCard key={item.id} question={item.compute!} where={where} />;

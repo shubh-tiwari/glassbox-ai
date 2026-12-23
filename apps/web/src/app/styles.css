@@ -247,15 +247,24 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 .path-steps { list-style: none; display: flex; gap: 22px; margin: 0; padding: 0; }
 .path-steps li { position: relative; flex: 1 1 auto; }
 .path-steps li + li::before { content: "→"; position: absolute; left: -18px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--anatomy-mid); }
-.path-steps button { width: 100%; padding: 8px 10px; font: 500 13px ui-sans-serif, system-ui, sans-serif; white-space: nowrap; color: var(--anatomy-muted); background: var(--anatomy-card); border: 1.5px solid var(--rule); border-radius: 3px; cursor: pointer; }
-.path-steps button span { margin-right: 7px; font: 10.5px var(--anatomy-mono); opacity: .8; }
-.path-steps button:hover, .path-steps button[data-here] { color: var(--anatomy-strong); border-color: var(--anatomy-mid); }
-.path-steps button[aria-expanded="true"] { color: var(--anatomy-strong); border-color: var(--data-1); }
-.path-steps li:has([aria-expanded="true"])::after { content: ""; position: absolute; left: 50%; top: 100%; height: 10px; border-left: 2px solid var(--data-1); }
+.path-steps a { display: block; text-align: center; text-decoration: none; padding: 8px 10px; font: 500 13px ui-sans-serif, system-ui, sans-serif; white-space: nowrap; color: var(--anatomy-muted); background: var(--anatomy-card); border: 1.5px solid var(--rule); border-radius: 3px; cursor: pointer; }
+.path-steps a span { margin-right: 7px; font: 10.5px var(--anatomy-mono); opacity: .8; }
+.path-steps[data-filter] { gap: 8px; }
+.path-steps[data-filter] li + li::before { content: none; }
+.path small { margin-left: 5px; font: 10.5px var(--anatomy-mono); opacity: .75; }
+.path-steps a:hover { color: var(--anatomy-strong); border-color: var(--anatomy-mid); }
+.path-steps a[aria-current] { color: var(--anatomy-strong); border-color: var(--data-1); }
+.path-steps li:has([aria-current])::after { content: ""; position: absolute; left: 50%; top: 100%; height: 10px; border-left: 2px solid var(--data-1); }
 .path-pages { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; padding: 5px; border: 1.5px solid var(--data-1); border-radius: 3px; }
 .path-pages a { display: block; padding: 6px 13px; font-size: 13px; color: var(--anatomy-text); text-decoration: none; border-radius: 2px; }
 .path-pages a:hover { color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 18%, transparent); }
 .path-pages a[aria-current] { color: var(--anatomy-page); background: var(--anatomy-hi); font-weight: 500; }
+
+.path-expand { margin-left: auto; }
+.path-expand button { height: 100%; padding: 0 12px; font: 11px var(--anatomy-mono); letter-spacing: .04em; white-space: nowrap; color: var(--anatomy-text); background: none; border: 1px solid var(--anatomy-mid); border-radius: 2px; cursor: pointer; }
+.path-expand button:hover { color: var(--anatomy-strong); border-color: var(--anatomy-hi); }
+.path-steps[hidden] { display: none; }
+.path[data-expanded] .path-pages { margin-top: 0; border-width: 2px; }
 
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 36px; }
 .pager a { padding: 14px 18px; font-size: 16px; font-weight: 500; color: var(--anatomy-strong); text-decoration: none; background: var(--anatomy-card); box-shadow: 0 0 0 1px var(--rule); }

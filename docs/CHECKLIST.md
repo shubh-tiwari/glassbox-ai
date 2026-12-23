@@ -80,6 +80,7 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Parameter budget page: a whole model drawn to scale, checked against five released models to the last weight, with `practice/18-parameter-budget`
 - [x] MCP and A2A page: real messages from a small server and agent in the browser (MCP 2026-07-28, A2A 1.0), with `practice/19-agent-protocols`
 - [x] Navigation: one header everywhere; the flow stays on top of every page as a slim strip; previous and next page; each lesson ends with a link to the next
+- [x] Clicking a step opens its first page; on the Questions page the strip filters the questions instead
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

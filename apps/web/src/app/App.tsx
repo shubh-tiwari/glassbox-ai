@@ -1,5 +1,5 @@
 import * as React from "react";
-import { TOPIC_OF_PAGE } from "../catalog";
+import { TOPICS, TOPIC_OF_PAGE } from "../catalog";
 import { NextPage, Pager, PathStrip, neighbours } from "../components/Path";
 import { AgentLoopPage } from "../pages/AgentLoopPage";
 import { AttentionPage } from "../pages/AttentionPage";
@@ -33,10 +33,14 @@ const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
   const route = useRoute();
+  // Kept here so the flow stays the way it was left while moving between pages.
+  const [expanded, setExpanded] = React.useState(false);
   // "#kv-cache" and "#/practice" are older addresses that still work.
   const name = route.page === "practice" ? "questions" : route.page;
   const page = PAGES.find((p) => p === name) ?? "home";
-  const topic = TOPIC_OF_PAGE[page] ?? null;
+  // On the Questions page the address may name a topic or a page to filter by.
+  const about = page === "questions" ? (route.stage ?? "") : page;
+  const topic = TOPIC_OF_PAGE[about] ?? TOPICS.find((t) => t.id === about)?.id ?? null;
 
   const next = React.useMemo(() => neighbours(page, route.stage).next, [page, route.stage]);
 
@@ -53,6 +57,9 @@ export function App() {
           GLASSBOX
         </a>
         <nav aria-label="Site">
+          <a href={topic ? `#/topic/${topic}` : "#/"} aria-current={page === "home" ? "page" : undefined}>
+            Topics
+          </a>
           <a href="#/questions" aria-current={page === "questions" ? "page" : undefined}>
             Questions
           </a>
@@ -63,7 +70,7 @@ export function App() {
       </header>
       <main>
         {page === "home" ? <HomePage focus={route.page === "topic" ? route.stage : null} /> : null}
-        {page !== "home" ? <PathStrip page={page} tab={route.stage} /> : null}
+        {page !== "home" && page !== "questions" ? <PathStrip page={page} tab={route.stage} expanded={expanded} onExpand={setExpanded} /> : null}
         <NextPage.Provider value={next}>
           {page === "text" ? <TextMapPage stage={route.stage} /> : null}
           {page === "image" ? <ImageMapPage stage={route.stage} /> : null}
@@ -86,7 +93,7 @@ export function App() {
           {page === "eval-pipeline" ? <EvalPipelinePage tab={route.stage} /> : null}
           {page === "parameter-budget" ? <ParameterBudgetPage tab={route.stage} /> : null}
           {page === "agent-protocols" ? <ProtocolsPage tab={route.stage} /> : null}
-          {page === "questions" ? <PracticePage /> : null}
+          {page === "questions" ? <PracticePage about={route.stage} /> : null}
         </NextPage.Provider>
         <Pager page={page} tab={route.stage} />
       </main>

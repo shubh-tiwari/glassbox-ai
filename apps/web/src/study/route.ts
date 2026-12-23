@@ -15,14 +15,19 @@ function parse(hash: string): Route {
 /** The home page also answers to "#/topic/agents"; choosing a step there is not a change of page. */
 const pageOf = (hash: string) => parse(hash).page.replace(/^topic$/, "");
 
+/** Where the browser supports it, the large flow and the slim strip turn into each other. */
+export const withTransition = (update: () => void) => {
+  if ("startViewTransition" in document && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(() => flushSync(update));
+  else update();
+};
+
 const subscribe = (listener: () => void) => {
   let shown = pageOf(window.location.hash);
   const onChange = () => {
     const page = pageOf(window.location.hash);
     const moved = page !== shown;
     shown = page;
-    // Where the browser supports it, the flow on the home page shrinks into the strip, and grows back.
-    if (moved && "startViewTransition" in document && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(() => flushSync(listener));
+    if (moved) withTransition(listener);
     else listener();
   };
   window.addEventListener("hashchange", onChange);

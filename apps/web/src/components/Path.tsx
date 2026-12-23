@@ -1,5 +1,7 @@
 import * as React from "react";
 import { TOPICS, TOPIC_OF_PAGE, type CatalogItem } from "../catalog";
+import { HomeFlow } from "../pages/HomeFlow";
+import { withTransition } from "../study/route";
 
 const ALL: readonly (CatalogItem & { topic: string })[] = TOPICS.flatMap((topic) => topic.items.map((item) => ({ ...item, topic: topic.name })));
 const TABS = ["learn", "code", "practice"];
@@ -12,22 +14,20 @@ const keepTab = (href: string, tab: string | null) => (tab !== null && TABS.incl
 
 /**
  * The home page's flow in one slim strip, shown above every other page.
- * Choosing a step lists its pages without leaving the page you are on.
+ * Choosing a step opens its first page. "Expand flow" swaps the strip for the illustrated flow, in place.
  */
-export function PathStrip({ page, tab }: { page: string; tab: string | null }) {
-  const here = TOPIC_OF_PAGE[page] ?? null;
-  const [open, setOpen] = React.useState(here);
-  React.useEffect(() => setOpen(here), [here, page]);
-  const topic = TOPICS.find((t) => t.id === open);
+export function PathStrip({ page, tab, expanded, onExpand }: { page: string; tab: string | null; expanded: boolean; onExpand: (expanded: boolean) => void }) {
+  const topic = TOPICS.find((t) => t.id === TOPIC_OF_PAGE[page]);
   return (
-    <nav className="path" aria-label="Topics and their pages">
-      <ol className="path-steps">
+    <nav className="path" data-expanded={expanded ? "" : undefined} aria-label="Topics and their pages">
+      {expanded ? <HomeFlow selected={topic?.id ?? null} hrefOf={(t) => keepTab(t.items[0]!.href, tab)} /> : null}
+      <ol className="path-steps" hidden={expanded}>
         {TOPICS.map((t, i) => (
           <li key={t.id}>
-            <button type="button" aria-expanded={t.id === open} data-here={t.id === here ? "" : undefined} onClick={() => setOpen(t.id === open ? here : t.id)}>
+            <a href={keepTab(t.items[0]!.href, tab)} aria-current={t === topic ? "step" : undefined}>
               <span>{i + 1}</span>
               {t.name}
-            </button>
+            </a>
           </li>
         ))}
       </ol>
@@ -40,6 +40,44 @@ export function PathStrip({ page, tab }: { page: string; tab: string | null }) {
               </a>
             </li>
           ))}
+          <li className="path-expand">
+            <button type="button" aria-expanded={expanded} onClick={() => withTransition(() => onExpand(!expanded))}>
+              {expanded ? "Collapse flow ↑" : "Expand flow ↓"}
+            </button>
+          </li>
+        </ul>
+      ) : null}
+    </nav>
+  );
+}
+
+/**
+ * The same strip on the Questions page, where it is a filter: a list of questions has no order,
+ * so there are no arrows, and choosing a step shows its questions without leaving the page.
+ * `choice` is a topic ("inference"), a page ("kv-cache") or null for everything.
+ */
+export function QuestionStrip({ choice, count }: { choice: string | null; count: (choice: string | null) => number }) {
+  const topic = TOPICS.find((t) => t.id === choice || t.id === TOPIC_OF_PAGE[choice ?? ""]);
+  const link = (id: string | null, name: string, current: boolean) => (
+    <a href={id ? `#/questions/${id}` : "#/questions"} aria-current={current ? "true" : undefined}>
+      {name} <small>{count(id)}</small>
+    </a>
+  );
+  return (
+    <nav className="path" aria-label="Choose questions by topic">
+      <ul className="path-steps" data-filter="">
+        <li>{link(null, "All", !topic)}</li>
+        {TOPICS.map((t) => (
+          <li key={t.id}>{link(t.id, t.name, t === topic)}</li>
+        ))}
+      </ul>
+      {topic ? (
+        <ul key={topic.id} className="path-pages" aria-label={topic.name}>
+          <li>{link(topic.id, "All", choice === topic.id)}</li>
+          {topic.items.map((item) => {
+            const id = item.href.slice(2);
+            return <li key={id}>{link(id, item.name, choice === id)}</li>;
+          })}
         </ul>
       ) : null}
     </nav>
