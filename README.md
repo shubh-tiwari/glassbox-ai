@@ -9,6 +9,8 @@ An interactive, open-source study tool. Each page is something you operate. A pa
   <img alt="The six topics in order: model architecture, training, fine-tuning, inference, AI agents and system design, with the pages in each." src="docs/flow-light.svg" width="100%">
 </picture>
 
+**[Try it live: ai-glassbox.vercel.app](https://ai-glassbox.vercel.app)**
+
 ## Topics
 
 | | Topic | Pages |
