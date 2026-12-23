@@ -39,8 +39,15 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] `expected.json` shared by the Python tests and a test of inference-core, so the two cannot drift
 - [x] Tested maths ready for the next visualizers: attention, bigram trainer, LoRA, GPU memory budget, agent token accounting, TF-IDF retrieval, eval statistics
 
+## Step 2 ✅
+- [x] Attention page: four hand-built heads, sharpness, causal mask on/off, weight grid, per-row working
+- [x] Sampling page: temperature, top-k, top-p, seeded draws that are re-read when a setting changes
+- [x] GPU memory page: memory bar with per-request caches, overflow state, capacity curve
+- [x] `practice/02-attention`, `03-sampling`, `04-gpu-memory`, each checked against the site through `expected.json`
+- [x] Shared page frame (`VisualizerPage`), lesson panel and tooltip, so a new page is mostly its figure
+- [x] Text map stages link to their deeper pages
+
 ## Next steps (agreed order)
-2. Attention, sampling, GPU memory
 3. Agents: loop and context, memory retrieval, evals
 4. Next-token trainer, LoRA
 5. Diffusion sampler, diffusion training

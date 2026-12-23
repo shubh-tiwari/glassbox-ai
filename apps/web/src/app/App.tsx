@@ -1,15 +1,18 @@
 import * as React from "react";
 import { TOPICS, TOPIC_OF_PAGE } from "../catalog";
+import { AttentionPage } from "../pages/AttentionPage";
+import { GpuMemoryPage } from "../pages/GpuMemoryPage";
 import { HomePage } from "../pages/HomePage";
 import { ImageMapPage } from "../pages/ImageMapPage";
 import { KvCachePage } from "../pages/KvCachePage";
 import { PracticePage } from "../pages/PracticePage";
+import { SamplingPage } from "../pages/SamplingPage";
 import { TextMapPage } from "../pages/TextMapPage";
 import { useRoute } from "../study/route";
 
 type Theme = "dark" | "light";
 
-const PAGES = ["text", "image", "kv-cache", "questions"] as const;
+const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "questions"] as const;
 
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
@@ -48,7 +51,10 @@ export function App() {
         {page === "home" ? <HomePage focus={route.page === "topic" ? route.stage : null} /> : null}
         {page === "text" ? <TextMapPage stage={route.stage} /> : null}
         {page === "image" ? <ImageMapPage stage={route.stage} /> : null}
+        {page === "attention" ? <AttentionPage tab={route.stage} /> : null}
         {page === "kv-cache" ? <KvCachePage tab={route.stage} /> : null}
+        {page === "sampling" ? <SamplingPage tab={route.stage} /> : null}
+        {page === "gpu-memory" ? <GpuMemoryPage tab={route.stage} /> : null}
         {page === "questions" ? <PracticePage /> : null}
       </main>
     </div>

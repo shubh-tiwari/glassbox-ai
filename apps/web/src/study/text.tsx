@@ -251,6 +251,7 @@ const stages: Stage<TextCtx>[] = [
         working: (c) => `H × S × S = ${c.model.numHeads} × ${n(c.prompt)} × ${n(c.prompt)} = ${n(c.model.numHeads * c.prompt * c.prompt)}`,
       },
     ],
+    link: { href: "#/attention", label: "Open the attention visualizer" },
     questions: [
       {
         id: "t-att-1",
@@ -524,6 +525,7 @@ const stages: Stage<TextCtx>[] = [
         working: () => "Divide logits by 0.5 → 4, 2, 0. e⁴ ÷ (e⁴ + e² + e⁰) = 54.60 ÷ 62.99",
       },
     ],
+    link: { href: "#/sampling", label: "Open the sampling visualizer" },
     questions: [
       {
         id: "t-smp-1",
@@ -642,6 +644,7 @@ const stages: Stage<TextCtx>[] = [
         working: (c) => `${n(paramsOf(c).total)} × 2 bytes ÷ 2³⁰`,
       },
     ],
+    link: { href: "#/gpu-memory", label: "Open the GPU memory visualizer" },
     questions: [
       {
         id: "t-srv-1",

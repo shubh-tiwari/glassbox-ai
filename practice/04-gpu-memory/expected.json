@@ -1,0 +1,100 @@
+{
+ "note": "Written from solution.py; checked by test_gpu_memory.py and by the site's own tests.",
+ "models": [
+  {
+   "name": "Llama-3-8B shape",
+   "vocab": 128256,
+   "hidden": 4096,
+   "layers": 32,
+   "heads": 32,
+   "kv_heads": 8,
+   "head_dim": 128,
+   "mlp": 14336,
+   "params": 8030261248
+  },
+  {
+   "name": "Llama-2-7B shape",
+   "vocab": 32000,
+   "hidden": 4096,
+   "layers": 32,
+   "heads": 32,
+   "kv_heads": 32,
+   "head_dim": 128,
+   "mlp": 11008,
+   "params": 6738415616
+  },
+  {
+   "name": "Llama-2-70B shape",
+   "vocab": 32000,
+   "hidden": 8192,
+   "layers": 80,
+   "heads": 64,
+   "kv_heads": 8,
+   "head_dim": 128,
+   "mlp": 28672,
+   "params": 68976648192
+  }
+ ],
+ "budgets": [
+  {
+   "model": "Llama-3-8B shape",
+   "gpu_gib": 24,
+   "weight_bits": 16,
+   "tokens": 8192,
+   "reserve_fraction": 0.1,
+   "weight_bytes": 16060522496.0,
+   "kv_bytes_per_request": 1073741824,
+   "max_requests": 6
+  },
+  {
+   "model": "Llama-3-8B shape",
+   "gpu_gib": 24,
+   "weight_bits": 4,
+   "tokens": 8192,
+   "reserve_fraction": 0.1,
+   "weight_bytes": 4015130624.0,
+   "kv_bytes_per_request": 1073741824,
+   "max_requests": 17
+  },
+  {
+   "model": "Llama-3-8B shape",
+   "gpu_gib": 80,
+   "weight_bits": 16,
+   "tokens": 2048,
+   "reserve_fraction": 0.1,
+   "weight_bytes": 16060522496.0,
+   "kv_bytes_per_request": 268435456,
+   "max_requests": 228
+  },
+  {
+   "model": "Llama-2-7B shape",
+   "gpu_gib": 24,
+   "weight_bits": 16,
+   "tokens": 4096,
+   "reserve_fraction": 0.0,
+   "weight_bytes": 13476831232.0,
+   "kv_bytes_per_request": 2147483648,
+   "max_requests": 5
+  },
+  {
+   "model": "Llama-2-70B shape",
+   "gpu_gib": 80,
+   "weight_bits": 16,
+   "tokens": 4096,
+   "reserve_fraction": 0.1,
+   "weight_bytes": 137953296384.0,
+   "kv_bytes_per_request": 1342177280,
+   "max_requests": 0
+  },
+  {
+   "model": "Llama-2-70B shape",
+   "gpu_gib": 80,
+   "weight_bits": 4,
+   "tokens": 4096,
+   "reserve_fraction": 0.1,
+   "weight_bytes": 34488324096.0,
+   "kv_bytes_per_request": 1342177280,
+   "max_requests": 31
+  }
+ ]
+}

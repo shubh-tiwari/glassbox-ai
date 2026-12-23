@@ -1,0 +1,117 @@
+/* Shared by the visualizer pages that draw their figure in plain SVG. */
+.iso { --data-1: #338ced; --data-2: #e76624; }
+.iso[data-theme="light"] { --data-1: #257de0; --data-2: #f47230; }
+
+.viz-main { display: grid; gap: 12px; min-width: 0; }
+.viz-figure { position: relative; background: var(--anatomy-card); box-shadow: 0 0 0 1px var(--rule); padding: 16px 16px 10px; }
+.viz-figure svg { display: block; width: 100%; height: auto; }
+.viz-figure + .viz-figure { margin-top: 2px; }
+.viz-figure-title { margin: 0 0 12px; font: 500 11px var(--anatomy-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-strong); }
+.viz-caption { margin: 0; padding: 10px 14px; font: 12.5px/1.55 var(--anatomy-mono); color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); box-shadow: inset 2px 0 0 var(--anatomy-hi); }
+
+.tip { position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; max-width: 300px; padding: 6px 9px; font: 11.5px/1.4 var(--anatomy-mono); color: var(--anatomy-page); background: var(--anatomy-strong); text-align: center; }
+
+.viz-axis-label { font: 10px var(--anatomy-mono); letter-spacing: .12em; fill: var(--anatomy-muted); }
+.viz-axis-note { font: 11px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-muted); }
+.viz-hatch { stroke: var(--anatomy-lo); stroke-width: 1.2; }
+
+/* attention */
+.viz-arc { fill: none; stroke: var(--anatomy-strong); stroke-linecap: round; transition: opacity .15s, stroke-width .15s; }
+.viz-token { cursor: pointer; outline: none; }
+.viz-token rect { fill: var(--anatomy-page); stroke: var(--anatomy-mid); stroke-width: 1.2; transition: stroke .12s; }
+.viz-token text { font: 13px var(--anatomy-mono); fill: var(--anatomy-strong); }
+.viz-token .viz-token-weight { font-size: 10.5px; fill: var(--anatomy-text); }
+.viz-token:hover rect, .viz-token:focus-visible rect { stroke: var(--anatomy-hi); }
+.viz-token[data-on] rect { fill: var(--anatomy-hi); stroke: var(--anatomy-hi); }
+.viz-token[data-on] text { fill: var(--anatomy-page); }
+.viz-token[data-dim] text { fill: var(--anatomy-muted); }
+.viz-row-label { font: 12.5px var(--anatomy-mono); fill: var(--anatomy-text); }
+.viz-row-label[data-on] { fill: var(--anatomy-strong); font-weight: 600; }
+.viz-cell { stroke: var(--rule); stroke-width: 1; cursor: pointer; }
+.viz-cell-text { font: 11.5px var(--anatomy-mono); fill: var(--anatomy-text); pointer-events: none; font-variant-numeric: tabular-nums; }
+.viz-cell-text[data-inverse] { fill: var(--anatomy-page); }
+.viz-row-ring { fill: none; stroke: var(--anatomy-hi); stroke-width: 1.5; pointer-events: none; }
+
+/* tables and fact lists under a figure */
+.viz-table { width: 100%; border-collapse: collapse; font: 12.5px var(--anatomy-mono); font-variant-numeric: tabular-nums; }
+.viz-table th, .viz-table td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.viz-table thead th { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-muted); font-weight: 400; }
+.viz-table tbody th { font-weight: 400; color: var(--anatomy-strong); }
+.viz-table tr[data-hidden] :is(th, td) { color: var(--anatomy-muted); }
+.viz-table td:last-child { width: 46%; }
+.viz-meter { display: inline-block; vertical-align: middle; width: calc(100% - 56px); height: 10px; margin-right: 8px; background: color-mix(in srgb, var(--anatomy-mid) 14%, transparent); }
+.viz-meter span { display: block; height: 100%; background: var(--anatomy-hi); }
+.viz-facts { display: grid; grid-template-columns: max-content 1fr; gap: 9px 16px; margin: 0; font-size: 13px; line-height: 1.55; }
+.viz-facts dt { font: 12px var(--anatomy-mono); color: var(--anatomy-strong); padding-top: 1px; }
+.viz-facts dd { margin: 0; }
+.viz-facts b { color: var(--anatomy-strong); font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) { .viz-arc, .viz-token rect { transition: none; } }
+
+/* sampling */
+.viz-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 12px; padding: 0; font-size: 12px; color: var(--anatomy-text); }
+.viz-legend li { display: flex; align-items: center; gap: 8px; }
+.viz-legend li::before { content: ""; width: 14px; height: 10px; background: var(--anatomy-hi); }
+.viz-legend li[data-key="before"]::before { background: color-mix(in srgb, var(--anatomy-mid) 45%, transparent); }
+.viz-legend li[data-key="seen"]::before { width: 3px; height: 14px; margin: 0 5px; background: var(--data-2); }
+.viz-legend li[data-key="weights"]::before { background: var(--data-1); }
+.viz-legend li[data-key="kv"]::before { background: var(--data-2); }
+.viz-legend li[data-key="reserve"]::before { background: repeating-linear-gradient(45deg, var(--anatomy-mid) 0 1.5px, transparent 1.5px 5px); box-shadow: inset 0 0 0 1px var(--anatomy-mid); }
+.viz-legend li[data-key="free"]::before { background: none; box-shadow: inset 0 0 0 1px var(--anatomy-mid); }
+.prob-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font: 12.5px var(--anatomy-mono); font-variant-numeric: tabular-nums; }
+.prob-bars li { display: grid; grid-template-columns: 84px 34px minmax(0, 1fr) 66px auto; gap: 10px; align-items: center; padding: 3px 6px; }
+.prob-bars li[data-picked] { background: color-mix(in srgb, var(--anatomy-mid) 18%, transparent); box-shadow: inset 2px 0 0 var(--data-2); }
+.prob-name { color: var(--anatomy-strong); overflow: hidden; text-overflow: ellipsis; }
+.prob-logit { color: var(--anatomy-muted); text-align: right; }
+.prob-track { position: relative; height: 16px; background: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); }
+.prob-before, .prob-after { position: absolute; inset: 0 auto 0 0; transition: width .18s var(--anatomy-ease); }
+.prob-before { background: color-mix(in srgb, var(--anatomy-mid) 45%, transparent); }
+.prob-after { background: var(--anatomy-hi); border-radius: 0 3px 3px 0; }
+.prob-seen { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: var(--data-2); box-shadow: 0 0 0 1.5px var(--anatomy-card); transition: left .18s var(--anatomy-ease); }
+.prob-value { text-align: right; color: var(--anatomy-text); }
+.prob-count { min-width: 38px; text-align: right; color: var(--anatomy-muted); }
+.prob-bars li[data-removed] :is(.prob-name, .prob-value) { color: var(--anatomy-muted); }
+.viz-axis-text { margin: 10px 0 4px; font-size: 11.5px; color: var(--anatomy-muted); }
+.draw-seg { fill: var(--anatomy-mid); }
+.draw-seg[data-alt] { fill: var(--anatomy-lo); }
+.draw-seg[data-picked] { fill: var(--anatomy-hi); }
+.draw-seg-text { font: 11.5px var(--anatomy-mono); fill: var(--anatomy-strong); pointer-events: none; }
+.draw-seg-text[data-picked] { fill: var(--anatomy-page); }
+.draw-tick { stroke: var(--anatomy-mid); stroke-width: 1; }
+.draw-mark { stroke: var(--data-2); stroke-width: 2; }
+.draw-mark-text { font: 11.5px var(--anatomy-mono); fill: var(--anatomy-strong); }
+.viz-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--rule); box-shadow: 0 0 0 1px var(--rule); }
+.viz-stats > div { background: var(--anatomy-card); padding: 12px 14px; min-width: 0; }
+.viz-stats dt { font: 10px var(--anatomy-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-muted); margin-bottom: 6px; }
+.viz-stats dd { margin: 0; font: 500 15px ui-sans-serif, system-ui, sans-serif; color: var(--anatomy-strong); font-variant-numeric: tabular-nums; }
+.viz-stats dd small { display: block; margin-top: 3px; font: 11.5px ui-sans-serif, system-ui, sans-serif; color: var(--anatomy-text); }
+.viz-stats [data-status="bad"] dd { color: var(--anatomy-red); }
+.drawn { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; font: 12px var(--anatomy-mono); }
+.drawn span { padding: 3px 7px; color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 18%, transparent); }
+.drawn span[data-rare] { background: none; box-shadow: inset 0 0 0 1px var(--anatomy-mid); }
+.controls .try:disabled { opacity: .35; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .prob-before, .prob-after, .prob-seen { transition: none; } }
+
+/* gpu memory */
+.viz-hatch[data-strong] { stroke: var(--anatomy-mid); }
+.mem-gpu { fill: color-mix(in srgb, var(--anatomy-mid) 8%, transparent); stroke: var(--anatomy-mid); stroke-width: 1; }
+.mem-weights { fill: var(--data-1); }
+.mem-kv { fill: var(--data-2); }
+.mem-reserve { fill: url(#mem-hatch); stroke: var(--anatomy-mid); stroke-width: 1; }
+.mem-over { fill: none; stroke: var(--anatomy-red); stroke-width: 2; stroke-dasharray: 5 3; pointer-events: none; }
+.mem-limit { stroke: var(--anatomy-strong); stroke-width: 1.5; }
+.mem-limit-text { font: 11px var(--anatomy-mono); fill: var(--anatomy-strong); }
+.mem-text { font: 600 10.5px var(--anatomy-mono); letter-spacing: .12em; fill: #0b0b0b; pointer-events: none; }
+.mem-status { font: 500 13px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.mem-status[data-status="bad"] { fill: var(--anatomy-red); }
+.chart-grid { stroke: var(--rule); stroke-width: 1; }
+.chart-tick { font: 10.5px var(--anatomy-mono); fill: var(--anatomy-muted); font-variant-numeric: tabular-nums; }
+.chart-line { fill: none; stroke: var(--data-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-dot { fill: var(--data-2); stroke: var(--anatomy-card); stroke-width: 2; }
+.chart-dot[data-hover] { fill: var(--anatomy-strong); }
+.chart-cross { stroke: var(--anatomy-mid); stroke-width: 1; }
+.chart-ref { stroke: var(--anatomy-mid); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart-ref-text { font: 11px var(--anatomy-mono); fill: var(--anatomy-text); }
+.chart-here { font: 12px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.chart-hit { fill: transparent; }
+.controls > .tries { margin-top: -6px; }

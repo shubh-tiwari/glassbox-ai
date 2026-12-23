@@ -11,3 +11,8 @@ export function softmax(logits: readonly number[], temperature = 1): number[] {
   const sum = weights.reduce((a, b) => a + b, 0);
   return weights.map((w) => w / sum);
 }
+
+/** Shannon entropy in bits. 2^entropy is the number of equally likely choices with the same uncertainty. */
+export function entropyBits(probs: readonly number[]): number {
+  return probs.reduce((sum, p) => (p > 0 ? sum - p * Math.log2(p) : sum), 0);
+}

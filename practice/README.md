@@ -38,3 +38,6 @@ formulas, so a number you compute here is the number the visualizer shows.
 | # | Exercise | Visualizer |
 |---|---|---|
 | 01 | [KV cache](01-kv-cache/) | KV cache machine |
+| 02 | [Attention](02-attention/) | Attention |
+| 03 | [Sampling](03-sampling/) | Sampling |
+| 04 | [GPU memory budget](04-gpu-memory/) | GPU memory budget |

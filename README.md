@@ -8,14 +8,14 @@ An interactive, open-source study tool. Each page is something you operate. A pa
 
 | Topic | Built | Next |
 |---|---|---|
-| Model architecture | Text model map, image model map | Attention, parameter budget |
+| Model architecture | Text model map, image model map, **Attention** | Parameter budget |
 | Training | | Next-token trainer, diffusion training |
 | Fine-tuning | | LoRA, SFT vs. DPO |
-| Inference | **KV cache** (visualize, learn, code, practice) | Sampling, diffusion sampler, GPU memory budget, continuous batching |
+| Inference | **KV cache**, **Sampling**, **GPU memory budget** | Diffusion sampler, continuous batching |
 | AI agents | | Agent loop and context window, memory retrieval, evals |
 | System design | | LLM serving stack, agent harness, RAG system, eval pipeline |
 
-The maths for most of the "next" visualizers is already written and tested in `packages/inference-core`; their pages are not built yet.
+Pages in bold have four tabs: Visualize, Learn, Code and Practice. The maths for most of the "next" visualizers is already written and tested in `packages/inference-core`; their pages are not built yet.
 
 ## Practice exercises
 

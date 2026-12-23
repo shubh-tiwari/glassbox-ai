@@ -32,8 +32,9 @@ export const TOPICS: readonly Topic[] = [
     items: [
       { name: "Text model map", blurb: "An LLM on one screen: tokenizer, transformer block, output layer, sampling and the loop. 12 stages, each with its sizes for the model you pick.", href: "#/text", kind: "Map", has: ["Questions"] },
       { name: "Image model map", blurb: "A diffusion pipeline on one screen: text encoder, noise, the denoising loop and the VAE. 9 stages, with a toy model you can run.", href: "#/image", kind: "Map", has: ["Questions"] },
+      { name: "Attention", blurb: "Watch one token read the others. Four hand-built heads, a sharpness dial, and a mask you can switch off to see what it hides.", href: "#/attention", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
     ],
-    next: ["Attention", "Parameter budget"],
+    next: ["Parameter budget"],
   },
   {
     id: "training",
@@ -56,8 +57,12 @@ export const TOPICS: readonly Topic[] = [
     name: "Inference",
     about: "What happens when a model answers a request: memory, speed and cost.",
     verb: "Run it",
-    items: [{ name: "KV cache", blurb: "A machine you operate: one drawer per request, one pair of cards per token. See why memory grows with context and batch.", href: "#/kv-cache", kind: "Visualizer", has: ["Learn", "Code", "Practice"] }],
-    next: ["Sampling", "Diffusion sampler", "GPU memory budget", "Continuous batching"],
+    items: [
+      { name: "KV cache", blurb: "A machine you operate: one drawer per request, one pair of cards per token. See why memory grows with context and batch.", href: "#/kv-cache", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+      { name: "Sampling", blurb: "From scores to one chosen token. Turn temperature, top-k and top-p, then draw tokens and watch the same random numbers land differently.", href: "#/sampling", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+      { name: "GPU memory budget", blurb: "How many requests fit on one GPU? Weights once, a cache per request. Add requests until it overflows, then quantize and try again.", href: "#/gpu-memory", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+    ],
+    next: ["Diffusion sampler", "Continuous batching"],
   },
   {
     id: "agents",
@@ -78,4 +83,4 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", "kv-cache": "inference" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference" };
