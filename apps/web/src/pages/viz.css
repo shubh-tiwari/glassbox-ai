@@ -251,3 +251,9 @@ label.viz-figure-title { display: block; }
 .goals li[data-ok] { color: var(--anatomy-strong); }
 .goals li[data-ok] span { color: var(--data-1); }
 .goals b { font: 500 12.5px var(--anatomy-mono); color: var(--anatomy-strong); }
+
+/* serving stack */
+.gpu-cell { fill: none; stroke: var(--anatomy-mid); stroke-width: 1; }
+.gpu-fill { fill: var(--data-1); }
+.gpu-fill[data-pool="small"] { fill: var(--data-2); }
+.ss-spike { fill: color-mix(in srgb, var(--anatomy-mid) 18%, transparent); }

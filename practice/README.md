@@ -51,3 +51,4 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 12 | [Continuous batching](12-continuous-batching/) | Continuous batching |
 | 13 | [SFT vs. DPO](13-sft-vs-dpo/) | SFT vs. DPO |
 | 14 | [Agent harness](14-agent-harness/) | Agent harness |
+| 15 | [LLM serving stack](15-serving-stack/) | LLM serving stack |

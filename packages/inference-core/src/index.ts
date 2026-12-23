@@ -17,6 +17,7 @@ export * from "./finetune/lora.js";
 export * from "./finetune/preference.js";
 export * from "./serving/memory.js";
 export * from "./serving/batching.js";
+export * from "./serving/stack.js";
 export * from "./agents/context.js";
 export * from "./agents/retrieval.js";
 export * from "./evals/stats.js";

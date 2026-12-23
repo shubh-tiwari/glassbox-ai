@@ -72,7 +72,7 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 ## Next steps (agreed order)
 7. System design. Every page is a live diagram under load, with faults, fixes and a design challenge
    - [x] Agent harness, with `practice/14-agent-harness` (a real, working harness; its tests stand alone)
-   - [ ] LLM serving stack
+   - [x] LLM serving stack, with `practice/15-serving-stack` (rate limiter, prefix cache, load balancer, sizing; its tests stand alone)
    - [ ] Retrieval (RAG) system
    - [ ] Eval pipeline
 

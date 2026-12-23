@@ -51,6 +51,10 @@ import agentHarnessReadme from "../../../practice/14-agent-harness/README.md?raw
 import agentHarnessSolution from "../../../practice/14-agent-harness/solution.py?raw";
 import agentHarnessStarter from "../../../practice/14-agent-harness/starter.py?raw";
 import agentHarnessTests from "../../../practice/14-agent-harness/test_agent_harness.py?raw";
+import servingStackReadme from "../../../practice/15-serving-stack/README.md?raw";
+import servingStackSolution from "../../../practice/15-serving-stack/solution.py?raw";
+import servingStackStarter from "../../../practice/15-serving-stack/starter.py?raw";
+import servingStackTests from "../../../practice/15-serving-stack/test_serving_stack.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -75,4 +79,5 @@ export const EXERCISES = {
   continuousBatching: { folder: "12-continuous-batching", testFile: "test_continuous_batching.py", readme: continuousBatchingReadme, solution: continuousBatchingSolution, starter: continuousBatchingStarter, tests: continuousBatchingTests },
   sftVsDpo: { folder: "13-sft-vs-dpo", testFile: "test_sft_vs_dpo.py", readme: sftVsDpoReadme, solution: sftVsDpoSolution, starter: sftVsDpoStarter, tests: sftVsDpoTests },
   agentHarness: { folder: "14-agent-harness", testFile: "test_agent_harness.py", readme: agentHarnessReadme, solution: agentHarnessSolution, starter: agentHarnessStarter, tests: agentHarnessTests },
+  servingStack: { folder: "15-serving-stack", testFile: "test_serving_stack.py", readme: servingStackReadme, solution: servingStackSolution, starter: servingStackStarter, tests: servingStackTests },
 } satisfies Record<string, Exercise>;

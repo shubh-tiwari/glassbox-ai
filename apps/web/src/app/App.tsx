@@ -7,6 +7,7 @@ import { DiffusionSamplerPage } from "../pages/DiffusionSamplerPage";
 import { DiffusionTrainingPage } from "../pages/DiffusionTrainingPage";
 import { SftDpoPage } from "../pages/SftDpoPage";
 import { HarnessPage } from "../pages/HarnessPage";
+import { ServingStackPage } from "../pages/ServingStackPage";
 import { EvalsPage } from "../pages/EvalsPage";
 import { GpuMemoryPage } from "../pages/GpuMemoryPage";
 import { HomePage } from "../pages/HomePage";
@@ -22,7 +23,7 @@ import { useRoute } from "../study/route";
 
 type Theme = "dark" | "light";
 
-const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "questions"] as const;
+const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "questions"] as const;
 
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
@@ -75,6 +76,7 @@ export function App() {
         {page === "continuous-batching" ? <BatchingPage tab={route.stage} /> : null}
         {page === "sft-vs-dpo" ? <SftDpoPage tab={route.stage} /> : null}
         {page === "agent-harness" ? <HarnessPage tab={route.stage} /> : null}
+        {page === "serving-stack" ? <ServingStackPage tab={route.stage} /> : null}
         {page === "questions" ? <PracticePage /> : null}
       </main>
     </div>
