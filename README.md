@@ -31,6 +31,8 @@ Pages in bold have four tabs: Visualize, Learn, Code and Practice. The two maps 
 | Model architecture | Position encoding (RoPE), Mixture of experts, Long-context attention, State space models, Vision-language models |
 | Training | Tokenizer trainer, Backpropagation, Optimizers and schedules, Training on many GPUs, Scaling laws |
 | Fine-tuning | QLoRA, Reward models and RLHF, GRPO for reasoning, Distillation, Forgetting |
+| Inference | Speculative decoding, Quantization, Prefix caching, Structured output, Splitting prefill and decode |
+| AI agents | Tool selection, Planning and reflection, Multi-agent teams, Prompt injection, Computer use |
 | System design (backend systems) | Load balancer, Caching, Message queues and retries, Database scaling, Rate limiting |
 
 ## Practice exercises

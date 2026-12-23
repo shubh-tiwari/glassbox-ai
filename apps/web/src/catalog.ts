@@ -88,7 +88,13 @@ export const TOPICS: readonly Topic[] = [
       { name: "Diffusion sampler", blurb: "Follow 260 points from noise to data.", href: "#/diffusion-sampler" },
       { name: "Continuous batching", blurb: "Serve 16 requests without idle slots.", href: "#/continuous-batching" },
     ],
-    next: [],
+    next: [
+      { name: "Speculative decoding", blurb: "Let a small model guess and a large one check." },
+      { name: "Quantization", blurb: "Store weights in fewer bits and see what breaks." },
+      { name: "Prefix caching", blurb: "Reuse the work when prompts start the same." },
+      { name: "Structured output", blurb: "Allow only the tokens that keep the JSON valid." },
+      { name: "Splitting prefill and decode", blurb: "Read prompts on some GPUs and write on others." },
+    ],
   },
   {
     id: "agents",
@@ -101,7 +107,13 @@ export const TOPICS: readonly Topic[] = [
       { name: "Evals", blurb: "Find out how often a test picks the wrong model.", href: "#/evals" },
       { name: "MCP and A2A", blurb: "Read the messages agents send to tools and to each other.", href: "#/agent-protocols" },
     ],
-    next: [],
+    next: [
+      { name: "Tool selection", blurb: "Find the right tool among hundreds." },
+      { name: "Planning and reflection", blurb: "See when a plan or a second look pays off." },
+      { name: "Multi-agent teams", blurb: "Split a task, and pay for the coordination." },
+      { name: "Prompt injection", blurb: "Watch a web page try to take over an agent." },
+      { name: "Computer use", blurb: "Follow an agent that sees a screen and clicks." },
+    ],
   },
   {
     id: "system-design",
