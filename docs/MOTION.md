@@ -28,9 +28,10 @@ The home flow moves, and most pages inside do not. This is the plan for bringing
 - [x] Evals: test results arrive and the interval narrows
 
 ## Round 3: systems under load
-- [ ] RAG system: questions flow through and drop out where they get lost
-- [ ] LLM serving stack and Agent harness: live traffic, queues, crashes and recovery
-- [ ] Eval pipeline: the weeks tick by
+- [x] RAG system: questions flow through and drop out where they get lost
+- [x] LLM serving stack: requests arrive, pile up, and fill the batch of each GPU
+- [x] Agent harness: tasks wait, run, hang or finish (crashes are counted, not drawn: 30 s is too short to see)
+- [x] Eval pipeline: the changes of a year run through, and stop where the pipeline stops them
 
 ## Round 4: sizes that change
 - [ ] LoRA, Parameter budget: shapes glide to their new size

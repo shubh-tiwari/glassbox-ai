@@ -1,12 +1,15 @@
 import * as React from "react";
-import { STACK, planCapacity, simulateStack, type Pool, type StackDesign, type StackResult } from "@glassbox/inference-core";
+import { STACK, planCapacity, simulateStack, stackTraffic, type Pool, type StackDesign, type StackResult, type StackSample } from "@glassbox/inference-core";
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { Pile, PlayerBar, pileUnit, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { systemStage } from "../study/systems";
+import { along } from "../study/journey";
 import { go } from "../study/route";
+import type { Point } from "../study/types";
 import "./viz.css";
 
 const STAGE = systemStage("serving-stack");
@@ -21,10 +24,20 @@ const same = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
 /** A pool is in trouble when more requests pile up than its GPUs can start in a moment. */
 const swamped = (r: StackResult, pool: Pool) => r.pools[pool].maxQueue > 8 * r.pools[pool].gpus;
 
+/** Seconds until the last queue is empty, with a little room after it. */
+function runLength(result: StackResult): number {
+  const q = result.queue;
+  const lastBusy = q.reduce((last, p, i) => (p.large + p.small > 0 ? i : last), 0);
+  return Math.max(STACK.duration, Math.min(q.length - 1, lastBusy + 5));
+}
+
 export function ServingStackPage({ tab }: { tab: string | null }) {
+  const player = usePlayer(14);
   const [design, setDesign] = React.useState<StackDesign>(BARE);
   const [traffic, setTraffic] = React.useState<Traffic>(TRAFFIC);
-  const change = (patch: Partial<StackDesign>) =>
+  // A changed setting shows its result at once; new traffic and examples are played.
+  const change = (patch: Partial<StackDesign>) => {
+    player.finish();
     setDesign((d) => {
       const next = { ...d, ...patch };
       // Routing needs somewhere to route to, and a small pool is idle without it.
@@ -33,14 +46,23 @@ export function ServingStackPage({ tab }: { tab: string | null }) {
       if (patch.smallGpus && d.smallGpus === 0) return { ...next, routing: true };
       return next;
     });
-  const press = (patch: Partial<Traffic>) => setTraffic((t) => ({ ...t, ...patch }));
+  };
+  const press = (patch: Partial<Traffic>) => {
+    setTraffic((t) => ({ ...t, ...patch }));
+    if (patch.seed === undefined) player.finish();
+    else player.show(0, 1);
+  };
   const live = React.useDeferredValue(design);
   const liveTraffic = React.useDeferredValue(traffic);
   const result = React.useMemo(() => simulateStack(live, liveTraffic), [live, liveTraffic]);
+  const end = runLength(result);
+  const clock = player.t < 1 ? player.t * end : null;
+  const now = clock === null ? null : result.queue[Math.floor(clock)]!;
+  const arrivals = React.useMemo(() => stackTraffic(liveTraffic), [liveTraffic]);
   const preset = (label: string, d: Partial<StackDesign>, spike = false) => {
     const goal = { ...BARE, ...d };
     const load = { ...TRAFFIC, spike };
-    return { label, run: () => (setDesign(goal), setTraffic(load)), on: same(design, goal) && same(traffic, load) };
+    return { label, run: () => (setDesign(goal), setTraffic(load), player.show(0, 1)), on: same(design, goal) && same(traffic, load) };
   };
   const rejected = result.rejected / result.requests;
   const at = (q: number) => result.firstTokens[Math.min(result.firstTokens.length - 1, Math.floor(result.firstTokens.length * q))] ?? 0;
@@ -182,8 +204,18 @@ export function ServingStackPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="The system under load">
-              <Diagram design={live} traffic={liveTraffic} result={result} onChange={change} />
-              <QueueChart result={result} spike={liveTraffic.spike} />
+              <PlayerBar player={player} label="Send the traffic">
+                <b>{Math.floor(clock ?? end)} s</b> of {end} s ·{" "}
+                {now === null ? (
+                  "the last request has been served"
+                ) : (
+                  <>
+                    <b>{n(now.large + now.small)}</b> waiting, <b>{n(now.running.reduce((a, b) => a + b, 0))}</b> being answered
+                  </>
+                )}
+              </PlayerBar>
+              <Diagram design={live} traffic={liveTraffic} result={result} now={now} clock={clock} arrivals={arrivals} speed={end / 14} onChange={change} />
+              <QueueChart result={result} spike={liveTraffic.spike} clock={clock} />
               <dl className="viz-stats">
                 <div data-status={result.p95First >= 10 ? "bad" : undefined}>
                   <dt>First token, slowest 5%</dt>
@@ -268,10 +300,32 @@ export function ServingStackPage({ tab }: { tab: string | null }) {
 
 /* ── The stack, with what each part is going through ─────────────────── */
 
-function Diagram({ design, traffic, result, onChange }: { design: StackDesign; traffic: Traffic; result: StackResult; onChange: (patch: Partial<StackDesign>) => void }) {
+const TO_LARGE: readonly Point[] = [[60, 175], [390, 175], [394, 160], [418, 160], [418, 78], [450, 78]];
+const TO_SMALL: readonly Point[] = [[60, 175], [390, 175], [394, 190], [418, 190], [418, 272], [450, 272]];
+/** Turned away at the gateway. */
+const AWAY: readonly Point[] = [[86, 221], [86, 300]];
+/** Room for the requests that wait, left of each pool. */
+const PILE = { x: 222, columns: 23, rows: 6 };
+
+function Diagram({ design, traffic, result, now, clock, arrivals, speed, onChange }: { design: StackDesign; traffic: Traffic; result: StackResult; now: StackSample | null; clock: number | null; arrivals: ReturnType<typeof stackTraffic>; speed: number; onChange: (patch: Partial<StackDesign>) => void }) {
   const smallOn = design.smallGpus > 0;
+  const letIn = clock === null ? result.requests : arrivals.filter((r) => r.arrival <= clock).length - now!.rejected;
+  const rejected = now?.rejected ?? result.rejected;
+  // One dot for every tenth request, travelling for about a second on screen.
+  const TRIP = 1.1 * speed;
+  const dots =
+    clock === null
+      ? []
+      : arrivals.flatMap((r, i) => {
+          const f = (clock - r.arrival) / TRIP;
+          if (i % 10 !== 0 || f < 0 || f > 1) return [];
+          const small = design.routing && smallOn && r.looksEasy;
+          if (result.turnedAway.has(i)) return [{ i, small, lost: true, at: along(AWAY, f), fade: 1 - f ** 3 }];
+          return [{ i, small, lost: false, at: along(small ? TO_SMALL : TO_LARGE, f), fade: 1 }];
+        });
+  const unit = pileUnit(Math.max(result.pools.large.maxQueue, result.pools.small.maxQueue), PILE.columns * PILE.rows);
   const boxes = [
-    { id: "gate", x: 0, y: 129, w: 172, h: 92, name: "Gateway", value: result.rejected ? `${n(result.rejected)} turned away` : `${n(result.requests)} let in`, note: design.queueCap ? "rejects when queues fill" : "accepts everyone", bad: result.rejected / result.requests >= 0.01, on: design.queueCap, toggle: () => onChange({ queueCap: !design.queueCap }) },
+    { id: "gate", x: 0, y: 129, w: 172, h: 92, name: "Gateway", value: rejected ? `${n(rejected)} turned away` : `${n(letIn)} let in`, note: design.queueCap ? "rejects when queues fill" : "accepts everyone", bad: result.rejected / result.requests >= 0.01, on: design.queueCap, toggle: () => onChange({ queueCap: !design.queueCap }) },
     { id: "route", x: 222, y: 129, w: 172, h: 92, name: "Router", value: design.routing ? "easy → small" : "all → large", note: design.routing ? "5% of hard ones slip" : "click to route easy ones", bad: false, on: design.routing, toggle: () => onChange({ routing: !design.routing }) },
   ];
   const pools: { id: Pool; y: number; name: string }[] = [
@@ -298,6 +352,15 @@ function Diagram({ design, traffic, result, onChange }: { design: StackDesign; t
         <path className="ah-wire" d="M172 175 H218" markerEnd="url(#ss-head)" />
         <path className="ah-wire" d="M394 160 H418 V78 H440" markerEnd="url(#ss-head)" />
         <path className="ah-wire" data-off={design.routing ? undefined : ""} d="M394 190 H418 V272 H440" markerEnd="url(#ss-head)" />
+        {dots.map((d) => (
+          <circle key={d.i} className="lane-dot" data-small={d.small && !d.lost ? "" : undefined} data-lost={d.lost ? "" : undefined} cx={d.at[0]} cy={d.at[1]} r={4} opacity={d.fade} />
+        ))}
+        {now ? (
+          <>
+            <Pile x={PILE.x} y={12} columns={PILE.columns} rows={PILE.rows} count={now.large} unit={unit} bad={now.large > 8 * design.largeGpus} />
+            {smallOn ? <Pile x={PILE.x} y={286} columns={PILE.columns} rows={PILE.rows} count={now.small} unit={unit} bad={now.small > 8 * design.smallGpus} /> : null}
+          </>
+        ) : null}
         <text className="ah-note" x={2} y={117}>
           {traffic.perSecond} per second{traffic.spike ? ", 3× for 20 s" : ""}
         </text>
@@ -318,8 +381,9 @@ function Diagram({ design, traffic, result, onChange }: { design: StackDesign; t
         {pools.map((p) => {
           const pool = result.pools[p.id];
           const off = p.id === "small" && !smallOn;
-          const bad = !off && swamped(result, p.id);
-          const fill = pool.meanBatch / STACK.maxBatch;
+          const bad = !off && (now ? now[p.id] > 8 * pool.gpus : swamped(result, p.id));
+          const waiting = now ? `${n(now[p.id])} waiting` : `up to ${n(pool.maxQueue)} waiting`;
+          const batches = now?.running.slice(p.id === "large" ? 0 : result.pools.large.gpus);
           return (
             <g key={p.id} className="ah-part" data-bad={bad ? "" : undefined} data-off={off ? "" : undefined}>
               <rect x={444} y={p.y} width={316} height={156} />
@@ -327,7 +391,7 @@ function Diagram({ design, traffic, result, onChange }: { design: StackDesign; t
                 {p.name} · {pool.gpus} GPU{pool.gpus === 1 ? "" : "s"}
               </text>
               <text className="ah-value" x={460} y={p.y + 51}>
-                {off ? "not in use" : bad ? `✗ up to ${n(pool.maxQueue)} waiting` : `up to ${n(pool.maxQueue)} waiting`}
+                {off ? "not in use" : bad ? `✗ ${waiting}` : waiting}
               </text>
               {off ? (
                 <text className="ah-note" x={460} y={p.y + 73}>
@@ -342,6 +406,7 @@ function Diagram({ design, traffic, result, onChange }: { design: StackDesign; t
                     {[design.prefixCache ? "prefix cache" : null, design.chunked ? "chunked reading" : null].filter(Boolean).join(", ") || "reads every prompt in full"}
                   </text>
                   {Array.from({ length: pool.gpus }, (_, i) => {
+                    const fill = (batches ? batches[i]! : pool.meanBatch) / STACK.maxBatch;
                     const gx = 460 + (i % 12) * 24;
                     const gy = p.y + 104 + Math.floor(i / 12) * 22;
                     return (
@@ -357,7 +422,7 @@ function Diagram({ design, traffic, result, onChange }: { design: StackDesign; t
           );
         })}
       </svg>
-      <p className="viz-axis-text">Each small square is a GPU, filled to its average batch size. Click the gateway or the router to change it.</p>
+      <p className="viz-axis-text" data-steady="">Each square in a pool is a GPU, filled {now ? "with the batch it is running" : "to its average batch size"}. {now ? `A small square on the left is ${unit === 1 ? "1 request" : `${unit} requests`} waiting. ` : ""}Click the gateway or the router to change it.</p>
     </div>
   );
 }
@@ -366,14 +431,13 @@ function Diagram({ design, traffic, result, onChange }: { design: StackDesign; t
 
 const NICE = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10_000];
 
-function QueueChart({ result, spike }: { result: StackResult; spike: boolean }) {
+function QueueChart({ result, spike, clock }: { result: StackResult; spike: boolean; clock: number | null }) {
   const tip = useTooltip();
   const W = 760;
   const H = 190;
   const M = { left: 46, right: 20, top: 20, bottom: 36 };
   const q = result.queue;
-  const lastBusy = q.reduce((last, p, i) => (p.large + p.small > 0 ? i : last), 0);
-  const end = Math.max(STACK.duration, Math.min(q.length - 1, lastBusy + 5));
+  const end = runLength(result);
   const peak = Math.max(...q.map((p) => Math.max(p.large, p.small)));
   const top = NICE.find((v) => v >= peak) ?? Math.ceil(peak / 10_000) * 10_000;
   const x = (t: number) => M.left + (t / end) * (W - M.left - M.right);
@@ -413,8 +477,14 @@ function QueueChart({ result, spike }: { result: StackResult; spike: boolean }) 
         <text className="chart-ref-text" x={x(STACK.duration)} y={M.top - 6} textAnchor={end > STACK.duration * 1.2 ? "middle" : "end"}>
           traffic ends
         </text>
-        <path className="chart-line" data-series="1" d={line("large")} />
-        {small ? <path className="chart-line" d={line("small")} /> : null}
+        <clipPath id="ss-past">
+          <rect x={0} y={0} width={clock === null ? W : x(clock)} height={H} />
+        </clipPath>
+        <g clipPath="url(#ss-past)">
+          <path className="chart-line" data-series="1" d={line("large")} />
+          {small ? <path className="chart-line" d={line("small")} /> : null}
+        </g>
+        {clock === null ? null : <path className="playhead" d={`M${x(clock)} ${M.top} V${H - M.bottom}`} />}
         <rect
           className="chart-hit"
           x={M.left}

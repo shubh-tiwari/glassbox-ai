@@ -72,6 +72,7 @@
 .prob-count { min-width: 38px; text-align: right; color: var(--anatomy-muted); }
 .prob-bars li[data-removed] :is(.prob-name, .prob-value) { color: var(--anatomy-muted); }
 .viz-axis-text { margin: 10px 0 4px; font-size: 11.5px; color: var(--anatomy-muted); }
+.viz-axis-text[data-steady] { min-height: 2lh; }
 .draw-seg { fill: var(--anatomy-mid); }
 .draw-seg[data-alt] { fill: var(--anatomy-lo); }
 .draw-seg[data-picked] { fill: var(--anatomy-hi); }
@@ -377,3 +378,21 @@ label.viz-figure-title { display: block; }
 @keyframes arc-flow { from { offset-distance: 0%; opacity: 1; } to { offset-distance: 100%; opacity: 1; } }
 @keyframes mem-land { from { transform: translateY(-34px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .viz-row, .prompt-box span, .memory-list .viz-meter span { transition: none; } }
+
+/* ── systems under load ── */
+.lane { fill: none; stroke: var(--rule); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.lane-dot { fill: var(--data-1); }
+.lane-dot[data-lost] { fill: var(--anatomy-red); }
+.lane-dot:is([data-small], [data-kind="hurts"]) { fill: var(--data-2); }
+.lane-dot[data-kind="neutral"] { fill: var(--anatomy-mid); }
+.pile rect { fill: var(--anatomy-mid); }
+.pile[data-bad] rect { fill: var(--anatomy-red); }
+.playhead { stroke: var(--anatomy-strong); stroke-width: 1.4; }
+.worker-cell { fill: var(--data-1); }
+.worker-cell[data-state="free"] { fill: color-mix(in srgb, var(--anatomy-mid) 25%, transparent); }
+.worker-cell[data-state="stuck"] { fill: var(--anatomy-red); }
+.task-cell[data-group="coming"] { fill: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); }
+.task-cell[data-group="waiting"] { fill: var(--anatomy-lo); }
+.task-cell[data-group="running"] { fill: none; stroke: var(--data-1); stroke-width: 1.6; }
+.task-cell[data-group="stuck"] { fill: none; stroke: var(--anatomy-red); stroke-width: 1.6; }
+.worker-cell[data-state="person"] { fill: var(--data-2); }

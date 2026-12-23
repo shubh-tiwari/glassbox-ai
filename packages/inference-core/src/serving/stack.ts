@@ -91,9 +91,22 @@ export interface PoolResult {
   readonly meanBatch: number;
 }
 
+export interface StackSample {
+  readonly t: number;
+  /** Requests waiting for each pool. */
+  readonly large: number;
+  readonly small: number;
+  /** Requests in the batch of every GPU, the large pool first. */
+  readonly running: readonly number[];
+  /** Requests turned away so far. */
+  readonly rejected: number;
+}
+
 export interface StackResult {
   readonly requests: number;
   readonly rejected: number;
+  /** Which requests were turned away, by their place in the traffic. */
+  readonly turnedAway: ReadonlySet<number>;
   /** Seconds from arrival to first token, for every request served, sorted. */
   readonly firstTokens: readonly number[];
   readonly p95First: number;
@@ -103,8 +116,8 @@ export interface StackResult {
   readonly good: number;
   readonly dollarsPerHour: number;
   readonly pools: Readonly<Record<Pool, PoolResult>>;
-  /** Requests waiting, sampled once a second. */
-  readonly queue: readonly { readonly t: number; readonly large: number; readonly small: number }[];
+  /** The system sampled once a second. */
+  readonly queue: readonly StackSample[];
 }
 
 interface Job {
@@ -135,8 +148,9 @@ export function simulateStack(design: StackDesign, traffic: StackTraffic): Stack
   const waiting = (pool: Pool) => queues[pool].length - heads[pool];
   const stats = { large: { busy: 0, steps: 0, batch: 0, served: 0, max: 0 }, small: { busy: 0, steps: 0, batch: 0, served: 0, max: 0 } };
   const firstTokens: number[] = [];
-  const queue: { t: number; large: number; small: number }[] = [];
+  const queue: StackSample[] = [];
   let rejected = 0;
+  const turnedAway = new Set<number>();
   let frozen = 0;
   let good = 0;
   let next = 0;
@@ -147,7 +161,7 @@ export function simulateStack(design: StackDesign, traffic: StackTraffic): Stack
     const arrival = requests[next]?.arrival ?? Infinity;
     if (gpu === null && arrival === Infinity) break;
     const now = Math.min(arrival, gpu?.clock ?? Infinity);
-    while (queue.length <= now) queue.push({ t: queue.length, large: waiting("large"), small: waiting("small") });
+    while (queue.length <= now) queue.push({ t: queue.length, large: waiting("large"), small: waiting("small"), running: gpus.map((g) => g.jobs.length), rejected });
 
     if (arrival <= (gpu?.clock ?? Infinity)) {
       const request = requests[next++]!;
@@ -155,6 +169,7 @@ export function simulateStack(design: StackDesign, traffic: StackTraffic): Stack
       const size = pool === "large" ? design.largeGpus : design.smallGpus;
       if (design.queueCap && waiting(pool) >= STACK.queuePerGpu * size) {
         rejected++;
+        turnedAway.add(next - 1);
         continue;
       }
       queues[pool].push(request);
@@ -221,6 +236,7 @@ export function simulateStack(design: StackDesign, traffic: StackTraffic): Stack
   return {
     requests: requests.length,
     rejected,
+    turnedAway,
     firstTokens,
     p95First: firstTokens[Math.min(firstTokens.length - 1, Math.floor(firstTokens.length * 0.95))] ?? 0,
     frozen: firstTokens.length ? frozen / firstTokens.length : 0,

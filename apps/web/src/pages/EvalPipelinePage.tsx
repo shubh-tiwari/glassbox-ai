@@ -1,12 +1,15 @@
 import * as React from "react";
-import { RELEASES, logOdds, perfectQuality, simulateReleases, summarizeReleases, type GateRule, type JudgeKind, type PipelineDesign, type PipelineSummary } from "@glassbox/inference-core";
+import { RELEASES, logOdds, perfectQuality, simulateReleases, summarizeReleases, type GateRule, type History, type JudgeKind, type PipelineDesign, type PipelineSummary } from "@glassbox/inference-core";
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { systemStage } from "../study/systems";
+import { along } from "../study/journey";
 import { go } from "../study/route";
+import type { Point } from "../study/types";
 import "./viz.css";
 
 const STAGE = systemStage("eval-pipeline");
@@ -29,12 +32,28 @@ const same = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
 const IDEAL = perfectQuality(YEARS, 1);
 const SHIP_ALL = summarizeReleases(NONE, YEARS, 1).quality;
 
+/** Length of the year on screen, and how long one change takes to cross the pipeline. */
+const SECONDS = 17;
+const TRIP = 2.4;
+/** The first changes leave slowly, so that single ones can be followed; then they come faster. */
+const launch = (i: number) => (i / (RELEASES.count - 1)) ** 0.7 * (SECONDS - TRIP - 0.1);
+
 export function EvalPipelinePage({ tab }: { tab: string | null }) {
   const [design, setDesign] = React.useState<PipelineDesign>(WEAK);
   const [year, setYear] = React.useState(1);
-  const change = (patch: Partial<PipelineDesign>) => setDesign((d) => ({ ...d, ...patch }));
+  const player = usePlayer(SECONDS);
+  // A changed setting shows its result at once; another year and examples are played.
+  const change = (patch: Partial<PipelineDesign>) => {
+    setDesign((d) => ({ ...d, ...patch }));
+    player.finish();
+  };
+  const history = React.useMemo(() => simulateReleases(design, year), [design, year]);
+  const clock = player.t < 1 ? player.t * SECONDS : null;
+  const done = clock === null ? RELEASES.count : history.releases.filter((_, i) => launch(i) + TRIP <= clock).length;
+  const past = history.releases.slice(0, done);
+  const reached = past.filter((r) => r.kind === "hurts" && (r.fate === "live" || r.fate === "rolledBack")).length;
   const average = React.useMemo(() => summarizeReleases(design, YEARS, 1), [design]);
-  const preset = (label: string, d: PipelineDesign) => ({ label, run: () => setDesign(d), on: same(design, d) });
+  const preset = (label: string, d: PipelineDesign) => ({ label, run: () => (setDesign(d), player.show(0, 1)), on: same(design, d) });
   const goals = [
     { text: "at least 91% good answers at year end", now: pct(average.finalQuality, 1), ok: average.finalQuality >= 0.91 },
     { text: "at most 1.2 harmful changes reach everyone", now: average.harmfulToAll.toFixed(1), ok: average.harmfulToAll <= 1.2 },
@@ -173,19 +192,22 @@ export function EvalPipelinePage({ tab }: { tab: string | null }) {
                 </div>
               </div>
               <div className="tries">
-                <button type="button" className="try" onClick={() => setYear((y) => y + 1)}>
+                <button type="button" className="try" onClick={() => (setYear((y) => y + 1), player.show(0, 1))}>
                   Another year
                 </button>
-                <button type="button" className="try" onClick={() => (setDesign(WEAK), setYear(1))}>
+                <button type="button" className="try" onClick={() => (setDesign(WEAK), setYear(1), player.show(0, 1))}>
                   Reset
                 </button>
               </div>
             </aside>
 
             <section className="viz-main" aria-label="The pipeline">
-              <Diagram design={design} average={average} onChange={change} />
-              <Year design={design} year={year} />
-              <QualityChart average={average} />
+              <PlayerBar player={player} label="Play the year">
+                Change <b>{done}</b> of {RELEASES.count} · <b>{reached}</b> harmful {reached === 1 ? "one" : "ones"} reached everyone · {pct(history.quality[done]!, 1)} good answers
+              </PlayerBar>
+              <Diagram design={design} average={average} history={history} clock={clock} onChange={change} />
+              <Year design={design} year={year} history={history} done={done} />
+              <QualityChart average={average} done={done} />
               <dl className="viz-stats">
                 <div>
                   <dt>Good answers</dt>
@@ -266,7 +288,7 @@ export function EvalPipelinePage({ tab }: { tab: string | null }) {
 
 /* ── The pipeline as a loop ──────────────────────────────────────────── */
 
-function Diagram({ design, average, onChange }: { design: PipelineDesign; average: PipelineSummary; onChange: (patch: Partial<PipelineDesign>) => void }) {
+function Diagram({ design, average, history, clock, onChange }: { design: PipelineDesign; average: PipelineSummary; history: History; clock: number | null; onChange: (patch: Partial<PipelineDesign>) => void }) {
   const gated = design.gate !== "none";
   const accuracy = RELEASES.judge[design.judge].accuracy;
   const blind = design.fresh ? RELEASES.blindFresh : RELEASES.blindFixed;
@@ -274,6 +296,23 @@ function Diagram({ design, average, onChange }: { design: PipelineDesign; averag
   const H = 92;
   const LOW = 150;
   const at = (i: number) => i * (W + 19.5);
+  // Each change runs along a lane under the boxes and ends where the pipeline stopped it.
+  const [UP, DOWN] = [H + 10, LOW + H + 12];
+  // Down the right edge, clear of the text in the canary box.
+  const right = at(3) + W - 9;
+  const ROUTE: Record<History["releases"][number]["fate"], readonly Point[]> = {
+    blocked: [[0, UP], [at(3) + 30, UP], [at(3) + 34, UP + 22]],
+    canary: [[0, UP], [right, UP], [right, DOWN], [right - 6, DOWN + 20]],
+    live: [[0, UP], [right, UP], [right, DOWN], [at(2) + W / 2, DOWN]],
+    rolledBack: [[0, UP], [right, UP], [right, DOWN], [at(1) + W / 2, DOWN], [at(1) + W / 2 - 4, DOWN + 20]],
+  };
+  const dots =
+    clock === null
+      ? []
+      : history.releases.flatMap((r, i) => {
+          const f = (clock - launch(i)) / TRIP;
+          return f < 0 || f > 1 ? [] : [{ i, kind: r.kind, at: along(ROUTE[r.fate], f), fade: Math.min(1, (1 - f) * 8) }];
+        });
   const next = GATES[(GATES.findIndex((g) => g.value === design.gate) + 1) % GATES.length]!;
   const parts = [
     { id: "changes", x: at(0), y: 0, name: "Changes", value: `${RELEASES.count} a year`, note: design.bundle === 1 ? "shipped one by one" : `shipped ${design.bundle} at a time`, bad: false, off: false },
@@ -289,7 +328,7 @@ function Diagram({ design, average, onChange }: { design: PipelineDesign; averag
       <h2 className="viz-figure-title">
         The pipeline <span className="tag">simulated</span>
       </h2>
-      <svg viewBox="-2 -20 768 266" role="group" aria-label={`The pipeline. ${parts.map((p) => `${p.name}: ${p.value}`).join("; ")}.`}>
+      <svg viewBox="-2 -20 768 302" role="group" aria-label={`The pipeline. ${parts.map((p) => `${p.name}: ${p.value}`).join("; ")}.`}>
         <defs>
           <marker id="ep-head" viewBox="0 0 6 6" refX={5} refY={3} markerWidth={7} markerHeight={7} orient="auto">
             <path className="ah-head" d="M0 0.5 L5.5 3 L0 5.5 Z" />
@@ -312,6 +351,10 @@ function Diagram({ design, average, onChange }: { design: PipelineDesign; averag
         <text className="ah-note" x={at(1) + W / 2 - 12} y={(H + LOW) / 2 + 5} textAnchor="end" opacity={design.fresh ? 1 : 0.6}>
           {design.fresh ? "failures become new tasks" : "failures are not used"}
         </text>
+        <path className="lane" d={`M0 ${UP} H${right} V${DOWN} H${at(1) + W / 2}`} />
+        {dots.map((d) => (
+          <circle key={d.i} className="lane-dot" data-kind={d.kind} cx={d.at[0]} cy={d.at[1]} r={5} opacity={d.fade} />
+        ))}
         {parts.map((p) => (
           <g
             key={p.id}
@@ -348,7 +391,7 @@ function Diagram({ design, average, onChange }: { design: PipelineDesign; averag
           </g>
         ))}
       </svg>
-      <p className="viz-axis-text">Counts are changes a year, averaged over {YEARS} simulated years. Click Test tasks, Judge, Gate, Canary or Monitoring to change them.</p>
+      <p className="viz-axis-text">Each dot is a change: blue helps, orange does harm, grey does neither. Counts are averages of {YEARS} simulated years. Click Test tasks, Judge, Gate, Canary or Monitoring to change them.</p>
     </div>
   );
 }
@@ -357,9 +400,8 @@ function Diagram({ design, average, onChange }: { design: PipelineDesign; averag
 
 const FATE = { live: "shipped", blocked: "blocked before release", canary: "stopped in the canary", rolledBack: "reached everyone, then rolled back" } as const;
 
-function Year({ design, year }: { design: PipelineDesign; year: number }) {
+function Year({ design, year, history, done }: { design: PipelineDesign; year: number; history: History; done: number }) {
   const tip = useTooltip();
-  const history = React.useMemo(() => simulateReleases(design, year), [design, year]);
   const W = 760;
   const H = 190;
   const M = { left: 46, right: 6, top: 10, bottom: 10 };
@@ -388,7 +430,7 @@ function Year({ design, year }: { design: PipelineDesign; year: number }) {
             </text>
           </g>
         ))}
-        {history.releases.map((r, i) => {
+        {history.releases.slice(0, done).map((r, i) => {
           const v = worth[i]!;
           const x = M.left + i * step;
           const height = Math.max(2, Math.abs(y(v) - y(0)));
@@ -418,7 +460,7 @@ function Year({ design, year }: { design: PipelineDesign; year: number }) {
 
 /* ── Quality over the year ───────────────────────────────────────────── */
 
-function QualityChart({ average }: { average: PipelineSummary }) {
+function QualityChart({ average, done }: { average: PipelineSummary; done: number }) {
   const tip = useTooltip();
   const W = 760;
   const H = 230;
@@ -457,7 +499,7 @@ function QualityChart({ average }: { average: PipelineSummary }) {
           CHANGES SO FAR
         </text>
         {lines.map((l) => (
-          <path key={l.label} className="chart-line recall-line" data-on={l.on ? "" : undefined} d={l.values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ")} />
+          <path key={l.label} className="chart-line recall-line" data-on={l.on ? "" : undefined} d={(l.on ? l.values.slice(0, done + 1) : l.values).map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ")} />
         ))}
         {labels.map((l) => (
           <text key={l.label} className="chart-here" opacity={l.on ? 1 : 0.65} x={W - M.right + 9} y={l.y}>

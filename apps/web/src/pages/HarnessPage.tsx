@@ -3,6 +3,7 @@ import { HARNESS, simulateHarness, type HarnessRun, type Approval, type HarnessD
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { Pile, PlayerBar, pileUnit, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { systemStage } from "../study/systems";
@@ -30,19 +31,73 @@ const money = (x: number) => (Number.isFinite(x) ? `$${x.toFixed(2)}` : "–");
 const people = (r: HarnessResult) => (r.approvalsPerHour * HARNESS.approvalTime) / 3600;
 const same = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
 
+type TaskState = "coming" | "waiting" | "running" | "stuck" | "over";
+interface Moment {
+  /** The same run, counting only what has happened by now. */
+  readonly result: HarnessResult;
+  readonly states: readonly TaskState[];
+  readonly waiting: number;
+  /** What each occupied worker is doing. */
+  readonly working: readonly ("busy" | "stuck" | "person")[];
+}
+
+/** The system at one moment of its run, in seconds from the first arrival. */
+function momentOf(result: HarnessResult, clock: number, checkpoints: boolean): Moment {
+  const outcomes: Record<RunOutcome, number> = { done: 0, harm: 0, tool: 0, killed: 0, limit: 0, context: 0 };
+  const runs: HarnessRun[] = [];
+  const waits: number[] = [];
+  const working: Moment["working"][number][] = [];
+  const states = result.runs.map((run, i): TaskState => {
+    const start = result.arrivals[i]! + result.waits[i]!;
+    if (clock < result.arrivals[i]!) return "coming";
+    if (clock < start) return "waiting";
+    waits.push(result.waits[i]!);
+    if (clock >= start + run.seconds) {
+      outcomes[run.outcome]++;
+      runs.push(run);
+      return "over";
+    }
+    const span = run.spans.find((s) => clock - start < s.end);
+    const stuck = span?.kind === "hang";
+    // The queue counts a task's worker time in one block; time with a person is left out when its state is saved.
+    if (clock < start + run.workerSeconds) working.push(stuck ? "stuck" : span?.kind === "person" && !checkpoints ? "person" : "busy");
+    return stuck ? "stuck" : "running";
+  });
+  return { result: { ...result, outcomes, runs, meanWait: waits.reduce((a, b) => a + b, 0) / Math.max(1, waits.length) }, states, waiting: states.filter((s) => s === "waiting").length, working };
+}
+
 export function HarnessPage({ tab }: { tab: string | null }) {
   const [design, setDesign] = React.useState<HarnessDesign>(BARE);
   const [load, setLoad] = React.useState<Load>(LOAD);
   const [picked, setPicked] = React.useState<number | null>(null);
-  const change = (patch: Partial<HarnessDesign>) => setDesign((d) => ({ ...d, ...patch }));
-  const press = (patch: Partial<Load>) => setLoad((l) => ({ ...l, ...patch }));
+  const player = usePlayer(15);
+  // A changed setting shows its result at once; new tasks and examples are played.
+  const change = (patch: Partial<HarnessDesign>) => {
+    setDesign((d) => ({ ...d, ...patch }));
+    player.finish();
+  };
+  const press = (patch: Partial<Load>) => {
+    setLoad((l) => ({ ...l, ...patch }));
+    if (patch.seed === undefined) player.finish();
+    else player.show(0, 1);
+  };
   const result = React.useMemo(() => simulateHarness(design, { ...load, tasks: TASKS }), [design, load]);
   const shown = picked ?? Math.max(0, result.runs.findIndex((r) => r.outcome !== "done"));
   const preset = (label: string, d: HarnessDesign, l: Partial<Load> = {}) => {
     const goal = { ...LOAD, ...l };
-    return { label, run: () => (setDesign(d), setLoad(goal), setPicked(null)), on: same(design, d) && same(load, goal) };
+    return { label, run: () => (setDesign(d), setLoad(goal), setPicked(null), player.show(0, 1)), on: same(design, d) && same(load, goal) };
   };
   const asked = people(result);
+  const end = React.useMemo(() => Math.max(...result.runs.map((r, i) => result.arrivals[i]! + result.waits[i]! + r.seconds)), [result]);
+  const clock = player.t < 1 ? player.t * end : null;
+  const now = clock === null ? null : momentOf(result, clock, design.checkpoints);
+  const mostWaiting = React.useMemo(() => {
+    const events = result.runs.flatMap((_, i) => (result.waits[i]! > 0 ? [{ t: result.arrivals[i]!, d: 1 }, { t: result.arrivals[i]! + result.waits[i]!, d: -1 }] : [])).sort((a, b) => a.t - b.t);
+    let count = 0;
+    return events.reduce((most, e) => Math.max(most, (count += e.d)), 0);
+  }, [result]);
+  const live = now?.result ?? result;
+  const over = live.runs.length;
 
   const goals = [
     { text: "99% of tasks finish", now: pct(result.doneShare), ok: result.doneShare >= 0.99 },
@@ -202,8 +257,18 @@ export function HarnessPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="The system under load">
-              <Diagram design={design} load={load} result={result} onChange={change} />
-              <Outcomes result={result} shown={shown} onPick={setPicked} />
+              <PlayerBar player={player} label="Run the tasks">
+                <b>{((clock ?? end) / 3600).toFixed(1)} h</b> of {(end / 3600).toFixed(1)} h ·{" "}
+                {now ? (
+                  <>
+                    <b>{now.waiting}</b> waiting, <b>{now.states.filter((s) => s === "running" || s === "stuck").length}</b> running, <b>{over}</b> over
+                  </>
+                ) : (
+                  `all ${TASKS} tasks are over`
+                )}
+              </PlayerBar>
+              <Diagram design={design} load={load} result={live} now={now} mostWaiting={mostWaiting} onChange={change} />
+              <Outcomes result={result} counts={live.outcomes} states={now?.states ?? null} shown={shown} onPick={setPicked} />
               <dl className="viz-stats">
                 <div data-status={result.doneShare < 0.5 ? "bad" : undefined}>
                   <dt>Finished</dt>
@@ -301,12 +366,13 @@ interface Part {
   toggle?: () => void;
 }
 
-function Diagram({ design, load, result, onChange }: { design: HarnessDesign; load: Load; result: HarnessResult; onChange: (patch: Partial<HarnessDesign>) => void }) {
+function Diagram({ design, load, result, now, mostWaiting, onChange }: { design: HarnessDesign; load: Load; result: HarnessResult; now: Moment | null; mostWaiting: number; onChange: (patch: Partial<HarnessDesign>) => void }) {
   const o = result.outcomes;
   const crashes = result.runs.reduce((sum, r) => sum + r.crashes, 0);
   // Killed runs whose last act was a hung tool; other killed runs were looping or waiting.
   const hung = result.runs.filter((r) => r.outcome === "killed" && r.spans.at(-1)!.kind === "hang").length;
   const asked = people(result);
+  const unit = pileUnit(mostWaiting, 160);
   const guards = [design.turnLimit ? `limit ${design.turnLimit}` : null, design.repeatCheck ? "repeat check" : null].filter(Boolean).join(", ");
   const parts: Part[] = [
     { id: "queue", x: 0, y: 118, w: 168, h: 84, name: "Queue", value: `${time(result.meanWait)} wait`, note: `${load.tasksPerHour} tasks per hour`, bad: result.meanWait >= 60 },
@@ -341,6 +407,7 @@ function Diagram({ design, load, result, onChange }: { design: HarnessDesign; lo
             SANDBOX
           </text>
         ) : null}
+        {now ? <Pile x={2} y={210} columns={20} rows={8} count={now.waiting} unit={unit} bad={result.meanWait >= 60} /> : null}
         {parts.map((p) => (
           <g
             key={p.id}
@@ -376,7 +443,15 @@ function Diagram({ design, load, result, onChange }: { design: HarnessDesign; lo
             </text>
           </g>
         ))}
+        {/* one mark per worker: busy, stuck or free */}
+        {now
+          ? Array.from({ length: load.workers }, (_, i) => {
+              const pitch = 198 / load.workers;
+              return <rect key={i} className="worker-cell" data-state={now.working[i] ?? "free"} x={240 + i * pitch} y={201} width={Math.min(18, pitch - 1.5)} height={9} />;
+            })
+          : null}
       </svg>
+      <p className="viz-axis-text" data-steady="">{now ? `Marks in the harness are workers: blue busy, red stuck, orange held for a person. Under the queue, a square is ${unit === 1 ? "1 task" : `${unit} tasks`}.` : "Click Checkpoints or Person to add or remove them."}</p>
     </div>
   );
 }
@@ -395,7 +470,7 @@ function story(run: HarnessRun): string {
   return `Needed ${run.needed} turns, took ${run.turns}. ${events.length ? `Along the way: ${events.join(", ")}.` : "Nothing unusual along the way."}`;
 }
 
-function Outcomes({ result, shown, onPick }: { result: HarnessResult; shown: number; onPick: (task: number) => void }) {
+function Outcomes({ result, counts, states, shown, onPick }: { result: HarnessResult; counts: HarnessResult["outcomes"]; states: readonly TaskState[] | null; shown: number; onPick: (task: number) => void }) {
   const tip = useTooltip();
   const COLS = 50;
   const CELL = 15.2;
@@ -407,23 +482,23 @@ function Outcomes({ result, shown, onPick }: { result: HarnessResult; shown: num
     <div className="viz-figure" ref={tip.hostRef}>
       <h2 className="viz-figure-title">What happened to each task</h2>
       <ul className="viz-legend">
-        <li data-key="weights">finished {result.outcomes.done}</li>
-        <li data-key="kv">did not finish {TASKS - result.outcomes.done - result.outcomes.harm}</li>
-        <li data-key="harm">did harm {result.outcomes.harm}</li>
+        <li data-key="weights">finished {counts.done}</li>
+        <li data-key="kv">did not finish {counts.tool + counts.killed + counts.limit + counts.context}</li>
+        <li data-key="harm">did harm {counts.harm}</li>
       </ul>
       <svg viewBox={`-1 -1 ${W + 2} ${(TASKS / COLS) * CELL + 2}`} role="group" aria-label={`${TASKS} tasks: ${result.outcomes.done} finished, ${result.outcomes.harm} did harm. Click one to see its run.`}>
         {result.runs.map((r, i) => (
           <rect
             key={i}
             className="task-cell"
-            data-group={OUTCOME[r.outcome].group}
+            data-group={states && states[i] !== "over" ? states[i] : OUTCOME[r.outcome].group}
             data-on={i === shown ? "" : undefined}
             x={(i % COLS) * CELL + 1}
             y={Math.floor(i / COLS) * CELL + 1}
             width={CELL - 2.4}
             height={CELL - 2.4}
             onClick={() => onPick(i)}
-            onPointerMove={tip.show(`Task ${i + 1}: ${OUTCOME[r.outcome].label}`)}
+            onPointerMove={tip.show(`Task ${i + 1}: ${states && states[i] !== "over" ? { coming: "not here yet", waiting: "waiting for a worker", running: "running", stuck: "stuck on a hung tool" }[states[i] as "coming"] : OUTCOME[r.outcome].label}`)}
             onPointerLeave={tip.hide}
           />
         ))}

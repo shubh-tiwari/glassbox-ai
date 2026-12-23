@@ -3,6 +3,7 @@ import { RAG, simulateRag, type ChunkSize, type RagDesign, type RagLoss, type Ra
 import { Segmented, Slider } from "../components/controls";
 import { Lesson, type LessonStep } from "../components/Lesson";
 import { useTooltip } from "../components/Tooltip";
+import { PlayerBar, usePlayer } from "../components/motion";
 import { VisualizerPage } from "../components/VisualizerPage";
 import { EXERCISES } from "../practice-files";
 import { systemStage } from "../study/systems";
@@ -28,17 +29,44 @@ const LOSS: Record<Exclude<RagLoss, "none" | "absent">, string> = {
   read: "in the prompt, but misread",
 };
 
+/** Length of the run on screen, and how long one question takes to cross the pipeline. */
+const SECONDS = 13;
+const TRIP = 2.6;
+
+/** The same run, counting only the first `done` questions. */
+function soFar(result: RagResult, done: number): RagResult {
+  if (done >= result.questions.length) return result;
+  const fates = { right: 0, declinedRightly: 0, declined: 0, wrong: 0 };
+  const losses = { none: 0, absent: 0, cut: 0, stale: 0, search: 0, rank: 0, read: 0 };
+  for (const q of result.questions.slice(0, done)) {
+    fates[q.fate]++;
+    losses[q.loss]++;
+  }
+  return { ...result, fates, losses };
+}
+
 export function RagPage({ tab }: { tab: string | null }) {
   const [design, setDesign] = React.useState<RagDesign>(BARE);
   const [load, setLoad] = React.useState<Load>(LOAD);
-  const change = (patch: Partial<RagDesign>) => setDesign((d) => ({ ...d, ...patch }));
-  const press = (patch: Partial<Load>) => setLoad((l) => ({ ...l, ...patch }));
+  const player = usePlayer(SECONDS);
+  // A changed setting shows its result at once; new questions and examples are played.
+  const change = (patch: Partial<RagDesign>) => {
+    setDesign((d) => ({ ...d, ...patch }));
+    player.finish();
+  };
+  const press = (patch: Partial<Load>) => {
+    setLoad((l) => ({ ...l, ...patch }));
+    if (patch.seed === undefined) player.finish();
+    else player.show(0, 1);
+  };
   const result = React.useMemo(() => simulateRag(design, load), [design, load]);
   const preset = (label: string, d: RagDesign, l: Partial<Load> = {}) => {
     const goal = { ...LOAD, ...l };
-    return { label, run: () => (setDesign(d), setLoad(goal)), on: same(design, d) && same(load, goal) };
+    return { label, run: () => (setDesign(d), setLoad(goal), player.show(0, 1)), on: same(design, d) && same(load, goal) };
   };
   const { fates } = result;
+  const done = player.t >= 1 ? RAG.questions : Math.max(0, Math.floor(((player.t * SECONDS - TRIP) / (SECONDS - TRIP)) * RAG.questions));
+  const live = React.useMemo(() => soFar(result, done), [result, done]);
   const handled = (fates.right + fates.declinedRightly) / RAG.questions;
   const wrong = fates.wrong / RAG.questions;
   const goals = [
@@ -180,8 +208,11 @@ export function RagPage({ tab }: { tab: string | null }) {
             </aside>
 
             <section className="viz-main" aria-label="The pipeline">
-              <Pipeline design={design} load={load} result={result} onChange={change} />
-              <Losses result={result} />
+              <PlayerBar player={player} label="Ask the questions">
+                <b>{n(done)}</b> of {n(RAG.questions)} questions answered, <b>{n(live.fates.wrong)}</b> wrong
+              </PlayerBar>
+              <Pipeline design={design} result={live} clock={player.t < 1 ? player.t * SECONDS : null} onChange={change} />
+              <Losses result={live} final={result} />
               <RecallChart design={design} load={load} onPick={(k) => change({ k })} />
               <dl className="viz-stats">
                 <div data-status={handled < 0.5 ? "bad" : undefined}>
@@ -263,7 +294,7 @@ export function RagPage({ tab }: { tab: string | null }) {
 
 /* ── The pipeline, with what each stage loses ────────────────────────── */
 
-function Pipeline({ design, load, result, onChange }: { design: RagDesign; load: Load; result: RagResult; onChange: (patch: Partial<RagDesign>) => void }) {
+function Pipeline({ design, result, clock, onChange }: { design: RagDesign; result: RagResult; clock: number | null; onChange: (patch: Partial<RagDesign>) => void }) {
   const l = result.losses;
   const lost = (count: number, what: string) => (count > 0 ? `${count} ${what}` : `none ${what}`);
   const BAD = 40;
@@ -279,12 +310,27 @@ function Pipeline({ design, load, result, onChange }: { design: RagDesign; load:
     { id: "model", x: at(3), y: 156, name: "Model", value: lost(l.read, "misread"), note: design.mayDecline ? "may say “not found”" : "always answers", bad: l.read > BAD, on: design.mayDecline, toggle: () => onChange({ mayDecline: !design.mayDecline }) },
   ];
   const H = 92;
+  // One dot for every fifth question, on a lane under the boxes.
+  const LANE = 156 + H + 15;
+  const FALLS: Partial<Record<RagLoss, number>> = { cut: at(0) + W / 2, search: at(0) + W / 2, rank: at(2) + W / 2, stale: at(3) + W / 2, read: at(3) + W / 2 };
+  const dots =
+    clock === null
+      ? []
+      : result.questions.flatMap((q, i) => {
+          const f = (clock - (i / RAG.questions) * (SECONDS - TRIP)) / TRIP;
+          if (i % 5 !== 0 || f < 0 || f > 1) return [];
+          const x = f * (at(3) + W);
+          const edge = FALLS[q.loss];
+          if (edge === undefined || x < edge) return [{ i, x, y: LANE, lost: false, fade: 1 }];
+          const drop = (x - edge) / 90;
+          return drop < 1 ? [{ i, x: edge + 14 * drop, y: LANE + 26 * drop ** 2, lost: true, fade: 1 - drop ** 3 }] : [];
+        });
   return (
     <div className="viz-figure">
       <h2 className="viz-figure-title">
         The pipeline <span className="tag">simulated</span>
       </h2>
-      <svg viewBox="-2 -20 768 272" role="group" aria-label={`The pipeline. ${parts.map((p) => `${p.name}: ${p.value}`).join("; ")}.`}>
+      <svg viewBox="-2 -20 768 316" role="group" aria-label={`The pipeline. ${parts.map((p) => `${p.name}: ${p.value}`).join("; ")}.`}>
         <defs>
           <marker id="rg-head" viewBox="0 0 6 6" refX={5} refY={3} markerWidth={7} markerHeight={7} orient="auto">
             <path className="ah-head" d="M0 0.5 L5.5 3 L0 5.5 Z" />
@@ -302,6 +348,10 @@ function Pipeline({ design, load, result, onChange }: { design: RagDesign; load:
         <path className="ah-wire" d={`M${at(2) + W / 2} ${H} V124 H${at(0) + W - 26} V152`} markerEnd="url(#rg-head)" />
         {[0, 1, 2].map((i) => (
           <path key={i} className="ah-wire" d={`M${at(i) + W} ${156 + H / 2} H${at(i + 1) - 2}`} markerEnd="url(#rg-head)" />
+        ))}
+        <path className="lane" d={`M0 ${LANE} H${at(3) + W}`} />
+        {dots.map((d) => (
+          <circle key={d.i} className="lane-dot" data-lost={d.lost ? "" : undefined} cx={d.x} cy={d.y} r={3.5} opacity={d.fade} />
         ))}
         {parts.map((p) => (
           <g
@@ -340,7 +390,7 @@ function Pipeline({ design, load, result, onChange }: { design: RagDesign; load:
         ))}
       </svg>
       <p className="viz-axis-text">
-        Numbers count questions out of {n(RAG.questions)}, in a library of {n(load.documents)} documents. Click Documents, Chunks, Search, Reranker or Model to change them.
+        Numbers count questions out of {n(RAG.questions)}. Each dot is one question in five; it turns red and falls where its answer is lost. Click Documents, Chunks, Search, Reranker or Model to change them.
       </p>
     </div>
   );
@@ -348,7 +398,7 @@ function Pipeline({ design, load, result, onChange }: { design: RagDesign; load:
 
 /* ── What became of the questions, and why ───────────────────────────── */
 
-function Losses({ result }: { result: RagResult }) {
+function Losses({ result, final }: { result: RagResult; final: RagResult }) {
   const tip = useTooltip();
   const { fates, losses } = result;
   const W = 760;
@@ -361,7 +411,8 @@ function Losses({ result }: { result: RagResult }) {
   ];
   let x = 0;
   const reasons = (Object.keys(LOSS) as (keyof typeof LOSS)[]).map((key) => ({ key, count: losses[key] }));
-  const top = Math.max(50, ...reasons.map((r) => r.count));
+  // The scale is set by the finished run, so it holds still while the bars grow.
+  const top = Math.max(50, ...reasons.map((r) => final.losses[r.key]));
   return (
     <div className="viz-figure" ref={tip.hostRef}>
       <h2 className="viz-figure-title">What became of {n(total)} questions</h2>

@@ -102,3 +102,18 @@ export function PlayerBar({ player, label, disabled = false, children }: { playe
     </div>
   );
 }
+
+/** A round number of requests per square, so that the largest pile still fits. */
+export const pileUnit = (most: number, squares: number): number => [1, 2, 5, 10, 20, 50, 100, 200, 500].find((unit) => most / unit <= squares) ?? 1000;
+
+/** Things waiting, as a pile of small squares that fills row by row from the bottom. For use inside an SVG. */
+export function Pile({ x, y, columns, rows, count, unit, bad = false }: { x: number; y: number; columns: number; rows: number; count: number; unit: number; bad?: boolean }) {
+  const PITCH = 8;
+  return (
+    <g className="pile" data-bad={bad ? "" : undefined}>
+      {Array.from({ length: Math.min(columns * rows, Math.ceil(count / unit)) }, (_, i) => (
+        <rect key={i} x={x + (columns - 1 - (i % columns)) * PITCH} y={y + (rows - 1 - Math.floor(i / columns)) * PITCH} width={PITCH - 2} height={PITCH - 2} />
+      ))}
+    </g>
+  );
+}

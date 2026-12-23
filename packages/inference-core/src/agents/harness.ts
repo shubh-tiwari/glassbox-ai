@@ -208,6 +208,8 @@ export function runAgentTask(design: HarnessDesign, load: Pick<HarnessLoad, "tur
 
 export interface HarnessResult {
   readonly runs: readonly HarnessRun[];
+  /** When each task arrived, in seconds. */
+  readonly arrivals: readonly number[];
   /** Seconds each task waited for a worker. */
   readonly waits: readonly number[];
   readonly doneShare: number;
@@ -243,6 +245,7 @@ export function simulateHarness(design: HarnessDesign, load: HarnessLoad): Harne
   const sum = (f: (r: HarnessRun) => number) => runs.reduce((total, r) => total + f(r), 0);
   return {
     runs,
+    arrivals,
     waits,
     outcomes,
     doneShare: outcomes.done / runs.length,
