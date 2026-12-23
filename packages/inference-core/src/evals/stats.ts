@@ -25,12 +25,12 @@ export function simulateEval(p: number, n: number, seed: number): boolean[] {
 }
 
 /**
- * Across `runs` simulated evals of two models on n tasks each, the share in which the model with
- * the lower true pass rate scores at least as high as the better one.
+ * Two models through `runs` simulated evals of n tasks each.
+ * Returns, per run, passes(better) − passes(worse). Deterministic in the seed.
  */
-export function wrongWinnerRate(pBetter: number, pWorse: number, n: number, runs: number, seed: number): number {
+export function scoreGaps(pBetter: number, pWorse: number, n: number, runs: number, seed: number): number[] {
   const random = seededRandom(seed);
-  let wrong = 0;
+  const gaps: number[] = [];
   for (let run = 0; run < runs; run++) {
     let better = 0;
     let worse = 0;
@@ -38,9 +38,14 @@ export function wrongWinnerRate(pBetter: number, pWorse: number, n: number, runs
       if (random() < pBetter) better++;
       if (random() < pWorse) worse++;
     }
-    if (worse >= better) wrong++;
+    gaps.push(better - worse);
   }
-  return wrong / runs;
+  return gaps;
+}
+
+/** The share of those runs in which the model with the lower true pass rate scores at least as high as the better one. */
+export function wrongWinnerRate(pBetter: number, pWorse: number, n: number, runs: number, seed: number): number {
+  return scoreGaps(pBetter, pWorse, n, runs, seed).filter((gap) => gap <= 0).length / runs;
 }
 
 /**

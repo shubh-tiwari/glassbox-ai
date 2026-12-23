@@ -47,8 +47,14 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Shared page frame (`VisualizerPage`), lesson panel and tooltip, so a new page is mostly its figure
 - [x] Text map stages link to their deeper pages
 
+## Step 3 ✅
+- [x] Agent loop page: context strip per turn, step/play, input split by price, caching, compaction, window overflow
+- [x] Memory retrieval page: free-text search over twelve notes, matched words, score working, resulting prompt
+- [x] Evals page: one run with Wilson intervals, 400 replays, tasks needed, pass^k
+- [x] `practice/05-agent-loop`, `06-memory-retrieval`, `07-evals`, checked against the site through `expected.json`
+- [x] Agent questions added to the Questions page
+
 ## Next steps (agreed order)
-3. Agents: loop and context, memory retrieval, evals
 4. Next-token trainer, LoRA
 5. Diffusion sampler, diffusion training
 6. Continuous batching, SFT vs. DPO

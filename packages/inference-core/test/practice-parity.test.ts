@@ -4,6 +4,10 @@ import raw from "../../../practice/01-kv-cache/expected.json";
 import attentionRaw from "../../../practice/02-attention/expected.json";
 import samplingRaw from "../../../practice/03-sampling/expected.json";
 import memoryRaw from "../../../practice/04-gpu-memory/expected.json";
+import agentRaw from "../../../practice/05-agent-loop/expected.json";
+import retrievalRaw from "../../../practice/06-memory-retrieval/expected.json";
+import evalsRaw from "../../../practice/07-evals/expected.json";
+import { buildIndex, passAll, rank, retrieve, scoreGaps, simulateAgent, simulateEval, tasksNeeded, terms, wilson, wrongWinnerRate } from "../src/index.js";
 import { attend, estimateKvCache, GiB, memoryBudget, previousTokenHead, sampleIndex, softmax, topK, topP, transformerParams, vectorStorage, weightBytes } from "../src/index.js";
 
 /**
@@ -73,5 +77,52 @@ describe("practice/04-gpu-memory/expected.json matches inference-core", () => {
     expect(kv).toBe(c.kv_bytes_per_request);
     const gpu = c.gpu_gib * GiB;
     expect(memoryBudget({ gpuBytes: gpu, weightBytes: weights, kvPerRequestBytes: kv, batch: 1, reserveBytes: c.reserve_fraction * gpu }).maxBatch).toBe(c.max_requests);
+  });
+});
+
+describe("practice/05-agent-loop/expected.json matches inference-core", () => {
+  const prices = { input: agentRaw.prices.input, cacheRead: agentRaw.prices.cache_read, cacheWrite: agentRaw.prices.cache_write, output: agentRaw.prices.output };
+  it.each(agentRaw.runs)("$name", (c) => {
+    const a: { fixed: number; output_per_turn: number; result_per_turn: number; turns: number; window: number; caching?: boolean; compact_at?: number; summary_tokens?: number } = c.args;
+    const run = simulateAgent({ fixedTokens: a.fixed, outputPerTurn: a.output_per_turn, resultPerTurn: a.result_per_turn, turns: a.turns, window: a.window, caching: a.caching ?? false, compactAt: a.compact_at ?? null, summaryTokens: a.summary_tokens ?? 0, prices });
+    expect(run.turns.map((t) => t.input)).toEqual(c.inputs);
+    expect(run.turns.filter((t) => t.compacted).map((t) => t.turn)).toEqual(c.compacted_turns);
+    expect(run.turns.at(-1)!.cumulativeInput).toBe(c.total_input);
+    expect(run.turns.at(-1)!.cumulativeCost).toBeCloseTo(c.total_cost, 6);
+    expect(run.failedAt).toBe(c.failed_at);
+  });
+});
+
+describe("practice/06-memory-retrieval/expected.json matches inference-core", () => {
+  const index = buildIndex(retrievalRaw.memories);
+  it("idf", () => {
+    for (const [term, value] of Object.entries(retrievalRaw.idf)) expect(index.idf.get(term)).toBeCloseTo(value, 9);
+  });
+  it.each(retrievalRaw.ranked)("$query", (c) => {
+    expect(terms(c.query)).toEqual(c.terms);
+    const hits = rank(index, c.query).filter((h) => h.score > 0);
+    expect(hits.map((h) => h.doc)).toEqual(c.hits.map((h) => h.doc));
+    hits.forEach((h, i) => {
+      expect(h.score).toBeCloseTo(c.hits[i]!.score, 9);
+      expect(h.matched).toEqual(c.hits[i]!.matched);
+    });
+  });
+  it.each(retrievalRaw.retrievals)("retrieve: $query k = $k, min = $min_score", (c) => {
+    expect(retrieve(index, c.query, c.k, c.min_score).map((h) => h.doc)).toEqual(c.docs);
+  });
+});
+
+describe("practice/07-evals/expected.json matches inference-core", () => {
+  it.each(evalsRaw.wilson)("Wilson $passes of $n", (c) => {
+    const { low, high } = wilson(c.passes, c.n);
+    expect(low).toBeCloseTo(c.low, 9);
+    expect(high).toBeCloseTo(c.high, 9);
+  });
+  it.each(evalsRaw.tasks_needed)("tasks needed, $p_a vs $p_b", (c) => expect(tasksNeeded(c.p_a, c.p_b)).toBe(c.tasks));
+  it.each(evalsRaw.pass_all)("pass all $k at $p", (c) => expect(passAll(c.p, c.k)).toBeCloseTo(c.value, 9));
+  it.each(evalsRaw.simulated)("simulated eval, seed $seed", (c) => expect(simulateEval(c.p, c.n, c.seed).filter(Boolean)).toHaveLength(c.passes));
+  it.each(evalsRaw.wrong_winner)("wrong winner, n = $n", (c) => {
+    expect(scoreGaps(c.p_better, c.p_worse, c.n, c.runs, c.seed).slice(0, 8)).toEqual(c.first_gaps);
+    expect(wrongWinnerRate(c.p_better, c.p_worse, c.n, c.runs, c.seed)).toBeCloseTo(c.rate, 12);
   });
 });

@@ -1,17 +1,22 @@
 import * as React from "react";
 import { ComputeCard, QuestionCard, type ResolvedCompute } from "../study/Questions";
 import { resolveCompute } from "../study/StageView";
+import { AGENT_STAGES } from "../study/agents";
 import { IMAGE_TRACK, defaultImageCtx } from "../study/image";
 import { useProgress } from "../study/progress";
 import { TEXT_TRACK, defaultTextCtx } from "../study/text";
 import { KIND_HINT, KIND_LABEL, type QKind, type Question, type Track } from "../study/types";
 import "../study/study.css";
 
+type TrackId = "text" | "image" | "agents";
+const TRACK_LABEL: Record<TrackId, string> = { text: "Text", image: "Image", agents: "Agents" };
+
 interface Item {
   readonly id: string;
   readonly kind: QKind;
-  readonly track: "text" | "image";
-  readonly stage: string;
+  readonly track: TrackId;
+  /** Where the question is explained. */
+  readonly href: string;
   readonly stageName: string;
   readonly talk?: Question;
   readonly compute?: ResolvedCompute;
@@ -19,13 +24,18 @@ interface Item {
 
 function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
   return track.stages.flatMap((stage) => [
-    ...stage.questions.map((q): Item => ({ id: q.id, kind: q.kind, track: track.id, stage: stage.id, stageName: stage.name, talk: q })),
-    ...(stage.compute ?? []).map((q): Item => ({ id: q.id, kind: q.kind, track: track.id, stage: stage.id, stageName: stage.name, compute: resolveCompute(q, ctx) })),
+    ...stage.questions.map((q): Item => ({ id: q.id, kind: q.kind, track: track.id, href: `#/${track.id}/${stage.id}`, stageName: stage.name, talk: q })),
+    ...(stage.compute ?? []).map((q): Item => ({ id: q.id, kind: q.kind, track: track.id, href: `#/${track.id}/${stage.id}`, stageName: stage.name, compute: resolveCompute(q, ctx) })),
   ]);
 }
 
+const AGENT_ITEMS: readonly Item[] = AGENT_STAGES.flatMap((stage) => {
+  const where = { track: "agents" as const, href: `#/${stage.id}`, stageName: stage.name };
+  return [...stage.questions.map((q): Item => ({ id: q.id, kind: q.kind, talk: q, ...where })), ...stage.compute.map((q): Item => ({ id: q.id, kind: q.kind, compute: q, ...where }))];
+});
+
 /** Numeric questions here use each track's default settings; the numbers are stated in the question. */
-const ALL: readonly Item[] = [...itemsOf(TEXT_TRACK, defaultTextCtx()), ...itemsOf(IMAGE_TRACK, defaultImageCtx())];
+const ALL: readonly Item[] = [...itemsOf(TEXT_TRACK, defaultTextCtx()), ...itemsOf(IMAGE_TRACK, defaultImageCtx()), ...AGENT_ITEMS];
 
 type Status = "all" | "new" | "review" | "known";
 const STATUS_LABEL: Record<Status, string> = { all: "All", new: "Not answered", review: "Review again", known: "Got it" };
@@ -45,7 +55,7 @@ function Filter<T extends string>({ label, value, options, onChange }: { label: 
 
 export function PracticePage() {
   const [marks] = useProgress();
-  const [track, setTrack] = React.useState<"all" | "text" | "image">("all");
+  const [track, setTrack] = React.useState<"all" | TrackId>("all");
   const [kind, setKind] = React.useState<QKind | "all">("all");
   const [status, setStatus] = React.useState<Status>("all");
 
@@ -58,11 +68,11 @@ export function PracticePage() {
     <>
       <header className="page-head">
         <p className="eyebrow">Questions</p>
-        <h1>Every question from both maps, in one list.</h1>
-        <p className="lede">Answer out loud before you reveal anything, then rate yourself. Your ratings stay in this browser. Each question links back to its stage on the map.</p>
+        <h1>Every question on the site, in one list.</h1>
+        <p className="lede">Answer out loud before you reveal anything, then rate yourself. Your ratings stay in this browser. Each question links back to the page that explains it.</p>
       </header>
       <section className="panel practice-bar">
-        <Filter label="Track" value={track} onChange={setTrack} options={[{ value: "all", label: "Both" }, { value: "text", label: "Text" }, { value: "image", label: "Image" }]} />
+        <Filter label="Track" value={track} onChange={setTrack} options={[{ value: "all", label: "All" }, ...(["text", "image", "agents"] as const).map((t) => ({ value: t, label: TRACK_LABEL[t] }))]} />
         <Filter
           label="Interview"
           value={kind}
@@ -87,8 +97,8 @@ export function PracticePage() {
         <ol className="q-list practice-list">
           {shown.map((item) => {
             const where = (
-              <a className="q-where" href={`#/${item.track}/${item.stage}`}>
-                {item.track === "text" ? "Text" : "Image"} · {item.stageName} →
+              <a className="q-where" href={item.href}>
+                {TRACK_LABEL[item.track]} · {item.stageName} →
               </a>
             );
             return item.talk ? <QuestionCard key={item.id} question={item.talk} where={where} /> : <ComputeCard key={item.id} question={item.compute!} where={where} />;

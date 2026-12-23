@@ -41,3 +41,6 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 02 | [Attention](02-attention/) | Attention |
 | 03 | [Sampling](03-sampling/) | Sampling |
 | 04 | [GPU memory budget](04-gpu-memory/) | GPU memory budget |
+| 05 | [Agent loop](05-agent-loop/) | Agent loop and context |
+| 06 | [Memory retrieval](06-memory-retrieval/) | Memory retrieval |
+| 07 | [Evals](07-evals/) | Evals |

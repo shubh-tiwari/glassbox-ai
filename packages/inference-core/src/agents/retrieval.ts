@@ -63,3 +63,10 @@ export function rank(index: RetrievalIndex, query: string): Hit[] {
     })
     .sort((a, b) => b.score - a.score || a.doc - b.doc);
 }
+
+/** The documents to put in the prompt: at most k, each scoring above 0 and at least minScore. */
+export function retrieve(index: RetrievalIndex, query: string, k = 3, minScore = 0): Hit[] {
+  return rank(index, query)
+    .filter((hit) => hit.score > 0 && hit.score >= minScore)
+    .slice(0, k);
+}

@@ -1,0 +1,176 @@
+{
+ "note": "Written from solution.py; checked by test_memory_retrieval.py and by the site's own tests.",
+ "memories": [
+  "Deploys go out on Tuesday mornings. Never deploy on a Friday.",
+  "The staging database is Postgres 15 in the eu-west region.",
+  "Priya owns the payments service. Ask her before changing its retry logic.",
+  "Run the tests with pnpm test. The integration tests need Docker running.",
+  "The user prefers TypeScript over JavaScript for new services.",
+  "The public API rate limit is 100 requests per minute for each key.",
+  "Write documentation in British spelling.",
+  "The billing job failed twice in June because of a timezone bug.",
+  "Car parking at the office has to be booked a day ahead.",
+  "The user's dog is called Biscuit.",
+  "Production database backups run every night at 02:00 UTC.",
+  "Feature flags live in the config service, not in environment variables."
+ ],
+ "idf": {
+  "database": 2.466337068793,
+  "postgres": 2.871802176902,
+  "service": 2.466337068793,
+  "run": 2.466337068793,
+  "tests": 2.871802176902
+ },
+ "ranked": [
+  {
+   "query": "When can I deploy?",
+   "terms": [
+    "can",
+    "deploy"
+   ],
+   "hits": [
+    {
+     "doc": 0,
+     "score": 0.353553390593,
+     "matched": [
+      "deploy"
+     ]
+    }
+   ]
+  },
+  {
+   "query": "Which database does staging use?",
+   "terms": [
+    "database",
+    "staging",
+    "use"
+   ],
+   "hits": [
+    {
+     "doc": 1,
+     "score": 0.507829985008,
+     "matched": [
+      "database",
+      "staging"
+     ]
+    },
+    {
+     "doc": 10,
+     "score": 0.192200027906,
+     "matched": [
+      "database"
+     ]
+    }
+   ]
+  },
+  {
+   "query": "How do I run the tests?",
+   "terms": [
+    "run",
+    "tests"
+   ],
+   "hits": [
+    {
+     "doc": 3,
+     "score": 0.63378346499,
+     "matched": [
+      "run",
+      "tests"
+     ]
+    },
+    {
+     "doc": 10,
+     "score": 0.192200027906,
+     "matched": [
+      "run"
+     ]
+    }
+   ]
+  },
+  {
+   "query": "Who is responsible for payments?",
+   "terms": [
+    "responsible",
+    "payments"
+   ],
+   "hits": [
+    {
+     "doc": 2,
+     "score": 0.320460853339,
+     "matched": [
+      "payments"
+     ]
+    }
+   ]
+  },
+  {
+   "query": "Why did billing break in June?",
+   "terms": [
+    "why",
+    "billing",
+    "break",
+    "june"
+   ],
+   "hits": [
+    {
+     "doc": 7,
+     "score": 0.5,
+     "matched": [
+      "billing",
+      "june"
+     ]
+    }
+   ]
+  },
+  {
+   "query": "Where do I leave my automobile?",
+   "terms": [
+    "leave",
+    "automobile"
+   ],
+   "hits": []
+  }
+ ],
+ "retrievals": [
+  {
+   "query": "How do I run the tests?",
+   "k": 3,
+   "min_score": 0.0,
+   "docs": [
+    3,
+    10
+   ]
+  },
+  {
+   "query": "How do I run the tests?",
+   "k": 1,
+   "min_score": 0.0,
+   "docs": [
+    3
+   ]
+  },
+  {
+   "query": "How do I run the tests?",
+   "k": 3,
+   "min_score": 0.3,
+   "docs": [
+    3
+   ]
+  },
+  {
+   "query": "Which database does staging use?",
+   "k": 2,
+   "min_score": 0.0,
+   "docs": [
+    1,
+    10
+   ]
+  },
+  {
+   "query": "Where do I leave my automobile?",
+   "k": 3,
+   "min_score": 0.0,
+   "docs": []
+  }
+ ]
+}

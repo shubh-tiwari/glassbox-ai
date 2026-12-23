@@ -115,3 +115,56 @@
 .chart-here { font: 12px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
 .chart-hit { fill: transparent; }
 .controls > .tries { margin-top: -6px; }
+
+/* agent loop */
+.ctx-block[data-kind="fixed"] { fill: var(--anatomy-hi); }
+.ctx-block[data-kind="summary"] { fill: var(--anatomy-strong); opacity: .55; }
+.ctx-block[data-kind="output"] { fill: var(--anatomy-mid); }
+.ctx-block[data-kind="result"] { fill: var(--anatomy-lo); }
+.viz-legend li[data-key="ctx-fixed"]::before { background: var(--anatomy-hi); }
+.viz-legend li[data-key="ctx-summary"]::before { background: var(--anatomy-strong); opacity: .55; }
+.viz-legend li[data-key="ctx-output"]::before { background: var(--anatomy-mid); }
+.viz-legend li[data-key="ctx-result"]::before { background: var(--anatomy-lo); }
+.stepper { display: flex; align-items: center; gap: 6px; font: 12px var(--anatomy-mono); color: var(--anatomy-text); }
+.stepper span { margin-left: 8px; }
+.stepper .try:disabled { opacity: .35; cursor: default; }
+.turn-bar { cursor: pointer; outline: none; }
+.turn-bar:not([data-on], :hover, :focus-visible) .mem-weights { fill: color-mix(in srgb, var(--data-1) 70%, var(--anatomy-card)); }
+.turn-bar:not([data-on], :hover, :focus-visible) .mem-kv { fill: color-mix(in srgb, var(--data-2) 70%, var(--anatomy-card)); }
+.turn-caret { fill: var(--anatomy-strong); }
+.turn-mark { font: 10.5px var(--anatomy-mono); fill: var(--anatomy-strong); }
+.turn-fail { font: 500 12.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-red); }
+.viz-table[data-plain] td:last-child { width: auto; }
+.viz-table b { color: var(--anatomy-strong); font-weight: 600; }
+
+/* memory retrieval */
+label.viz-figure-title { display: block; }
+.query-input { width: 100%; box-sizing: border-box; font: 15px ui-sans-serif, system-ui, sans-serif; color: var(--anatomy-strong); background: var(--anatomy-page); border: 1px solid var(--anatomy-mid); padding: 10px 12px; }
+.query-input:focus-visible { outline: 2px solid var(--anatomy-hi); outline-offset: 1px; }
+.query-terms { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; align-items: center; margin: 10px 0 6px; font: 12px var(--anatomy-mono); color: var(--anatomy-text); }
+.query-terms span { padding: 4px 8px; color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 18%, transparent); }
+.query-terms small { margin-left: 7px; font-size: 10.5px; color: var(--anatomy-text); }
+.query-terms span[data-unknown] { color: var(--anatomy-muted); background: none; box-shadow: inset 0 0 0 1px var(--rule); }
+.query-terms span[data-unknown] small { color: var(--anatomy-muted); }
+.memory-list { list-style: none; margin: 0; padding: 0; }
+.memory-list li { display: grid; grid-template-columns: minmax(0, 1fr) 110px 34px 82px; gap: 12px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--rule); font-size: 13.5px; line-height: 1.45; }
+.memory-list li:last-child { border-bottom: 0; }
+.memory-list li[data-used] { background: color-mix(in srgb, var(--anatomy-mid) 12%, transparent); box-shadow: inset 2px 0 0 var(--anatomy-hi); }
+.memory-list li[data-used] .memory-text { color: var(--anatomy-strong); }
+.memory-list li[data-zero] { color: var(--anatomy-muted); }
+.memory-list .viz-meter { width: 100%; margin: 0; }
+.memory-list mark { color: inherit; background: none; text-decoration: underline; text-decoration-color: var(--data-2); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.memory-score { font: 12px var(--anatomy-mono); text-align: right; }
+.memory-state { font: 11px var(--anatomy-mono); }
+.tries[data-stack] { display: grid; }
+.tries[data-stack] .try { text-align: left; line-height: 1.4; }
+.prompt-box { margin: 0; padding: 12px 14px; white-space: pre-wrap; font: 12.5px/1.6 var(--anatomy-mono); color: var(--anatomy-strong); background: var(--anatomy-page); box-shadow: inset 0 0 0 1px var(--rule); }
+
+/* evals */
+.eval-name { font: 600 14px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.eval-interval { fill: var(--anatomy-mid); }
+.eval-dot { fill: var(--anatomy-strong); stroke: var(--anatomy-card); stroke-width: 2; }
+.eval-truth { stroke: var(--data-2); stroke-width: 2.5; }
+.viz-legend li[data-key="dot"]::before { width: 10px; height: 10px; border-radius: 50%; background: var(--anatomy-strong); }
+.viz-legend li[data-key="interval"]::before { background: var(--anatomy-mid); }
+.viz-legend li[data-key="truth"]::before { width: 3px; height: 14px; margin: 0 5px; background: var(--data-2); }

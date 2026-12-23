@@ -69,8 +69,12 @@ export const TOPICS: readonly Topic[] = [
     name: "AI agents",
     about: "The harness around a model: the tool loop, the context window, memory, and how to evaluate it.",
     verb: "Give it tools",
-    items: [],
-    next: ["Agent loop and context", "Memory retrieval", "Evals"],
+    items: [
+      { name: "Agent loop and context", blurb: "Step through a run turn by turn. See the context grow, what caching saves, and what happens when the window runs out.", href: "#/agent-loop", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+      { name: "Memory retrieval", blurb: "Ask a question and see how twelve saved notes are scored, why each one matched, and which reach the prompt.", href: "#/memory-retrieval", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+      { name: "Evals", blurb: "Set the true quality of two models, run an eval, and find out how often it picks the wrong winner.", href: "#/evals", kind: "Visualizer", has: ["Learn", "Code", "Practice"] },
+    ],
+    next: [],
   },
   {
     id: "system-design",
@@ -83,4 +87,4 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents" };

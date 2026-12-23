@@ -12,7 +12,7 @@ An interactive, open-source study tool. Each page is something you operate. A pa
 | Training | | Next-token trainer, diffusion training |
 | Fine-tuning | | LoRA, SFT vs. DPO |
 | Inference | **KV cache**, **Sampling**, **GPU memory budget** | Diffusion sampler, continuous batching |
-| AI agents | | Agent loop and context window, memory retrieval, evals |
+| AI agents | **Agent loop and context**, **Memory retrieval**, **Evals** | |
 | System design | | LLM serving stack, agent harness, RAG system, eval pipeline |
 
 Pages in bold have four tabs: Visualize, Learn, Code and Practice. The maths for most of the "next" visualizers is already written and tested in `packages/inference-core`; their pages are not built yet.

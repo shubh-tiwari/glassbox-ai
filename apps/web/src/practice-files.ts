@@ -11,6 +11,18 @@ import memoryReadme from "../../../practice/04-gpu-memory/README.md?raw";
 import memorySolution from "../../../practice/04-gpu-memory/solution.py?raw";
 import memoryStarter from "../../../practice/04-gpu-memory/starter.py?raw";
 import memoryTests from "../../../practice/04-gpu-memory/test_gpu_memory.py?raw";
+import agentLoopReadme from "../../../practice/05-agent-loop/README.md?raw";
+import agentLoopSolution from "../../../practice/05-agent-loop/solution.py?raw";
+import agentLoopStarter from "../../../practice/05-agent-loop/starter.py?raw";
+import agentLoopTests from "../../../practice/05-agent-loop/test_agent_loop.py?raw";
+import memoryRetrievalReadme from "../../../practice/06-memory-retrieval/README.md?raw";
+import memoryRetrievalSolution from "../../../practice/06-memory-retrieval/solution.py?raw";
+import memoryRetrievalStarter from "../../../practice/06-memory-retrieval/starter.py?raw";
+import memoryRetrievalTests from "../../../practice/06-memory-retrieval/test_memory_retrieval.py?raw";
+import evalsReadme from "../../../practice/07-evals/README.md?raw";
+import evalsSolution from "../../../practice/07-evals/solution.py?raw";
+import evalsStarter from "../../../practice/07-evals/starter.py?raw";
+import evalsTests from "../../../practice/07-evals/test_evals.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -25,4 +37,7 @@ export const EXERCISES = {
   attention: { folder: "02-attention", testFile: "test_attention.py", readme: attentionReadme, solution: attentionSolution, starter: attentionStarter, tests: attentionTests },
   sampling: { folder: "03-sampling", testFile: "test_sampling.py", readme: samplingReadme, solution: samplingSolution, starter: samplingStarter, tests: samplingTests },
   gpuMemory: { folder: "04-gpu-memory", testFile: "test_gpu_memory.py", readme: memoryReadme, solution: memorySolution, starter: memoryStarter, tests: memoryTests },
+  agentLoop: { folder: "05-agent-loop", testFile: "test_agent_loop.py", readme: agentLoopReadme, solution: agentLoopSolution, starter: agentLoopStarter, tests: agentLoopTests },
+  memoryRetrieval: { folder: "06-memory-retrieval", testFile: "test_memory_retrieval.py", readme: memoryRetrievalReadme, solution: memoryRetrievalSolution, starter: memoryRetrievalStarter, tests: memoryRetrievalTests },
+  evals: { folder: "07-evals", testFile: "test_evals.py", readme: evalsReadme, solution: evalsSolution, starter: evalsStarter, tests: evalsTests },
 } satisfies Record<string, Exercise>;

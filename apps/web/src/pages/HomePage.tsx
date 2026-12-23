@@ -45,9 +45,11 @@ export function HomePage({ focus }: { focus: string | null }) {
             ) : (
               <p className="topic-empty">Nothing built here yet.</p>
             )}
+            {topic.next.length ? (
             <p className="topic-next">
               <span>Next</span> {topic.next.join(" · ")}
             </p>
+            ) : null}
           </div>
         </section>
       ))}
