@@ -53,6 +53,10 @@ docs/                     formulas, assumptions, checklist
 
 Simulation and drawing are separate: a machine's `model.ts` turns core estimates into what to draw; time only decides *how many tokens are filed now*, never a byte count.
 
+## Author
+
+Built by [Shubham Tiwari](https://github.com/shubh-tiwari).
+
 ## License
 
 MIT
