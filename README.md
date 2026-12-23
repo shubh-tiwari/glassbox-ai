@@ -4,8 +4,6 @@
 
 An interactive, open-source study tool. Each page is something you operate. A page can also carry a short lesson, the code behind it, and an exercise to run on your own machine.
 
-> Every number is **calculated** from a documented, tested formula in `packages/inference-core`. Nothing is a GPU benchmark, and no model weights are loaded.
-
 ## Topics
 
 | Topic | Built | Next |

@@ -51,10 +51,6 @@ export function App() {
         {page === "kv-cache" ? <KvCachePage tab={route.stage} /> : null}
         {page === "questions" ? <PracticePage /> : null}
       </main>
-      <footer className="foot">
-        Every number is calculated from formulas in <code>@glassbox/inference-core</code> that are covered by tests; none is measured on hardware. Model shapes come from published configurations; no weights are
-        loaded.
-      </footer>
     </div>
   );
 }

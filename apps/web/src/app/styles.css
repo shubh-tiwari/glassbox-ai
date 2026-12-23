@@ -201,3 +201,51 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 .md pre { background: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); box-shadow: inset 2px 0 0 var(--anatomy-mid); padding: 10px 14px; }
 .md ul, .q-answer ul { list-style: disc; }
 .md ol { list-style: decimal; }
+
+/* ── home: the path through the topics ── */
+.flow { margin: 0 0 34px; }
+.flow-scroll { overflow-x: auto; }
+.flow svg { display: block; width: 100%; min-width: 1040px; height: auto; }
+.flow-step { font: 10px var(--anatomy-mono); letter-spacing: .14em; fill: var(--anatomy-muted); }
+.flow-station > rect { fill: var(--anatomy-card); stroke: var(--rule); stroke-width: 1.5; transition: stroke .12s; }
+.flow-station:hover > rect, .flow-station:focus-visible > rect { stroke: var(--anatomy-hi); }
+.flow-station { outline: none; }
+.flow-name { font: 500 14.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.flow-item { font: 11.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-muted); }
+.flow-item[data-built] { fill: var(--anatomy-strong); }
+.flow-bullet { fill: none; stroke: var(--anatomy-mid); stroke-width: 1.2; }
+.flow-bullet[data-built] { fill: var(--anatomy-hi); stroke: var(--anatomy-hi); }
+.flow-hit { fill: transparent; }
+.flow-link:hover .flow-item, .flow-link:focus-visible .flow-item { text-decoration: underline; }
+.flow-link:hover .flow-hit { fill: color-mix(in srgb, var(--anatomy-mid) 16%, transparent); }
+.flow-link { outline: none; }
+
+.flow-part { fill: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); stroke: var(--anatomy-mid); stroke-width: 1.2; }
+.flow-token { fill: var(--anatomy-mid); stroke: none; }
+.flow-lit-part { fill: var(--anatomy-hi); stroke: var(--anatomy-hi); stroke-width: 1.2; }
+.flow-dot { fill: var(--anatomy-mid); }
+.flow-lit { fill: var(--anatomy-strong); }
+.flow-line { fill: none; stroke: var(--anatomy-mid); stroke-width: 1.2; stroke-linecap: round; }
+.flow-line[data-strong] { stroke: var(--anatomy-hi); stroke-width: 1.5; }
+.flow-line[data-lit] { stroke: var(--anatomy-strong); stroke-width: 2; }
+.flow-line[data-dashed] { stroke-dasharray: 3 3; }
+.flow-axis { fill: none; stroke: var(--anatomy-lo); stroke-width: 1.2; }
+.flow-head { fill: var(--anatomy-hi); }
+.flow-glyph-text { font: 9.5px var(--anatomy-mono); letter-spacing: .04em; fill: var(--anatomy-text); }
+
+@keyframes flow-march { to { stroke-dashoffset: -14; } }
+@keyframes flow-blink { 0%, 55% { opacity: 1; } 70%, 100% { opacity: .15; } }
+@keyframes flow-descend { 0% { offset-distance: 0%; } 70%, 100% { offset-distance: 100%; } }
+.flow-march { stroke-dasharray: 4 3; animation: flow-march 1.1s linear infinite; }
+.flow-blink { animation: flow-blink 1.4s ease-in-out infinite; }
+.flow-descend { offset-rotate: 0deg; animation: flow-descend 3.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .flow-march, .flow-blink { animation: none; }
+  .flow-descend { animation: none; offset-distance: 100%; }
+  .flow-station > rect { transition: none; }
+}
+
+.flow figcaption { display: flex; gap: 22px; margin-top: 12px; font: 10.5px var(--anatomy-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--anatomy-muted); }
+.flow figcaption span { display: flex; align-items: center; gap: 8px; }
+.flow figcaption span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px var(--anatomy-mid); }
+.flow figcaption span[data-built]::before { background: var(--anatomy-hi); box-shadow: none; }

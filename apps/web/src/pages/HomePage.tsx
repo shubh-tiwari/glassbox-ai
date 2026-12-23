@@ -1,5 +1,6 @@
 import * as React from "react";
 import { TOPICS } from "../catalog";
+import { HomeFlow } from "./HomeFlow";
 
 /** The front page: every topic, what is built in it, and what comes next. */
 export function HomePage({ focus }: { focus: string | null }) {
@@ -15,10 +16,11 @@ export function HomePage({ focus }: { focus: string | null }) {
         <p className="eyebrow">Glassbox</p>
         <h1>See how generative models and agents work. Then build the pieces yourself.</h1>
         <p className="lede">
-          Each page is something you operate, not a diagram to read: change a setting and watch the mechanism respond. A page can also carry a short lesson, the code behind it, and an exercise to run
-          on your own machine. {built} pages are built so far; the rest are listed under each topic.
+          Follow a model through its life: design it, teach it, adapt it, run it, give it tools, scale it. Each stop has pages you operate rather than read, and a page can carry a short lesson, the
+          code behind it, and an exercise to run on your own machine. {built} pages are built so far.
         </p>
       </header>
+      <HomeFlow />
       {TOPICS.map((topic, i) => (
         <section key={topic.id} id={`topic-${topic.id}`} className="topic" aria-labelledby={`topic-${topic.id}-name`}>
           <header className="topic-head">
