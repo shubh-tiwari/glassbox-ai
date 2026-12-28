@@ -61,3 +61,7 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 22 | [Position encoding (RoPE)](22-position-encoding/) | Position encoding (RoPE) |
 | 23 | [Speculative decoding](23-speculative-decoding/) | Speculative decoding |
 | 24 | [Caching](24-caching/) | Caching |
+| 25 | [Mixture of experts](25-mixture-of-experts/) | Mixture of experts |
+| 26 | [QLoRA](26-qlora/) | QLoRA |
+| 27 | [Prompt injection](27-prompt-injection/) | Prompt injection |
+| 28 | [Message queues and retries](28-message-queues/) | Message queues and retries |

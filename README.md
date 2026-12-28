@@ -15,12 +15,12 @@ An interactive, open-source study tool. Each page is something you operate. A pa
 
 | | Topic | Pages |
 |---|---|---|
-| 1 | Model architecture | Text model map, image model map, **Attention**, **Position encoding (RoPE)**, **Parameter budget** |
+| 1 | Model architecture | Text model map, image model map, **Attention**, **Position encoding (RoPE)**, **Parameter budget**, **Mixture of experts** |
 | 2 | Training | **Next-token trainer**, **Backpropagation**, **Diffusion training** |
-| 3 | Fine-tuning | **LoRA**, **SFT vs. DPO** |
+| 3 | Fine-tuning | **LoRA**, **QLoRA**, **SFT vs. DPO** |
 | 4 | Inference | **KV cache**, **Sampling**, **Speculative decoding**, **GPU memory budget**, **Diffusion sampler**, **Continuous batching** |
-| 5 | AI agents | **Agent loop and context**, **Memory retrieval**, **Evals**, **MCP and A2A** |
-| 6 | System design | **Agent harness**, **LLM serving stack**, **RAG system**, **Eval pipeline**, **Load balancer**, **Caching** |
+| 5 | AI agents | **Agent loop and context**, **Memory retrieval**, **Evals**, **MCP and A2A**, **Prompt injection** |
+| 6 | System design | **Agent harness**, **LLM serving stack**, **RAG system**, **Eval pipeline**, **Load balancer**, **Caching**, **Message queues and retries** |
 
 Pages in bold have four tabs: Visualize, Learn, Code and Practice. The two maps open stage by stage.
 
@@ -28,12 +28,12 @@ Pages in bold have four tabs: Visualize, Learn, Code and Practice. The two maps 
 
 | Topic | Pages |
 |---|---|
-| Model architecture | Mixture of experts, Long-context attention, State space models, Vision-language models |
+| Model architecture | Long-context attention, State space models, Vision-language models |
 | Training | Tokenizer trainer, Optimizers and schedules, Training on many GPUs, Scaling laws |
-| Fine-tuning | QLoRA, Reward models and RLHF, GRPO for reasoning, Distillation, Forgetting |
+| Fine-tuning | Reward models and RLHF, GRPO for reasoning, Distillation, Forgetting |
 | Inference | Quantization, Prefix caching, Structured output, Splitting prefill and decode |
-| AI agents | Tool selection, Planning and reflection, Multi-agent teams, Prompt injection, Computer use |
-| System design (backend systems) | Message queues and retries, Database scaling, Rate limiting |
+| AI agents | Tool selection, Planning and reflection, Multi-agent teams, Computer use |
+| System design (backend systems) | Database scaling, Rate limiting |
 
 ## Practice exercises
 

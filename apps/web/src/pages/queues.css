@@ -1,0 +1,17 @@
+.mq-dot { fill: var(--data-1); }
+.mq-dot[data-again] { fill: var(--data-2); }
+.mq-dot[data-bad] { fill: var(--anatomy-red); }
+.mq-square { fill: var(--data-1); }
+.mq-square[data-again] { fill: var(--data-2); }
+.mq-square[data-aside] { fill: var(--anatomy-mid); }
+.mq-track { fill: color-mix(in srgb, var(--anatomy-mid) 14%, transparent); }
+.mq-run { fill: var(--data-1); }
+.mq-run[data-again] { fill: var(--data-2); }
+.mq-run[data-bad] { fill: var(--anatomy-red); }
+.mq-wait { stroke: var(--anatomy-mid); stroke-width: 1.4; stroke-dasharray: 3 4; }
+.mq-charge { stroke: var(--anatomy-strong); stroke-width: 2.5; }
+.mq-story { cursor: default; }
+.viz-legend li[data-mq="wait"]::before { height: 0; background: none; border-top: 1.5px dashed var(--anatomy-mid); }
+.viz-legend li[data-mq="charge"]::before { width: 3px; height: 14px; margin: 0 5px; background: var(--anatomy-strong); }
+.viz-legend li[data-mq="bad"]::before { background: var(--anatomy-red); }
+.viz-figure .mq-nav h2 { margin: 0 auto 0 0; }

@@ -87,7 +87,11 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Backpropagation page: values forward, blame back, vanishing and exploding gradients, skips, live training and a design challenge, with `practice/21-backpropagation`
 - [x] Position encoding (RoPE) page: turning clock hands, scores by distance, the base, and longer texts, with `practice/22-position-encoding`
 - [x] Speculative decoding page: a race, one round up close, why the odds stay the same, and busy GPUs, with `practice/23-speculative-decoding`
-- [x] Caching page, with `practice/24-caching`
+- [x] Caching page: what to throw out, lifetimes, the stampede and a cold restart, with `practice/24-caching`
+- [x] Mixture of experts page: a router trained live, collapse, limited room and two ways to balance, with `practice/25-mixture-of-experts`
+- [x] QLoRA page: 4-bit weights, block scales, adapters trained live and memory for a real model, with `practice/26-qlora`
+- [x] Prompt injection page: an attack followed up close, limits set by code against limits set by asking, with `practice/27-prompt-injection`
+- [x] Message queues and retries page: bursts, crashes, hidden time, broken orders and paying twice, with `practice/28-message-queues`
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

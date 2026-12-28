@@ -1,0 +1,15 @@
+{
+  "note": "Checked by test_prompt_injection.py and by packages/inference-core/test/injection.test.ts.",
+  "chances": [
+    { "each": 0.3, "tries": 1, "chance": 0.3 },
+    { "each": 0.01, "tries": 100, "chance": 0.6339676587267709 },
+    { "each": 0.001, "tries": 600, "chance": 0.4513530925145033 },
+    { "each": 0, "tries": 1000000, "chance": 0 }
+  ],
+  "tries": [
+    { "each": 0.01, "chance": 0.99, "tries": 459 },
+    { "each": 0.02, "chance": 0.9, "tries": 114 },
+    { "each": 0.5, "chance": 0.75, "tries": 2 },
+    { "each": 1, "chance": 0.5, "tries": 1 }
+  ]
+}

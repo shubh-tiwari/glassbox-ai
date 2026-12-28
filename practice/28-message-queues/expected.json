@@ -1,0 +1,9 @@
+{
+  "note": "Checked by test_message_queues.py and by packages/inference-core/test/queues.test.ts. null means the line never clears.",
+  "drains": [
+    { "name": "round numbers", "per_second": 6, "burst_per_second": 24, "burst_seconds": 5, "workers": 8, "work": 0.8, "seconds": 17.5 },
+    { "name": "no pile, nothing to clear", "per_second": 2, "burst_per_second": 8, "burst_seconds": 5, "workers": 8, "work": 0.8, "seconds": 0 },
+    { "name": "two more workers", "per_second": 6, "burst_per_second": 24, "burst_seconds": 5, "workers": 10, "work": 0.8, "seconds": 8.846153846153847 },
+    { "name": "nothing left over", "per_second": 10, "burst_per_second": 24, "burst_seconds": 5, "workers": 8, "work": 0.8, "seconds": null }
+  ]
+}

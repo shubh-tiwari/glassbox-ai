@@ -34,9 +34,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "Attention", blurb: "Watch one token read the others.", href: "#/attention" },
       { name: "Position encoding (RoPE)", blurb: "Turn vectors so the model knows word order.", href: "#/position-encoding" },
       { name: "Parameter budget", blurb: "See where 8 billion weights go.", href: "#/parameter-budget" },
+      { name: "Mixture of experts", blurb: "Watch a router send each token to two experts.", href: "#/mixture-of-experts" },
     ],
     next: [
-      { name: "Mixture of experts", blurb: "Watch a router send each token to two experts." },
       { name: "Long-context attention", blurb: "Look at a window instead of every token." },
       { name: "State space models", blurb: "Read a sequence with a memory of fixed size." },
       { name: "Vision-language models", blurb: "Turn a picture into tokens a text model can read." },
@@ -66,10 +66,10 @@ export const TOPICS: readonly Topic[] = [
     verb: "Adapt it",
     items: [
       { name: "LoRA", blurb: "Capture a big change with two thin matrices.", href: "#/lora" },
+      { name: "QLoRA", blurb: "Fine-tune a 4-bit model on one GPU.", href: "#/qlora" },
       { name: "SFT vs. DPO", blurb: "Tune with examples, comparisons, or both.", href: "#/sft-vs-dpo" },
     ],
     next: [
-      { name: "QLoRA", blurb: "Fine-tune a 4-bit model on one GPU." },
       { name: "Reward models and RLHF", blurb: "Score answers, then train toward the score." },
       { name: "GRPO for reasoning", blurb: "Learn from which tries got the answer right." },
       { name: "Distillation", blurb: "Teach a small model with a large one." },
@@ -106,12 +106,12 @@ export const TOPICS: readonly Topic[] = [
       { name: "Memory retrieval", blurb: "See which saved notes reach the prompt.", href: "#/memory-retrieval" },
       { name: "Evals", blurb: "Find out how often a test picks the wrong model.", href: "#/evals" },
       { name: "MCP and A2A", blurb: "Read the messages agents send to tools and to each other.", href: "#/agent-protocols" },
+      { name: "Prompt injection", blurb: "Watch a web page try to take over an agent.", href: "#/prompt-injection" },
     ],
     next: [
       { name: "Tool selection", blurb: "Find the right tool among hundreds." },
       { name: "Planning and reflection", blurb: "See when a plan or a second look pays off." },
       { name: "Multi-agent teams", blurb: "Split a task, and pay for the coordination." },
-      { name: "Prompt injection", blurb: "Watch a web page try to take over an agent." },
       { name: "Computer use", blurb: "Follow an agent that sees a screen and clicks." },
     ],
   },
@@ -127,9 +127,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "Eval pipeline", blurb: "Let good changes ship and stop the bad ones.", href: "#/eval-pipeline" },
       { name: "Load balancer", blurb: "Spread requests over servers that slow down and fail.", href: "#/load-balancer" },
       { name: "Caching", blurb: "Pick what to keep, for how long, and what to do when it is stale.", href: "#/caching" },
+      { name: "Message queues and retries", blurb: "Survive a crash without doing the work twice.", href: "#/message-queues" },
     ],
     next: [
-      { name: "Message queues and retries", blurb: "Survive a crash without doing the work twice." },
       { name: "Database scaling", blurb: "Add replicas, then shards, and see what breaks." },
       { name: "Rate limiting", blurb: "Stop one heavy user from slowing everyone." },
     ],
@@ -137,4 +137,4 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "load-balancer": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents", "backpropagation": "training", "position-encoding": "architecture", "speculative-decoding": "inference", "caching": "system-design" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "load-balancer": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents", "backpropagation": "training", "position-encoding": "architecture", "speculative-decoding": "inference", "caching": "system-design", "mixture-of-experts": "architecture", "qlora": "finetuning", "prompt-injection": "agents", "message-queues": "system-design" };

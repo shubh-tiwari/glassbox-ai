@@ -91,6 +91,22 @@ import cachingReadme from "../../../practice/24-caching/README.md?raw";
 import cachingSolution from "../../../practice/24-caching/solution.py?raw";
 import cachingStarter from "../../../practice/24-caching/starter.py?raw";
 import cachingTests from "../../../practice/24-caching/test_caching.py?raw";
+import mixtureOfExpertsReadme from "../../../practice/25-mixture-of-experts/README.md?raw";
+import mixtureOfExpertsSolution from "../../../practice/25-mixture-of-experts/solution.py?raw";
+import mixtureOfExpertsStarter from "../../../practice/25-mixture-of-experts/starter.py?raw";
+import mixtureOfExpertsTests from "../../../practice/25-mixture-of-experts/test_mixture_of_experts.py?raw";
+import qloraReadme from "../../../practice/26-qlora/README.md?raw";
+import qloraSolution from "../../../practice/26-qlora/solution.py?raw";
+import qloraStarter from "../../../practice/26-qlora/starter.py?raw";
+import qloraTests from "../../../practice/26-qlora/test_qlora.py?raw";
+import promptInjectionReadme from "../../../practice/27-prompt-injection/README.md?raw";
+import promptInjectionSolution from "../../../practice/27-prompt-injection/solution.py?raw";
+import promptInjectionStarter from "../../../practice/27-prompt-injection/starter.py?raw";
+import promptInjectionTests from "../../../practice/27-prompt-injection/test_prompt_injection.py?raw";
+import messageQueuesReadme from "../../../practice/28-message-queues/README.md?raw";
+import messageQueuesSolution from "../../../practice/28-message-queues/solution.py?raw";
+import messageQueuesStarter from "../../../practice/28-message-queues/starter.py?raw";
+import messageQueuesTests from "../../../practice/28-message-queues/test_message_queues.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -125,4 +141,8 @@ export const EXERCISES = {
   positionEncoding: { folder: "22-position-encoding", testFile: "test_position_encoding.py", readme: positionEncodingReadme, solution: positionEncodingSolution, starter: positionEncodingStarter, tests: positionEncodingTests },
   speculativeDecoding: { folder: "23-speculative-decoding", testFile: "test_speculative_decoding.py", readme: speculativeDecodingReadme, solution: speculativeDecodingSolution, starter: speculativeDecodingStarter, tests: speculativeDecodingTests },
   caching: { folder: "24-caching", testFile: "test_caching.py", readme: cachingReadme, solution: cachingSolution, starter: cachingStarter, tests: cachingTests },
+  mixtureOfExperts: { folder: "25-mixture-of-experts", testFile: "test_mixture_of_experts.py", readme: mixtureOfExpertsReadme, solution: mixtureOfExpertsSolution, starter: mixtureOfExpertsStarter, tests: mixtureOfExpertsTests },
+  qlora: { folder: "26-qlora", testFile: "test_qlora.py", readme: qloraReadme, solution: qloraSolution, starter: qloraStarter, tests: qloraTests },
+  promptInjection: { folder: "27-prompt-injection", testFile: "test_prompt_injection.py", readme: promptInjectionReadme, solution: promptInjectionSolution, starter: promptInjectionStarter, tests: promptInjectionTests },
+  messageQueues: { folder: "28-message-queues", testFile: "test_message_queues.py", readme: messageQueuesReadme, solution: messageQueuesSolution, starter: messageQueuesStarter, tests: messageQueuesTests },
 } satisfies Record<string, Exercise>;

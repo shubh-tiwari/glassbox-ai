@@ -31,3 +31,7 @@ export * from "./training/backprop.js";
 export * from "./attention/rope.js";
 export * from "./sampling/speculative.js";
 export * from "./serving/caching.js";
+export * from "./attention/moe.js";
+export * from "./finetune/qlora.js";
+export * from "./agents/injection.js";
+export * from "./serving/queues.js";

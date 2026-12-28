@@ -1,0 +1,14 @@
+.ql-cell { stroke: none; }
+.ql-block { fill: transparent; stroke: var(--anatomy-mid); stroke-width: 1; cursor: pointer; outline: none; }
+.ql-block:is(:hover, :focus-visible) { stroke: var(--anatomy-strong); stroke-width: 2; }
+.ql-block[data-on] { stroke: var(--anatomy-strong); stroke-width: 2.2; }
+.ql-huge { fill: none; stroke: var(--data-1); stroke-width: 2; }
+.ql-tick { stroke: var(--anatomy-strong); stroke-width: 1; opacity: .75; }
+.ql-fall { stroke: var(--anatomy-mid); stroke-width: 1; opacity: .7; }
+.ql-level { stroke: var(--data-1); stroke-width: 2; }
+.ql-level[data-dense] { stroke-width: .8; }
+.ql-count { fill: var(--data-1); }
+.ql-forth { fill: var(--data-1); stroke: var(--anatomy-card); stroke-width: 1.5; }
+.viz-legend li.ql-key::before { height: 0; background: none; border-top: 2px solid var(--anatomy-mid); }
+.ql-back { fill: var(--data-2); stroke: var(--anatomy-card); stroke-width: 1.5; }
+.ql-size { paint-order: stroke; stroke: var(--anatomy-card); stroke-width: 5px; }
