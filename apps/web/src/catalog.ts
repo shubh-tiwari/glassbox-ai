@@ -48,13 +48,13 @@ export const TOPICS: readonly Topic[] = [
     about: "How a model learns from data: the loss, the gradient step, and what the curves mean.",
     verb: "Teach it",
     items: [
+      { name: "Tokenizer trainer", blurb: "Merge letters into tokens, pair by pair.", href: "#/tokenizer" },
       { name: "Next-token trainer", blurb: "Train a tiny language model live.", href: "#/next-token-trainer" },
       { name: "Backpropagation", blurb: "Follow one error back through a small network.", href: "#/backpropagation" },
       { name: "Optimizers and schedules", blurb: "Race SGD, momentum and Adam down one slope.", href: "#/optimizers" },
       { name: "Diffusion training", blurb: "Teach a model to turn noise into data.", href: "#/diffusion-training" },
     ],
     next: [
-      { name: "Tokenizer trainer", blurb: "Build a vocabulary by merging letter pairs." },
       { name: "Training on many GPUs", blurb: "Split the data, the layers or the matrices." },
       { name: "Scaling laws", blurb: "Spend a fixed budget on size or on data." },
     ],
@@ -68,9 +68,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "LoRA", blurb: "Capture a big change with two thin matrices.", href: "#/lora" },
       { name: "QLoRA", blurb: "Fine-tune a 4-bit model on one GPU.", href: "#/qlora" },
       { name: "SFT vs. DPO", blurb: "Tune with examples, comparisons, or both.", href: "#/sft-vs-dpo" },
+      { name: "Reward models and RLHF", blurb: "Learn a reward from choices, then watch it get cheated.", href: "#/rlhf" },
     ],
     next: [
-      { name: "Reward models and RLHF", blurb: "Score answers, then train toward the score." },
       { name: "GRPO for reasoning", blurb: "Learn from which tries got the answer right." },
       { name: "Distillation", blurb: "Teach a small model with a large one." },
       { name: "Forgetting", blurb: "See what a model loses as it learns a task." },
@@ -83,6 +83,7 @@ export const TOPICS: readonly Topic[] = [
     verb: "Run it",
     items: [
       { name: "KV cache", blurb: "See why memory grows with every token.", href: "#/kv-cache" },
+      { name: "Prefix caching", blurb: "Share the work of prompts that start the same.", href: "#/prefix-caching" },
       { name: "Sampling", blurb: "Turn scores into one chosen token.", href: "#/sampling" },
       { name: "Speculative decoding", blurb: "Let a small model guess and a large one check.", href: "#/speculative-decoding" },
       { name: "GPU memory budget", blurb: "Add requests until the GPU overflows.", href: "#/gpu-memory" },
@@ -91,7 +92,6 @@ export const TOPICS: readonly Topic[] = [
       { name: "Continuous batching", blurb: "Serve 16 requests without idle slots.", href: "#/continuous-batching" },
     ],
     next: [
-      { name: "Prefix caching", blurb: "Reuse the work when prompts start the same." },
       { name: "Structured output", blurb: "Allow only the tokens that keep the JSON valid." },
       { name: "Splitting prefill and decode", blurb: "Read prompts on some GPUs and write on others." },
     ],
@@ -129,12 +129,12 @@ export const TOPICS: readonly Topic[] = [
       { name: "Caching", blurb: "Pick what to keep, for how long, and what to do when it is stale.", href: "#/caching" },
       { name: "Message queues and retries", blurb: "Survive a crash without doing the work twice.", href: "#/message-queues" },
       { name: "Database scaling", blurb: "Add replicas, then shards, and see what breaks.", href: "#/database-scaling" },
+      { name: "Rate limiting", blurb: "Let bursts through and stop floods.", href: "#/rate-limiting" },
     ],
     next: [
-      { name: "Rate limiting", blurb: "Stop one heavy user from slowing everyone." },
     ],
   },
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "load-balancer": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents", "backpropagation": "training", "position-encoding": "architecture", "speculative-decoding": "inference", "caching": "system-design", "mixture-of-experts": "architecture", "qlora": "finetuning", "prompt-injection": "agents", "message-queues": "system-design", "optimizers": "training", "quantization": "inference", "tool-selection": "agents", "database-scaling": "system-design" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "load-balancer": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents", "backpropagation": "training", "position-encoding": "architecture", "speculative-decoding": "inference", "caching": "system-design", "mixture-of-experts": "architecture", "qlora": "finetuning", "prompt-injection": "agents", "message-queues": "system-design", "optimizers": "training", "quantization": "inference", "tool-selection": "agents", "database-scaling": "system-design", "tokenizer": "training", "rlhf": "finetuning", "prefix-caching": "inference", "rate-limiting": "system-design" };

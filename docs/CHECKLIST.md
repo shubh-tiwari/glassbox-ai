@@ -96,6 +96,10 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Quantization page: a trained network rounded to fewer bits, which answers change, calibration and speed on a real model, with `practice/30-quantization`
 - [x] Tool selection page: 200 tools, search before loading, clear descriptions and what a run costs, with `practice/31-tool-selection`
 - [x] Database scaling page: index, copies, late reads, a dead leader, shard keys and adding a shard, with `practice/32-database-scaling`
+- [x] Tokenizer trainer page: byte-pair encoding trained live on four texts, what each language costs, how words and numbers are cut, with `practice/33-tokenizer`
+- [x] Reward models and RLHF page: a reward model trained on noisy comparisons, a policy trained toward it, overoptimization and how to hold it back, with `practice/34-rlhf`
+- [x] Prefix caching page: stored blocks as a tree, where the date goes, block size, memory and routing between GPUs, with `practice/35-prefix-caching`
+- [x] Rate limiting page: fixed window, sliding window and token bucket against a flood, one count for four gates, polite retries, with `practice/36-rate-limiting`
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

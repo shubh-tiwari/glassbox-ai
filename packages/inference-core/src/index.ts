@@ -39,3 +39,7 @@ export * from "./training/optimizers.js";
 export * from "./cache/quantization.js";
 export * from "./agents/tools.js";
 export * from "./serving/database.js";
+export * from "./training/tokenizer.js";
+export * from "./finetune/rlhf.js";
+export * from "./cache/prefix.js";
+export * from "./serving/ratelimit.js";

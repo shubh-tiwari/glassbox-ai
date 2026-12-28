@@ -69,3 +69,7 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 30 | [Quantization](30-quantization/) | Quantization |
 | 31 | [Tool selection](31-tool-selection/) | Tool selection |
 | 32 | [Database scaling](32-database-scaling/) | Database scaling |
+| 33 | [Tokenizer trainer](33-tokenizer/) | Tokenizer trainer |
+| 34 | [Reward models and RLHF](34-rlhf/) | Reward models and RLHF |
+| 35 | [Prefix caching](35-prefix-caching/) | Prefix caching |
+| 36 | [Rate limiting](36-rate-limiting/) | Rate limiting |

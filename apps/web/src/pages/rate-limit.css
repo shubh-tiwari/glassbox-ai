@@ -1,0 +1,26 @@
+.rate-user { cursor: pointer; outline: none; }
+.rate-user rect { fill: var(--anatomy-page); stroke: var(--anatomy-mid); stroke-width: 1.4; }
+.rate-user:is(:hover, :focus-visible) rect { stroke: var(--anatomy-strong); }
+.rate-user[data-on] rect { stroke: var(--anatomy-strong); stroke-width: 2.4; }
+.rate-name { font: 13px var(--anatomy-mono); fill: var(--anatomy-strong); }
+.rate-habit { font: 11.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-text); }
+.rate-number { font: 600 12px var(--anatomy-mono); fill: var(--anatomy-strong); font-variant-numeric: tabular-nums; }
+.rate-lane { fill: none; stroke: var(--anatomy-mid); stroke-width: 1; }
+.rate-track { fill: color-mix(in srgb, var(--anatomy-mid) 25%, var(--anatomy-card)); }
+.rate-room { fill: var(--anatomy-strong); }
+.rate-server { fill: var(--anatomy-page); stroke: var(--anatomy-mid); stroke-width: 1.4; }
+.rate-dot, .rate-yes { --rate: var(--data-1); fill: var(--rate); }
+:is(.rate-dot, .rate-yes)[data-kind="huge"] { --rate: var(--anatomy-text); }
+:is(.rate-dot, .rate-yes)[data-kind="script"] { --rate: var(--data-2); }
+.rate-dot { pointer-events: none; }
+.rate-dot[data-no] { fill: none; stroke: var(--anatomy-red); stroke-width: 1.6; }
+.rate-no { fill: var(--anatomy-red); opacity: .45; }
+.rate-busy { fill: color-mix(in srgb, var(--anatomy-mid) 26%, transparent); }
+.rate-curve { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.8; stroke-linejoin: round; }
+.rate-capacity { stroke: var(--anatomy-strong); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.rate-halo { paint-order: stroke; stroke: var(--anatomy-card); stroke-width: 4px; }
+.viz-legend li[data-rate="honest"]::before { background: var(--data-1); }
+.viz-legend li[data-rate="huge"]::before { background: var(--anatomy-text); }
+.viz-legend li[data-rate="script"]::before { background: var(--data-2); }
+.viz-legend li[data-rate="no"]::before { background: color-mix(in srgb, var(--anatomy-red) 55%, var(--anatomy-card)); }
+.viz-legend li[data-rate="room"]::before { background: var(--anatomy-strong); }

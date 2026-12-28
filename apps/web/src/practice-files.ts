@@ -123,6 +123,22 @@ import databaseScalingReadme from "../../../practice/32-database-scaling/README.
 import databaseScalingSolution from "../../../practice/32-database-scaling/solution.py?raw";
 import databaseScalingStarter from "../../../practice/32-database-scaling/starter.py?raw";
 import databaseScalingTests from "../../../practice/32-database-scaling/test_database_scaling.py?raw";
+import tokenizerReadme from "../../../practice/33-tokenizer/README.md?raw";
+import tokenizerSolution from "../../../practice/33-tokenizer/solution.py?raw";
+import tokenizerStarter from "../../../practice/33-tokenizer/starter.py?raw";
+import tokenizerTests from "../../../practice/33-tokenizer/test_tokenizer.py?raw";
+import rlhfReadme from "../../../practice/34-rlhf/README.md?raw";
+import rlhfSolution from "../../../practice/34-rlhf/solution.py?raw";
+import rlhfStarter from "../../../practice/34-rlhf/starter.py?raw";
+import rlhfTests from "../../../practice/34-rlhf/test_rlhf.py?raw";
+import prefixCachingReadme from "../../../practice/35-prefix-caching/README.md?raw";
+import prefixCachingSolution from "../../../practice/35-prefix-caching/solution.py?raw";
+import prefixCachingStarter from "../../../practice/35-prefix-caching/starter.py?raw";
+import prefixCachingTests from "../../../practice/35-prefix-caching/test_prefix_caching.py?raw";
+import rateLimitingReadme from "../../../practice/36-rate-limiting/README.md?raw";
+import rateLimitingSolution from "../../../practice/36-rate-limiting/solution.py?raw";
+import rateLimitingStarter from "../../../practice/36-rate-limiting/starter.py?raw";
+import rateLimitingTests from "../../../practice/36-rate-limiting/test_rate_limiting.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -165,4 +181,8 @@ export const EXERCISES = {
   quantization: { folder: "30-quantization", testFile: "test_quantization.py", readme: quantizationReadme, solution: quantizationSolution, starter: quantizationStarter, tests: quantizationTests },
   toolSelection: { folder: "31-tool-selection", testFile: "test_tool_selection.py", readme: toolSelectionReadme, solution: toolSelectionSolution, starter: toolSelectionStarter, tests: toolSelectionTests },
   databaseScaling: { folder: "32-database-scaling", testFile: "test_database_scaling.py", readme: databaseScalingReadme, solution: databaseScalingSolution, starter: databaseScalingStarter, tests: databaseScalingTests },
+  tokenizer: { folder: "33-tokenizer", testFile: "test_tokenizer.py", readme: tokenizerReadme, solution: tokenizerSolution, starter: tokenizerStarter, tests: tokenizerTests },
+  rlhf: { folder: "34-rlhf", testFile: "test_rlhf.py", readme: rlhfReadme, solution: rlhfSolution, starter: rlhfStarter, tests: rlhfTests },
+  prefixCaching: { folder: "35-prefix-caching", testFile: "test_prefix_caching.py", readme: prefixCachingReadme, solution: prefixCachingSolution, starter: prefixCachingStarter, tests: prefixCachingTests },
+  rateLimiting: { folder: "36-rate-limiting", testFile: "test_rate_limiting.py", readme: rateLimitingReadme, solution: rateLimitingSolution, starter: rateLimitingStarter, tests: rateLimitingTests },
 } satisfies Record<string, Exercise>;

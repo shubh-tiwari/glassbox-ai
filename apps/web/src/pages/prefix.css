@@ -1,0 +1,26 @@
+.px-field { fill: color-mix(in srgb, var(--anatomy-mid) 7%, transparent); }
+.px-kept { fill: color-mix(in srgb, var(--anatomy-mid) 62%, var(--anatomy-card)); }
+.px-gone { fill: none; stroke: var(--anatomy-mid); stroke-width: .8; stroke-dasharray: 2 2; opacity: .6; }
+.px-hit { fill: var(--data-1); }
+.px-new { fill: var(--data-2); }
+.px-band { stroke: var(--anatomy-strong); stroke-width: 1.2; }
+.px-label { font: 600 12px var(--anatomy-mono); fill: var(--anatomy-strong); paint-order: stroke; stroke: var(--anatomy-card); stroke-width: 4px; }
+.px-brace { fill: none; stroke: var(--anatomy-mid); }
+.px-piece { fill: color-mix(in srgb, var(--anatomy-mid) 45%, var(--anatomy-card)); }
+.px-piece[data-kind="document"] { fill: color-mix(in srgb, var(--anatomy-mid) 28%, var(--anatomy-card)); }
+.px-piece[data-kind="chat"] { fill: color-mix(in srgb, var(--anatomy-mid) 28%, var(--anatomy-card)); }
+.px-piece[data-kind="question"] { fill: color-mix(in srgb, var(--anatomy-mid) 45%, var(--anatomy-card)); }
+.px-piece[data-kind="date"] { fill: var(--anatomy-red); }
+.px-name { font: 11.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.px-cut { stroke: var(--anatomy-card); stroke-width: 1; }
+.px-column { opacity: .72; }
+.px-column[data-on] { opacity: 1; }
+.px-wait { fill: var(--anatomy-text); }
+.px-column[data-on] .px-wait { fill: var(--anatomy-strong); stroke: var(--anatomy-strong); stroke-width: 2; }
+.px-mark { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.8; }
+.px-touch { fill: transparent; cursor: pointer; outline: none; }
+.px-touch:focus-visible { stroke: var(--anatomy-strong); stroke-width: 1.5; }
+.viz-legend li[data-px="kept"]::before { background: color-mix(in srgb, var(--anatomy-mid) 62%, var(--anatomy-card)); }
+.viz-legend li[data-px="gone"]::before { background: none; outline: 1px dashed var(--anatomy-mid); outline-offset: -1px; }
+.viz-legend li[data-px="dot"]::before { width: 7px; height: 7px; border-radius: 50%; background: var(--anatomy-text); }
+.controls .px-dates { margin-top: 0; }

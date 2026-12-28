@@ -1,0 +1,42 @@
+.tok-samples { margin: 0 0 10px; }
+.tok-input { resize: none; line-height: 1.5; margin-bottom: 12px; }
+.tok-text { font: 13.5px/1.5 var(--anatomy-mono); color: var(--anatomy-strong); }
+.viz-figure > .tok-text { height: 214px; overflow-y: auto; padding: 2px; }
+.tok-text span { display: inline-block; white-space: pre; margin: 0 3px 5px 0; padding: 1px 4px; background: color-mix(in srgb, var(--data-1) 34%, var(--anatomy-card)); }
+.tok-text span[data-odd] { background: color-mix(in srgb, var(--data-1) 20%, var(--anatomy-card)); }
+.tok-text span[data-raw] { font-size: 11px; line-height: 20px; color: var(--anatomy-text); background: color-mix(in srgb, var(--anatomy-mid) 26%, var(--anatomy-card)); }
+.tok-text span[data-fresh] { background: var(--data-2); color: #000; }
+.tok-text span[data-next] { box-shadow: 0 0 0 2px var(--data-2); }
+.tok-text em { font-style: normal; color: var(--anatomy-muted); }
+.viz-legend li[data-tok="plain"]::before { background: color-mix(in srgb, var(--data-1) 34%, var(--anatomy-card)); }
+.viz-legend li[data-tok="fresh"]::before { background: var(--data-2); }
+.viz-legend li[data-tok="next"]::before { background: none; box-shadow: inset 0 0 0 2px var(--data-2); }
+.viz-legend li[data-tok="raw"]::before { background: color-mix(in srgb, var(--anatomy-mid) 26%, var(--anatomy-card)); }
+.tok-pairs { list-style: none; margin: 0 0 8px; padding: 0; height: 168px; font: 12.5px var(--anatomy-mono); color: var(--anatomy-text); }
+.tok-pairs li { display: grid; grid-template-columns: 172px minmax(0, 1fr) 34px; gap: 10px; align-items: center; height: 28px; }
+.tok-pairs li > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tok-pairs i { font-style: normal; color: var(--anatomy-muted); }
+.tok-pairs b { text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+.tok-pairs li[data-first] { color: var(--anatomy-strong); }
+.tok-count { position: absolute; inset: 0 auto 0 0; background: var(--anatomy-mid); }
+.tok-pairs li[data-first] .tok-count { background: var(--data-2); }
+.tok-numbers { list-style: none; margin: 0 0 8px; padding: 0; height: 168px; }
+.tok-numbers li { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; height: 28px; }
+.tok-numbers code { font: 12.5px var(--anatomy-mono); color: var(--anatomy-text); }
+.tok-numbers .tok-text span { margin-bottom: 0; }
+.tok-line { --tok: var(--anatomy-text); }
+.tok-line[data-text="english"] { --tok: var(--anatomy-strong); }
+.tok-line[data-text="hindi"] { --tok: var(--data-2); }
+.tok-line[data-text="code"] { --tok: var(--data-1); }
+.tok-line path { fill: none; stroke: var(--tok); stroke-width: 2.2; stroke-linejoin: round; }
+.tok-line[data-text="german"] path { stroke-dasharray: 6 4; }
+.tok-line .tok-later { stroke-width: 1.2; opacity: .3; }
+.tok-line circle { fill: var(--tok); stroke: var(--anatomy-card); stroke-width: 2; }
+.tok-name { font: 12.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.tok-vocabulary { height: 158px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; padding: 2px; }
+.tok-vocabulary button { font: 12.5px/1.4 var(--anatomy-mono); white-space: pre; padding: 2px 6px; border: 0; cursor: pointer; color: var(--anatomy-strong); background: color-mix(in srgb, var(--data-1) 24%, var(--anatomy-card)); }
+.tok-vocabulary button[data-raw] { font-size: 11px; color: var(--anatomy-text); background: color-mix(in srgb, var(--anatomy-mid) 26%, var(--anatomy-card)); }
+.tok-vocabulary button:is(:hover, :focus-visible, [aria-pressed="true"]) { outline: 2px solid var(--anatomy-strong); outline-offset: -1px; }
+.tok-origin { min-height: 2lh; }
+.tok-origin code { font: 12px var(--anatomy-mono); color: var(--anatomy-strong); white-space: pre; }
+.tok-texts button[aria-pressed="true"] + button[aria-pressed="true"] { box-shadow: inset 1px 0 0 var(--anatomy-card); }

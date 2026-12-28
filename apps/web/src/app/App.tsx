@@ -9,6 +9,10 @@ import { DiffusionTrainingPage } from "../pages/DiffusionTrainingPage";
 import { SftDpoPage } from "../pages/SftDpoPage";
 import { HarnessPage } from "../pages/HarnessPage";
 import { LoadBalancerPage } from "../pages/LoadBalancerPage";
+import { TokenizerPage } from "../pages/TokenizerPage";
+import { RlhfPage } from "../pages/RlhfPage";
+import { PrefixPage } from "../pages/PrefixPage";
+import { RateLimitPage } from "../pages/RateLimitPage";
 import { OptimizersPage } from "../pages/OptimizersPage";
 import { QuantizationPage } from "../pages/QuantizationPage";
 import { ToolsPage } from "../pages/ToolsPage";
@@ -41,7 +45,7 @@ import { useRoute } from "../study/route";
 
 type Theme = "dark" | "light";
 
-const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "backpropagation", "position-encoding", "speculative-decoding", "caching", "mixture-of-experts", "qlora", "prompt-injection", "message-queues", "optimizers", "quantization", "tool-selection", "database-scaling", "parameter-budget", "agent-protocols", "questions"] as const;
+const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "backpropagation", "position-encoding", "speculative-decoding", "caching", "mixture-of-experts", "qlora", "prompt-injection", "message-queues", "optimizers", "quantization", "tool-selection", "database-scaling", "tokenizer", "rlhf", "prefix-caching", "rate-limiting", "parameter-budget", "agent-protocols", "questions"] as const;
 
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
@@ -105,6 +109,10 @@ export function App() {
           {page === "rag-system" ? <RagPage tab={route.stage} /> : null}
           {page === "eval-pipeline" ? <EvalPipelinePage tab={route.stage} /> : null}
           {page === "load-balancer" ? <LoadBalancerPage tab={route.stage} /> : null}
+          {page === "tokenizer" ? <TokenizerPage tab={route.stage} /> : null}
+          {page === "rlhf" ? <RlhfPage tab={route.stage} /> : null}
+          {page === "prefix-caching" ? <PrefixPage tab={route.stage} /> : null}
+          {page === "rate-limiting" ? <RateLimitPage tab={route.stage} /> : null}
           {page === "optimizers" ? <OptimizersPage tab={route.stage} /> : null}
           {page === "quantization" ? <QuantizationPage tab={route.stage} /> : null}
           {page === "tool-selection" ? <ToolsPage tab={route.stage} /> : null}
