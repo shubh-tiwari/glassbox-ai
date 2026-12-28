@@ -9,6 +9,10 @@ import { DiffusionTrainingPage } from "../pages/DiffusionTrainingPage";
 import { SftDpoPage } from "../pages/SftDpoPage";
 import { HarnessPage } from "../pages/HarnessPage";
 import { LoadBalancerPage } from "../pages/LoadBalancerPage";
+import { OptimizersPage } from "../pages/OptimizersPage";
+import { QuantizationPage } from "../pages/QuantizationPage";
+import { ToolsPage } from "../pages/ToolsPage";
+import { DatabasePage } from "../pages/DatabasePage";
 import { MoePage } from "../pages/MoePage";
 import { QloraPage } from "../pages/QloraPage";
 import { InjectionPage } from "../pages/InjectionPage";
@@ -37,7 +41,7 @@ import { useRoute } from "../study/route";
 
 type Theme = "dark" | "light";
 
-const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "backpropagation", "position-encoding", "speculative-decoding", "caching", "mixture-of-experts", "qlora", "prompt-injection", "message-queues", "parameter-budget", "agent-protocols", "questions"] as const;
+const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "backpropagation", "position-encoding", "speculative-decoding", "caching", "mixture-of-experts", "qlora", "prompt-injection", "message-queues", "optimizers", "quantization", "tool-selection", "database-scaling", "parameter-budget", "agent-protocols", "questions"] as const;
 
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
@@ -101,6 +105,10 @@ export function App() {
           {page === "rag-system" ? <RagPage tab={route.stage} /> : null}
           {page === "eval-pipeline" ? <EvalPipelinePage tab={route.stage} /> : null}
           {page === "load-balancer" ? <LoadBalancerPage tab={route.stage} /> : null}
+          {page === "optimizers" ? <OptimizersPage tab={route.stage} /> : null}
+          {page === "quantization" ? <QuantizationPage tab={route.stage} /> : null}
+          {page === "tool-selection" ? <ToolsPage tab={route.stage} /> : null}
+          {page === "database-scaling" ? <DatabasePage tab={route.stage} /> : null}
           {page === "mixture-of-experts" ? <MoePage tab={route.stage} /> : null}
           {page === "qlora" ? <QloraPage tab={route.stage} /> : null}
           {page === "prompt-injection" ? <InjectionPage tab={route.stage} /> : null}

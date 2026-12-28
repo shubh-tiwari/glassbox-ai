@@ -50,11 +50,11 @@ export const TOPICS: readonly Topic[] = [
     items: [
       { name: "Next-token trainer", blurb: "Train a tiny language model live.", href: "#/next-token-trainer" },
       { name: "Backpropagation", blurb: "Follow one error back through a small network.", href: "#/backpropagation" },
+      { name: "Optimizers and schedules", blurb: "Race SGD, momentum and Adam down one slope.", href: "#/optimizers" },
       { name: "Diffusion training", blurb: "Teach a model to turn noise into data.", href: "#/diffusion-training" },
     ],
     next: [
       { name: "Tokenizer trainer", blurb: "Build a vocabulary by merging letter pairs." },
-      { name: "Optimizers and schedules", blurb: "Race SGD, momentum and Adam down one slope." },
       { name: "Training on many GPUs", blurb: "Split the data, the layers or the matrices." },
       { name: "Scaling laws", blurb: "Spend a fixed budget on size or on data." },
     ],
@@ -86,11 +86,11 @@ export const TOPICS: readonly Topic[] = [
       { name: "Sampling", blurb: "Turn scores into one chosen token.", href: "#/sampling" },
       { name: "Speculative decoding", blurb: "Let a small model guess and a large one check.", href: "#/speculative-decoding" },
       { name: "GPU memory budget", blurb: "Add requests until the GPU overflows.", href: "#/gpu-memory" },
+      { name: "Quantization", blurb: "Store weights in fewer bits and see what breaks.", href: "#/quantization" },
       { name: "Diffusion sampler", blurb: "Follow 260 points from noise to data.", href: "#/diffusion-sampler" },
       { name: "Continuous batching", blurb: "Serve 16 requests without idle slots.", href: "#/continuous-batching" },
     ],
     next: [
-      { name: "Quantization", blurb: "Store weights in fewer bits and see what breaks." },
       { name: "Prefix caching", blurb: "Reuse the work when prompts start the same." },
       { name: "Structured output", blurb: "Allow only the tokens that keep the JSON valid." },
       { name: "Splitting prefill and decode", blurb: "Read prompts on some GPUs and write on others." },
@@ -104,12 +104,12 @@ export const TOPICS: readonly Topic[] = [
     items: [
       { name: "Agent loop and context", blurb: "Step through a run as its context grows.", href: "#/agent-loop" },
       { name: "Memory retrieval", blurb: "See which saved notes reach the prompt.", href: "#/memory-retrieval" },
+      { name: "Tool selection", blurb: "Find the right tool among hundreds.", href: "#/tool-selection" },
       { name: "Evals", blurb: "Find out how often a test picks the wrong model.", href: "#/evals" },
       { name: "MCP and A2A", blurb: "Read the messages agents send to tools and to each other.", href: "#/agent-protocols" },
       { name: "Prompt injection", blurb: "Watch a web page try to take over an agent.", href: "#/prompt-injection" },
     ],
     next: [
-      { name: "Tool selection", blurb: "Find the right tool among hundreds." },
       { name: "Planning and reflection", blurb: "See when a plan or a second look pays off." },
       { name: "Multi-agent teams", blurb: "Split a task, and pay for the coordination." },
       { name: "Computer use", blurb: "Follow an agent that sees a screen and clicks." },
@@ -128,13 +128,13 @@ export const TOPICS: readonly Topic[] = [
       { name: "Load balancer", blurb: "Spread requests over servers that slow down and fail.", href: "#/load-balancer" },
       { name: "Caching", blurb: "Pick what to keep, for how long, and what to do when it is stale.", href: "#/caching" },
       { name: "Message queues and retries", blurb: "Survive a crash without doing the work twice.", href: "#/message-queues" },
+      { name: "Database scaling", blurb: "Add replicas, then shards, and see what breaks.", href: "#/database-scaling" },
     ],
     next: [
-      { name: "Database scaling", blurb: "Add replicas, then shards, and see what breaks." },
       { name: "Rate limiting", blurb: "Stop one heavy user from slowing everyone." },
     ],
   },
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "load-balancer": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents", "backpropagation": "training", "position-encoding": "architecture", "speculative-decoding": "inference", "caching": "system-design", "mixture-of-experts": "architecture", "qlora": "finetuning", "prompt-injection": "agents", "message-queues": "system-design" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "load-balancer": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents", "backpropagation": "training", "position-encoding": "architecture", "speculative-decoding": "inference", "caching": "system-design", "mixture-of-experts": "architecture", "qlora": "finetuning", "prompt-injection": "agents", "message-queues": "system-design", "optimizers": "training", "quantization": "inference", "tool-selection": "agents", "database-scaling": "system-design" };

@@ -1,0 +1,24 @@
+.qz-share { fill: none; stroke: var(--anatomy-mid); stroke-width: .8; pointer-events: none; }
+.qz-cell { stroke: none; }
+.qz-layer { cursor: pointer; outline: none; }
+.qz-frame { fill: transparent; stroke: transparent; stroke-width: 2; }
+.qz-layer:not([aria-disabled]):is(:hover, :focus-visible) .qz-frame { stroke: var(--anatomy-strong); }
+.qz-layer:focus-visible .qz-frame { stroke: var(--anatomy-strong); }
+.qz-layer[aria-pressed="true"] .qz-frame { stroke: var(--data-1); }
+.qz-layer[aria-disabled] { cursor: default; }
+.qz-sweep { stroke: var(--data-2); stroke-width: 2.4; }
+.qz-answer { stroke: none; }
+.qz-border { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.6; pointer-events: none; }
+.qz-bin { fill: var(--anatomy-mid); }
+.qz-bin[data-clipped] { fill: var(--data-2); }
+.qz-level { stroke: var(--data-1); stroke-width: 1.8; }
+.qz-level[data-dense] { stroke-width: .7; }
+.qz-point { cursor: pointer; outline: none; }
+.qz-point circle { fill: var(--data-1); stroke: var(--anatomy-card); stroke-width: 2; }
+.qz-point:is(:hover, :focus-visible, [aria-pressed="true"]) circle { fill: var(--anatomy-strong); }
+.qz-read { fill: var(--data-1); }
+.qz-compute { fill: var(--data-2); }
+.qz-token { fill: var(--anatomy-strong); }
+.viz-legend li.qz-key::before { height: 0; background: none; border-top: 2px solid var(--anatomy-strong); }
+.viz-legend li.qz-key[data-key="before"]::before { border-color: var(--anatomy-mid); }
+.qz-halo { paint-order: stroke; stroke: var(--anatomy-card); stroke-width: 5px; pointer-events: none; }

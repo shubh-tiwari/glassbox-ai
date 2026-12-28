@@ -1,0 +1,16 @@
+{
+  "note": "Checked by test_database_scaling.py and by packages/inference-core/test/database.test.ts. needed is for a target load of 0.7; null means that no number of copies is enough.",
+  "keys": 500,
+  "moves": [
+    { "from": 1, "to": 2, "remainder": 275, "ring": 281 },
+    { "from": 3, "to": 4, "remainder": 386, "ring": 117 },
+    { "from": 4, "to": 5, "remainder": 398, "ring": 102 }
+  ],
+  "loads": [
+    { "name": "reads can be shared", "reads": 160, "writes": 10, "shards": 1, "copies": 4, "read_time": 0.01, "write_time": 0.02, "ask_all": 0, "load": 0.6, "needed": 4 },
+    { "name": "writes cannot", "reads": 40, "writes": 80, "shards": 1, "copies": 4, "read_time": 0.01, "write_time": 0.02, "ask_all": 0, "load": 1.7, "needed": null },
+    { "name": "shards share the writes", "reads": 40, "writes": 80, "shards": 4, "copies": 1, "read_time": 0.01, "write_time": 0.02, "ask_all": 0, "load": 0.5, "needed": 1 },
+    { "name": "every read asks every shard", "reads": 100, "writes": 80, "shards": 4, "copies": 1, "read_time": 0.01, "write_time": 0.02, "ask_all": 1, "load": 1.4, "needed": 4 },
+    { "name": "no reads, no copies needed", "reads": 0, "writes": 80, "shards": 4, "copies": 1, "read_time": 0.01, "write_time": 0.02, "ask_all": 0, "load": 0.4, "needed": 1 }
+  ]
+}

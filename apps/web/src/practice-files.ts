@@ -107,6 +107,22 @@ import messageQueuesReadme from "../../../practice/28-message-queues/README.md?r
 import messageQueuesSolution from "../../../practice/28-message-queues/solution.py?raw";
 import messageQueuesStarter from "../../../practice/28-message-queues/starter.py?raw";
 import messageQueuesTests from "../../../practice/28-message-queues/test_message_queues.py?raw";
+import optimizersReadme from "../../../practice/29-optimizers/README.md?raw";
+import optimizersSolution from "../../../practice/29-optimizers/solution.py?raw";
+import optimizersStarter from "../../../practice/29-optimizers/starter.py?raw";
+import optimizersTests from "../../../practice/29-optimizers/test_optimizers.py?raw";
+import quantizationReadme from "../../../practice/30-quantization/README.md?raw";
+import quantizationSolution from "../../../practice/30-quantization/solution.py?raw";
+import quantizationStarter from "../../../practice/30-quantization/starter.py?raw";
+import quantizationTests from "../../../practice/30-quantization/test_quantization.py?raw";
+import toolSelectionReadme from "../../../practice/31-tool-selection/README.md?raw";
+import toolSelectionSolution from "../../../practice/31-tool-selection/solution.py?raw";
+import toolSelectionStarter from "../../../practice/31-tool-selection/starter.py?raw";
+import toolSelectionTests from "../../../practice/31-tool-selection/test_tool_selection.py?raw";
+import databaseScalingReadme from "../../../practice/32-database-scaling/README.md?raw";
+import databaseScalingSolution from "../../../practice/32-database-scaling/solution.py?raw";
+import databaseScalingStarter from "../../../practice/32-database-scaling/starter.py?raw";
+import databaseScalingTests from "../../../practice/32-database-scaling/test_database_scaling.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -145,4 +161,8 @@ export const EXERCISES = {
   qlora: { folder: "26-qlora", testFile: "test_qlora.py", readme: qloraReadme, solution: qloraSolution, starter: qloraStarter, tests: qloraTests },
   promptInjection: { folder: "27-prompt-injection", testFile: "test_prompt_injection.py", readme: promptInjectionReadme, solution: promptInjectionSolution, starter: promptInjectionStarter, tests: promptInjectionTests },
   messageQueues: { folder: "28-message-queues", testFile: "test_message_queues.py", readme: messageQueuesReadme, solution: messageQueuesSolution, starter: messageQueuesStarter, tests: messageQueuesTests },
+  optimizers: { folder: "29-optimizers", testFile: "test_optimizers.py", readme: optimizersReadme, solution: optimizersSolution, starter: optimizersStarter, tests: optimizersTests },
+  quantization: { folder: "30-quantization", testFile: "test_quantization.py", readme: quantizationReadme, solution: quantizationSolution, starter: quantizationStarter, tests: quantizationTests },
+  toolSelection: { folder: "31-tool-selection", testFile: "test_tool_selection.py", readme: toolSelectionReadme, solution: toolSelectionSolution, starter: toolSelectionStarter, tests: toolSelectionTests },
+  databaseScaling: { folder: "32-database-scaling", testFile: "test_database_scaling.py", readme: databaseScalingReadme, solution: databaseScalingSolution, starter: databaseScalingStarter, tests: databaseScalingTests },
 } satisfies Record<string, Exercise>;

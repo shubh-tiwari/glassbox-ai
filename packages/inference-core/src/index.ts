@@ -35,3 +35,7 @@ export * from "./attention/moe.js";
 export * from "./finetune/qlora.js";
 export * from "./agents/injection.js";
 export * from "./serving/queues.js";
+export * from "./training/optimizers.js";
+export * from "./cache/quantization.js";
+export * from "./agents/tools.js";
+export * from "./serving/database.js";

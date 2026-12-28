@@ -8,6 +8,10 @@ import { PARAMETER_STAGE } from "../study/architecture";
 import { IMAGE_TRACK, defaultImageCtx } from "../study/image";
 import { useProgress } from "../study/progress";
 import { BATCHING_STAGE } from "../study/serving";
+import { OPTIMIZERS_STAGE } from "../study/optimizers";
+import { QUANTIZATION_STAGE } from "../study/quantization";
+import { TOOLS_STAGE } from "../study/tools";
+import { DATABASE_STAGE } from "../study/database";
 import { MOE_STAGE } from "../study/moe";
 import { QLORA_STAGE } from "../study/qlora";
 import { INJECTION_STAGE } from "../study/injection";
@@ -66,7 +70,7 @@ function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
   });
 }
 
-const PAGE_ITEMS = [PARAMETER_STAGE, MOE_STAGE, QLORA_STAGE, INJECTION_STAGE, QUEUES_STAGE, ROPE_STAGE, BATCHING_STAGE, SPECULATIVE_STAGE, ...TRAINING_STAGES, BACKPROP_STAGE, ...AGENT_STAGES, ...SYSTEM_STAGES, CACHING_STAGE].flatMap((stage) => {
+const PAGE_ITEMS = [PARAMETER_STAGE, OPTIMIZERS_STAGE, QUANTIZATION_STAGE, TOOLS_STAGE, DATABASE_STAGE, MOE_STAGE, QLORA_STAGE, INJECTION_STAGE, QUEUES_STAGE, ROPE_STAGE, BATCHING_STAGE, SPECULATIVE_STAGE, ...TRAINING_STAGES, BACKPROP_STAGE, ...AGENT_STAGES, ...SYSTEM_STAGES, CACHING_STAGE].flatMap((stage) => {
   const make = item(stage.id, `#/${stage.id}`, PAGE_NAME.get(stage.id)!);
   return [...stage.questions.map(make.talk), ...stage.compute.map(make.compute)];
 });

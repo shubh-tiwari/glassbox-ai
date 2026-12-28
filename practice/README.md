@@ -65,3 +65,7 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 26 | [QLoRA](26-qlora/) | QLoRA |
 | 27 | [Prompt injection](27-prompt-injection/) | Prompt injection |
 | 28 | [Message queues and retries](28-message-queues/) | Message queues and retries |
+| 29 | [Optimizers and schedules](29-optimizers/) | Optimizers and schedules |
+| 30 | [Quantization](30-quantization/) | Quantization |
+| 31 | [Tool selection](31-tool-selection/) | Tool selection |
+| 32 | [Database scaling](32-database-scaling/) | Database scaling |

@@ -1,0 +1,50 @@
+.tool-cell { fill: color-mix(in srgb, var(--anatomy-mid) 16%, var(--anatomy-card)); stroke: var(--anatomy-mid); stroke-width: 1; transition: fill .15s; }
+.tool-cell[data-off] { fill: none; stroke: var(--rule); stroke-dasharray: 2 2; }
+.tool-cell[data-loaded] { fill: var(--data-1); stroke: var(--data-1); }
+.tool-ring { fill: none; stroke: var(--data-2); stroke-width: 2.2; }
+.tool-here { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.6; }
+.tool-app { font: 10px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-text); }
+.tool-app[data-off] { fill: var(--anatomy-muted); }
+.tool-grid { outline: none; }
+.tool-grid:focus-visible { outline: 2px solid var(--anatomy-hi); outline-offset: 4px; }
+.tool-fly { fill: var(--data-1); }
+.tool-name { font: 11px var(--anatomy-mono); fill: var(--anatomy-strong); }
+.tool-name[data-soft] { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--anatomy-text); }
+.tool-track { fill: color-mix(in srgb, var(--anatomy-mid) 14%, transparent); }
+.tool-bar { fill: var(--anatomy-mid); }
+.tool-bar[data-right] { fill: var(--data-2); }
+.tool-missing { font: 12px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-red); }
+.viz-legend li[data-tool="loaded"]::before { background: var(--data-1); }
+.viz-legend li[data-tool="right"]::before { width: 12px; height: 12px; background: none; box-shadow: inset 0 0 0 2.2px var(--data-2); }
+.viz-legend li[data-tool="score"]::before { background: linear-gradient(90deg, transparent, var(--anatomy-strong)); box-shadow: inset 0 0 0 1px var(--anatomy-mid); }
+
+.tool-turn-tools { fill: var(--data-1); }
+.tool-turn-talk { fill: var(--anatomy-strong); }
+.tool-turn-tools[data-cached], .tool-turn-talk[data-cached] { opacity: .3; }
+.viz-legend li[data-tool="defs"]::before { background: var(--data-1); }
+.viz-legend li[data-tool="talk"]::before { background: var(--anatomy-strong); }
+.viz-legend li[data-tool="cached"]::before { background: linear-gradient(90deg, var(--data-1) 50%, var(--anatomy-strong) 50%); opacity: .3; }
+.tool-step-right { font: 11.5px var(--anatomy-mono); fill: var(--anatomy-strong); }
+.tool-step-right[data-bad] { fill: var(--anatomy-red); }
+
+.tool-requests { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(12, auto); column-gap: 20px; }
+.tool-requests button { display: grid; grid-template-columns: minmax(0, 1fr) 54px 40px; gap: 8px; align-items: center; width: 100%; padding: 5px 6px; border: 0; background: none; color: var(--anatomy-text); font: 12.5px ui-sans-serif, system-ui, sans-serif; text-align: left; cursor: pointer; }
+.tool-requests button:hover { color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); }
+.tool-requests button[aria-pressed="true"] { color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 20%, transparent); box-shadow: inset 2px 0 0 var(--data-2); }
+.tool-requests button:focus-visible { outline: 2px solid var(--anatomy-hi); outline-offset: -2px; }
+.tool-requests button > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tool-requests i { display: block; height: 6px; background: color-mix(in srgb, var(--anatomy-mid) 18%, transparent); }
+.tool-requests i > span { display: block; height: 100%; background: var(--data-2); transition: width .25s; }
+.tool-requests b { font: 11.5px var(--anatomy-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.tool-requests button[data-bad] b { color: var(--anatomy-red); }
+
+.tool-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+.tool-line[data-way="all"] { stroke: var(--anatomy-mid); }
+.tool-line[data-way="search"] { stroke: var(--data-1); }
+.tool-here-dot { stroke: var(--anatomy-card); stroke-width: 2; }
+.tool-here-dot[data-way="all"] { fill: var(--anatomy-strong); }
+.tool-here-dot[data-way="search"] { fill: var(--data-1); }
+.viz-legend li[data-way]::before { height: 0; background: none; border-top: 2.4px solid var(--anatomy-mid); }
+.viz-legend li[data-way="search"]::before { border-color: var(--data-1); }
+.tool-json { min-height: 12lh; }
+@media (prefers-reduced-motion: reduce) { .tool-cell, .tool-requests i > span { transition: none; } }

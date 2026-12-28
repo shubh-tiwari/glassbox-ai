@@ -1,0 +1,16 @@
+.db-dot { fill: var(--data-1); }
+.db-dot[data-kind="write"] { fill: var(--data-2); }
+.db-dot[data-kind="change"] { fill: var(--anatomy-page); stroke: var(--data-2); stroke-width: 1.8; }
+.db-track { fill: color-mix(in srgb, var(--anatomy-mid) 16%, transparent); }
+.db-work { fill: var(--data-1); }
+.db-work[data-kind="write"] { fill: var(--data-2); }
+.db-work[data-kind="change"] { fill: color-mix(in srgb, var(--data-2) 45%, transparent); }
+.db-line { fill: var(--anatomy-strong); }
+.db-lead > rect { stroke: var(--anatomy-strong); stroke-width: 1.8; }
+.db-lead > .ah-name { fill: var(--anatomy-strong); font-weight: 600; }
+.db-pct { font: 11px var(--anatomy-mono); fill: var(--anatomy-text); }
+.db-key { fill: var(--data-1); }
+.db-key[data-moved] { fill: var(--data-2); }
+.viz-legend li[data-db="change"]::before { background: color-mix(in srgb, var(--data-2) 45%, transparent); box-shadow: inset 0 0 0 1.5px var(--data-2); }
+.viz-figure .db-nav { flex-wrap: wrap; }
+.db-spot { fill: none; stroke: var(--anatomy-mid); stroke-dasharray: 3 5; opacity: .45; }

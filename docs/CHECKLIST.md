@@ -92,6 +92,10 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] QLoRA page: 4-bit weights, block scales, adapters trained live and memory for a real model, with `practice/26-qlora`
 - [x] Prompt injection page: an attack followed up close, limits set by code against limits set by asking, with `practice/27-prompt-injection`
 - [x] Message queues and retries page: bursts, crashes, hidden time, broken orders and paying twice, with `practice/28-message-queues`
+- [x] Optimizers and schedules page: four optimizers race on four landscapes, every learning rate at once, warm-up and cosine decay, with `practice/29-optimizers`
+- [x] Quantization page: a trained network rounded to fewer bits, which answers change, calibration and speed on a real model, with `practice/30-quantization`
+- [x] Tool selection page: 200 tools, search before loading, clear descriptions and what a run costs, with `practice/31-tool-selection`
+- [x] Database scaling page: index, copies, late reads, a dead leader, shard keys and adding a shard, with `practice/32-database-scaling`
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine
