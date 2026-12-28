@@ -155,6 +155,22 @@ import structuredOutputReadme from "../../../practice/40-structured-output/READM
 import structuredOutputSolution from "../../../practice/40-structured-output/solution.py?raw";
 import structuredOutputStarter from "../../../practice/40-structured-output/starter.py?raw";
 import structuredOutputTests from "../../../practice/40-structured-output/test_structured_output.py?raw";
+import stateSpaceReadme from "../../../practice/41-state-space/README.md?raw";
+import stateSpaceSolution from "../../../practice/41-state-space/solution.py?raw";
+import stateSpaceStarter from "../../../practice/41-state-space/starter.py?raw";
+import stateSpaceTests from "../../../practice/41-state-space/test_state_space.py?raw";
+import manyGpusReadme from "../../../practice/42-many-gpus/README.md?raw";
+import manyGpusSolution from "../../../practice/42-many-gpus/solution.py?raw";
+import manyGpusStarter from "../../../practice/42-many-gpus/starter.py?raw";
+import manyGpusTests from "../../../practice/42-many-gpus/test_many_gpus.py?raw";
+import distillationReadme from "../../../practice/43-distillation/README.md?raw";
+import distillationSolution from "../../../practice/43-distillation/solution.py?raw";
+import distillationStarter from "../../../practice/43-distillation/starter.py?raw";
+import distillationTests from "../../../practice/43-distillation/test_distillation.py?raw";
+import planningReadme from "../../../practice/44-planning/README.md?raw";
+import planningSolution from "../../../practice/44-planning/solution.py?raw";
+import planningStarter from "../../../practice/44-planning/starter.py?raw";
+import planningTests from "../../../practice/44-planning/test_planning.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -205,4 +221,8 @@ export const EXERCISES = {
   scalingLaws: { folder: "38-scaling-laws", testFile: "test_scaling_laws.py", readme: scalingLawsReadme, solution: scalingLawsSolution, starter: scalingLawsStarter, tests: scalingLawsTests },
   grpo: { folder: "39-grpo", testFile: "test_grpo.py", readme: grpoReadme, solution: grpoSolution, starter: grpoStarter, tests: grpoTests },
   structuredOutput: { folder: "40-structured-output", testFile: "test_structured_output.py", readme: structuredOutputReadme, solution: structuredOutputSolution, starter: structuredOutputStarter, tests: structuredOutputTests },
+  stateSpace: { folder: "41-state-space", testFile: "test_state_space.py", readme: stateSpaceReadme, solution: stateSpaceSolution, starter: stateSpaceStarter, tests: stateSpaceTests },
+  manyGpus: { folder: "42-many-gpus", testFile: "test_many_gpus.py", readme: manyGpusReadme, solution: manyGpusSolution, starter: manyGpusStarter, tests: manyGpusTests },
+  distillation: { folder: "43-distillation", testFile: "test_distillation.py", readme: distillationReadme, solution: distillationSolution, starter: distillationStarter, tests: distillationTests },
+  planning: { folder: "44-planning", testFile: "test_planning.py", readme: planningReadme, solution: planningSolution, starter: planningStarter, tests: planningTests },
 } satisfies Record<string, Exercise>;

@@ -1,0 +1,123 @@
+{
+ "note": "Checked by test_distillation.py and by packages/inference-core/test/distillation.test.ts.",
+ "soften": [
+  {
+   "logits": [
+    4,
+    1,
+    -2
+   ],
+   "temperature": 1,
+   "chances": [
+    0.9503302116973793,
+    0.047314155221824035,
+    0.00235563308079668
+   ]
+  },
+  {
+   "logits": [
+    4,
+    1,
+    -2
+   ],
+   "temperature": 4,
+   "chances": [
+    0.5897976636568126,
+    0.278600689196273,
+    0.13160164714691436
+   ]
+  },
+  {
+   "logits": [
+    0,
+    0,
+    0
+   ],
+   "temperature": 2,
+   "chances": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+   ]
+  },
+  {
+   "logits": [
+    -3,
+    12,
+    9.5
+   ],
+   "temperature": 2.5,
+   "chances": [
+    0.0018088352291382895,
+    0.7297362141184152,
+    0.26845495065244657
+   ]
+  }
+ ],
+ "loss": [
+  {
+   "student": [
+    1,
+    0,
+    -1
+   ],
+   "teacher": [
+    4,
+    1,
+    -2
+   ],
+   "label": 0,
+   "temperature": 1,
+   "truth": 0,
+   "loss": 0.2526093581545472
+  },
+  {
+   "student": [
+    1,
+    0,
+    -1
+   ],
+   "teacher": [
+    4,
+    1,
+    -2
+   ],
+   "label": 0,
+   "temperature": 4,
+   "truth": 0,
+   "loss": 1.1273655808850798
+  },
+  {
+   "student": [
+    0.2,
+    1.5,
+    0.1
+   ],
+   "teacher": [
+    6,
+    -1,
+    2
+   ],
+   "label": 2,
+   "temperature": 3,
+   "truth": 0.5,
+   "loss": 3.1525410822501736
+  },
+  {
+   "student": [
+    0.2,
+    1.5,
+    0.1
+   ],
+   "teacher": [
+    6,
+    -1,
+    2
+   ],
+   "label": 2,
+   "temperature": 3,
+   "truth": 1,
+   "loss": 1.8181369843239252
+  }
+ ]
+}

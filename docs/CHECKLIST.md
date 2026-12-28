@@ -104,6 +104,10 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Scaling laws page: a budget split between size and data, a law fitted to small runs, and the cost of a whole life, with `practice/38-scaling-laws`
 - [x] GRPO for reasoning page: groups of checked answers, what each teaches, and how a lazy checker gets cheated, with `practice/39-grpo`
 - [x] Structured output page: a schema as a state machine that blocks tokens, what it cannot fix, and skipping certain text, with `practice/40-structured-output`
+- [x] State space models page: a fixed-size memory that reads one token at a time, what it keeps and what it costs next to attention, with `practice/41-state-space`
+- [x] Training on many GPUs page: splitting data, layers or matrices over GPUs, and the traffic each split causes, with `practice/42-many-gpus`
+- [x] Distillation page: a small model that learns from a large one's answers or from its probabilities, with `practice/43-distillation`
+- [x] Planning and reflection page: errands in a town with closed roads, when to plan again, who checks the work and what to note down, with `practice/44-planning`
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

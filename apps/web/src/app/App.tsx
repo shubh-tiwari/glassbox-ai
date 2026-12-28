@@ -9,6 +9,10 @@ import { DiffusionTrainingPage } from "../pages/DiffusionTrainingPage";
 import { SftDpoPage } from "../pages/SftDpoPage";
 import { HarnessPage } from "../pages/HarnessPage";
 import { LoadBalancerPage } from "../pages/LoadBalancerPage";
+import { StateSpacePage } from "../pages/StateSpacePage";
+import { ManyGpusPage } from "../pages/ManyGpusPage";
+import { DistillationPage } from "../pages/DistillationPage";
+import { PlanningPage } from "../pages/PlanningPage";
 import { LongContextPage } from "../pages/LongContextPage";
 import { ScalingPage } from "../pages/ScalingPage";
 import { GrpoPage } from "../pages/GrpoPage";
@@ -49,7 +53,7 @@ import { useRoute } from "../study/route";
 
 type Theme = "dark" | "light";
 
-const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "backpropagation", "position-encoding", "speculative-decoding", "caching", "mixture-of-experts", "qlora", "prompt-injection", "message-queues", "optimizers", "quantization", "tool-selection", "database-scaling", "tokenizer", "rlhf", "prefix-caching", "rate-limiting", "long-context", "scaling-laws", "grpo", "structured-output", "parameter-budget", "agent-protocols", "questions"] as const;
+const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "backpropagation", "position-encoding", "speculative-decoding", "caching", "mixture-of-experts", "qlora", "prompt-injection", "message-queues", "optimizers", "quantization", "tool-selection", "database-scaling", "tokenizer", "rlhf", "prefix-caching", "rate-limiting", "long-context", "scaling-laws", "grpo", "structured-output", "state-space", "many-gpus", "distillation", "planning", "parameter-budget", "agent-protocols", "questions"] as const;
 
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
@@ -113,6 +117,10 @@ export function App() {
           {page === "rag-system" ? <RagPage tab={route.stage} /> : null}
           {page === "eval-pipeline" ? <EvalPipelinePage tab={route.stage} /> : null}
           {page === "load-balancer" ? <LoadBalancerPage tab={route.stage} /> : null}
+          {page === "state-space" ? <StateSpacePage tab={route.stage} /> : null}
+          {page === "many-gpus" ? <ManyGpusPage tab={route.stage} /> : null}
+          {page === "distillation" ? <DistillationPage tab={route.stage} /> : null}
+          {page === "planning" ? <PlanningPage tab={route.stage} /> : null}
           {page === "long-context" ? <LongContextPage tab={route.stage} /> : null}
           {page === "scaling-laws" ? <ScalingPage tab={route.stage} /> : null}
           {page === "grpo" ? <GrpoPage tab={route.stage} /> : null}

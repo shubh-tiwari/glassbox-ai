@@ -1,0 +1,44 @@
+.di-title { font: 500 13px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.di-map { cursor: crosshair; outline: none; }
+.di-map:focus-visible .di-frame { stroke: var(--anatomy-strong); stroke-width: 2; }
+.di-frame { fill: none; stroke: var(--rule); }
+[data-animal="cat"] { --animal: var(--data-1); }
+[data-animal="fox"] { --animal: var(--anatomy-mid); }
+[data-animal="dog"] { --animal: var(--data-2); }
+.di-point { fill: var(--animal); stroke: var(--anatomy-page); stroke-width: 1.6; }
+.di-extra { fill: none; stroke: var(--anatomy-page); stroke-width: 2.6; stroke-linecap: round; opacity: .5; }
+.di-pick { fill: none; stroke: var(--anatomy-strong); stroke-width: 2.2; pointer-events: none; }
+.di-pick-back { fill: none; stroke: var(--anatomy-page); stroke-width: 5; pointer-events: none; }
+.di-spot { fill: none; stroke: var(--anatomy-red); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
+.di-off { opacity: .28; }
+.viz-legend li[data-animal]::before { background: var(--animal); }
+.viz-legend li[data-di="label"]::before { width: 9px; height: 9px; border-radius: 50%; background: var(--data-1); }
+.viz-legend li[data-di="extra"]::before { width: 5px; height: 5px; border-radius: 50%; background: var(--anatomy-text); }
+.viz-legend li[data-di="spot"]::before { height: 0; background: none; border-top: 2px dashed var(--anatomy-red); }
+.viz-legend li[data-di="teacher"]::before { background: var(--anatomy-mid); }
+.viz-legend li[data-di="student"]::before { background: var(--data-1); }
+.viz-legend li[data-di="right"]::before { height: 3px; background: var(--data-1); }
+.viz-legend li[data-di="agrees"]::before { height: 3px; background: var(--anatomy-mid); }
+.di-sees { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 4px 0 10px; font: 12px var(--anatomy-mono); color: var(--anatomy-text); }
+.di-sees th { font-weight: 400; text-align: left; }
+.di-sees thead th { padding: 0 8px 8px 0; color: var(--anatomy-muted); vertical-align: bottom; }
+.di-sees tbody th { color: var(--anatomy-strong); }
+.di-sees tbody :is(th, td) { height: 62px; padding: 0 8px 0 0; }
+.di-sees :is(th, td):first-child { width: 42px; }
+.di-sees [data-used] { color: var(--anatomy-strong); }
+.di-bar { display: block; height: 14px; margin-bottom: 4px; background: color-mix(in srgb, var(--anatomy-mid) 12%, transparent); }
+.di-bar i { display: block; height: 100%; background: var(--animal); }
+.di-sees td:not([data-used]) .di-bar i { opacity: .4; }
+.di-line { fill: none; stroke: var(--data-1); stroke-width: 2.4; stroke-linejoin: round; }
+.di-line[data-kind="agrees"] { stroke: var(--anatomy-mid); stroke-width: 1.8; }
+.di-line[data-later] { opacity: .25; }
+.di-now { fill: var(--data-1); stroke: var(--anatomy-card); stroke-width: 2; }
+.di-now[data-kind="agrees"] { fill: var(--anatomy-mid); }
+.di-level { stroke: var(--anatomy-text); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.di-note { font: 11.5px var(--anatomy-mono); fill: var(--anatomy-text); paint-order: stroke; stroke: var(--anatomy-card); stroke-width: 5; stroke-linejoin: round; }
+.di-student { fill: var(--data-1); opacity: .75; }
+.di-student[data-on] { fill: var(--data-1); opacity: 1; stroke: var(--anatomy-strong); stroke-width: 2; }
+.di-mean { stroke: var(--anatomy-strong); stroke-width: 2.6; }
+.di-kinds { fill: color-mix(in srgb, var(--anatomy-mid) 55%, var(--anatomy-card)); }
+.di-hump { fill: color-mix(in srgb, var(--data-1) 25%, transparent); stroke: var(--data-1); stroke-width: 2.4; stroke-linejoin: round; }
+.di-pick-seg { margin-bottom: 8px; }

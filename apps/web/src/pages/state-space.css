@@ -1,0 +1,33 @@
+.sm-ground { fill: color-mix(in srgb, var(--anatomy-mid) 12%, var(--anatomy-card)); }
+.sm-own { fill: var(--data-2); }
+.sm-rest { fill: var(--data-1); }
+.sm-cover { fill: var(--anatomy-card); opacity: .93; }
+.sm-now { stroke: var(--anatomy-strong); stroke-width: 1.6; }
+.sm-filler { fill: color-mix(in srgb, var(--anatomy-mid) 30%, var(--anatomy-card)); }
+.sm-fact { fill: var(--data-1); }
+.sm-fact[data-on] { fill: var(--data-2); }
+.sm-filler[data-on] { fill: var(--data-2); }
+.sm-letter { font: 12px var(--anatomy-mono); fill: var(--anatomy-text); }
+.sm-letter[data-on] { fill: var(--data-2); font-weight: 600; }
+.sm-group { stroke: var(--anatomy-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.sm-key { fill: transparent; cursor: pointer; outline: none; }
+.sm-key:focus-visible { stroke: var(--anatomy-strong); stroke-width: 2; }
+.sm-bar { fill: var(--data-1); }
+.sm-bar[data-on] { fill: var(--data-2); }
+.sm-bar[data-last] { fill: var(--anatomy-mid); }
+.sm-chance { stroke: var(--anatomy-strong); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.sm-read { font: 12px var(--anatomy-mono); fill: var(--anatomy-text); }
+.sm-read[data-bad] { fill: var(--anatomy-red); }
+.sm-join { fill: none; stroke: var(--anatomy-mid); stroke-width: 1; }
+.sm-node { fill: color-mix(in srgb, var(--data-1) 26%, var(--anatomy-card)); }
+.sm-node[data-ready] { fill: var(--data-1); }
+.sm-attention { fill: none; stroke: var(--anatomy-mid); stroke-width: 2.2; }
+.sm-attention[data-on] { stroke: var(--data-2); }
+.sm-flat { fill: none; stroke: var(--data-1); stroke-width: 2.4; }
+.viz-legend li[data-sm="own"]::before { background: var(--data-2); }
+.viz-legend li[data-sm="rest"]::before { background: var(--data-1); }
+.viz-legend li[data-sm="last"]::before { background: var(--anatomy-mid); }
+.viz-legend li[data-sm="chance"]::before { height: 0; background: none; border-top: 1.6px dashed var(--anatomy-strong); }
+.viz-legend li[data-sm="ready"]::before { background: var(--data-1); }
+.viz-legend li[data-sm="part"]::before { background: color-mix(in srgb, var(--data-1) 26%, var(--anatomy-card)); }
+.chart-tick.sm-name { fill: var(--anatomy-strong); }

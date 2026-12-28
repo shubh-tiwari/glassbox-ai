@@ -1,0 +1,48 @@
+.pl-town { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 18px; }
+.pl-road { stroke: color-mix(in srgb, var(--anatomy-mid) 45%, transparent); stroke-width: 7; stroke-linecap: round; }
+.pl-trail { fill: none; stroke: var(--data-1); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; opacity: .75; }
+.pl-plan { fill: none; stroke: var(--anatomy-strong); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; stroke-linejoin: round; }
+.pl-shut { stroke: var(--anatomy-muted); stroke-width: 2.4; stroke-linecap: round; }
+.pl-shut[data-known] { stroke: var(--anatomy-red); stroke-width: 3.4; }
+.pl-stop circle { fill: var(--anatomy-card); stroke: var(--anatomy-strong); stroke-width: 2; }
+.pl-stop[data-state="right"] circle { fill: var(--data-1); stroke: var(--data-1); }
+.pl-stop[data-state="wrong"] circle { fill: var(--data-2); stroke: var(--data-2); }
+.pl-stop[data-state="left"] circle { stroke: var(--anatomy-red); stroke-dasharray: 3 3; }
+.pl-stop .pl-number { font: 500 12px var(--anatomy-mono); fill: var(--anatomy-strong); }
+.pl-stop:is([data-state="right"], [data-state="wrong"]) .pl-number { fill: #000; }
+.pl-name { font: 11.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); paint-order: stroke; stroke: var(--anatomy-card); stroke-width: 4; }
+.pl-home { fill: var(--anatomy-strong); }
+.pl-agent { fill: var(--data-1); stroke: var(--anatomy-strong); stroke-width: 2.5; }
+.pl-log { list-style: none; margin: 0; padding: 0; height: 350px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 12px/1.5 var(--anatomy-mono); color: var(--anatomy-muted); }
+.pl-log li { padding: 4px 0 4px 10px; border-left: 2px solid var(--rule); }
+.pl-log li:last-child { color: var(--anatomy-strong); border-color: var(--data-1); }
+.pl-log li[data-bad] { border-color: var(--anatomy-red); }
+.pl-log small { color: var(--anatomy-muted); font-size: 11px; }
+.viz-legend li[data-pl="right"]::before { background: var(--data-1); }
+.viz-legend li[data-pl="wrong"]::before { background: var(--data-2); }
+.viz-legend li[data-pl="plan"]::before { height: 0; background: none; border-top: 2.5px dotted var(--anatomy-strong); }
+.viz-legend li[data-pl="shut"]::before { height: 3px; background: var(--anatomy-red); }
+.viz-legend li[data-pl="unknown"]::before { height: 2px; background: var(--anatomy-muted); }
+.pl-errands { list-style: none; margin: 0; padding: 0; height: 208px; font-size: 13px; color: var(--anatomy-text); }
+.pl-errands li { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; height: 26px; border-top: 1px solid var(--rule); }
+.pl-errands li:first-child { border: 0; }
+.pl-errands small { color: var(--anatomy-muted); font-size: 11.5px; }
+.pl-errands b { font: 12px var(--anatomy-mono); }
+.pl-errands li[data-state="right"] :is(i, b) { color: var(--data-1); }
+.pl-errands li[data-state="wrong"] :is(i, b) { color: var(--data-2); }
+.pl-errands li[data-state="left"] :is(i, b) { color: var(--anatomy-red); }
+.pl-errands i { font-style: normal; }
+.pl-spend { margin: 0; height: 208px; display: grid; align-content: start; gap: 14px; }
+.pl-spend div { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; font-size: 13px; color: var(--anatomy-strong); }
+.pl-spend dd { margin: 0; font: 12.5px var(--anatomy-mono); }
+.pl-spend .prob-track { grid-column: 1 / -1; }
+.pl-bar { position: absolute; inset: 0 auto 0 0; background: var(--anatomy-mid); }
+.pl-ways { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; color: var(--anatomy-text); }
+.pl-ways th { font-weight: 400; text-align: left; }
+.pl-ways thead th { padding-bottom: 6px; font: 10.5px var(--anatomy-mono); color: var(--anatomy-muted); }
+.pl-ways :is(td, tbody th) { padding: 7px 14px 7px 0; border-top: 1px solid var(--rule); }
+.pl-ways td { display: table-cell; font: 12px var(--anatomy-mono); font-variant-numeric: tabular-nums; }
+.pl-ways td .prob-track { height: 8px; margin-top: 5px; display: block; }
+.pl-ways tr[data-on] { color: var(--anatomy-strong); }
+.pl-ways tr[data-on] .pl-bar { background: var(--data-1); }
+.pl-ways td[data-part] { color: var(--anatomy-muted); }

@@ -77,3 +77,7 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 38 | [Scaling laws](38-scaling-laws/) | Scaling laws |
 | 39 | [GRPO for reasoning](39-grpo/) | GRPO for reasoning |
 | 40 | [Structured output](40-structured-output/) | Structured output |
+| 41 | [State space models](41-state-space/) | State space models |
+| 42 | [Training on many GPUs](42-many-gpus/) | Training on many GPUs |
+| 43 | [Distillation](43-distillation/) | Distillation |
+| 44 | [Planning and reflection](44-planning/) | Planning and reflection |

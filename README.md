@@ -15,11 +15,11 @@ An interactive, open-source study tool. Each page is something you operate. A pa
 
 | | Topic | Pages |
 |---|---|---|
-| 1 | Model architecture | Text model map, image model map, **Attention**, **Position encoding (RoPE)**, **Parameter budget**, **Mixture of experts**, **Long-context attention** |
-| 2 | Training | **Tokenizer trainer**, **Next-token trainer**, **Backpropagation**, **Optimizers and schedules**, **Diffusion training**, **Scaling laws** |
-| 3 | Fine-tuning | **LoRA**, **QLoRA**, **SFT vs. DPO**, **Reward models and RLHF**, **GRPO for reasoning** |
+| 1 | Model architecture | Text model map, image model map, **Attention**, **Position encoding (RoPE)**, **Parameter budget**, **Mixture of experts**, **Long-context attention**, **State space models** |
+| 2 | Training | **Tokenizer trainer**, **Next-token trainer**, **Backpropagation**, **Optimizers and schedules**, **Diffusion training**, **Scaling laws**, **Training on many GPUs** |
+| 3 | Fine-tuning | **LoRA**, **QLoRA**, **SFT vs. DPO**, **Reward models and RLHF**, **GRPO for reasoning**, **Distillation** |
 | 4 | Inference | **KV cache**, **Prefix caching**, **Sampling**, **Structured output**, **Speculative decoding**, **GPU memory budget**, **Quantization**, **Diffusion sampler**, **Continuous batching** |
-| 5 | AI agents | **Agent loop and context**, **Memory retrieval**, **Tool selection**, **Evals**, **MCP and A2A**, **Prompt injection** |
+| 5 | AI agents | **Agent loop and context**, **Planning and reflection**, **Memory retrieval**, **Tool selection**, **Evals**, **MCP and A2A**, **Prompt injection** |
 | 6 | System design | **Agent harness**, **LLM serving stack**, **RAG system**, **Eval pipeline**, **Load balancer**, **Caching**, **Message queues and retries**, **Database scaling**, **Rate limiting** |
 
 Pages in bold have four tabs: Visualize, Learn, Code and Practice. The two maps open stage by stage.
@@ -28,11 +28,10 @@ Pages in bold have four tabs: Visualize, Learn, Code and Practice. The two maps 
 
 | Topic | Pages |
 |---|---|
-| Model architecture | State space models, Vision-language models |
-| Training | Training on many GPUs |
-| Fine-tuning | Distillation, Forgetting |
+| Model architecture | Vision-language models |
+| Fine-tuning | Forgetting |
 | Inference | Splitting prefill and decode |
-| AI agents | Planning and reflection, Multi-agent teams, Computer use |
+| AI agents | Multi-agent teams, Computer use |
 
 ## Practice exercises
 

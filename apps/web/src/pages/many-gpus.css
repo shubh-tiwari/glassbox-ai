@@ -1,0 +1,57 @@
+.mg-track { fill: color-mix(in srgb, var(--anatomy-mid) 12%, transparent); }
+.mg-work[data-kind="forward"] { fill: var(--data-1); }
+.mg-work[data-kind="backward"] { fill: color-mix(in srgb, var(--data-1) 52%, var(--anatomy-card)); }
+.mg-work[data-kind="send"] { fill: var(--data-2); }
+.mg-label { font: 11px var(--anatomy-mono); fill: var(--anatomy-text); }
+.mg-head { stroke: var(--anatomy-strong); stroke-width: 1.5; }
+.mg-best { stroke: var(--anatomy-strong); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.mg-note { font: 12px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.viz-legend li[data-mg="forward"]::before { background: var(--data-1); }
+.viz-legend li[data-mg="backward"]::before { background: color-mix(in srgb, var(--data-1) 52%, var(--anatomy-card)); }
+.viz-legend li[data-mg="send"]::before { background: var(--data-2); }
+.viz-legend li[data-mg="wait"]::before { background: color-mix(in srgb, var(--anatomy-mid) 22%, transparent); }
+.mg-cell { fill: var(--data-1); }
+.mg-frame { fill: none; stroke: var(--rule); }
+.mg-frame[data-sent] { stroke: var(--data-2); stroke-width: 2; }
+.mg-value { font: 11px var(--anatomy-mono); fill: var(--anatomy-strong); font-variant-numeric: tabular-nums; }
+.mg-value[data-full] { fill: #fff; }
+.mg-dot { fill: var(--data-2); stroke: var(--anatomy-card); stroke-width: 1.5; }
+.viz-legend li[data-mg="part"]::before { background: color-mix(in srgb, var(--data-1) 25%, var(--anatomy-card)); }
+.viz-legend li[data-mg="whole"]::before { background: var(--data-1); }
+.mg-memory { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 16px; }
+.mg-memory li { opacity: .5; }
+.mg-memory li[data-on] { opacity: 1; }
+.mg-memory p { display: flex; justify-content: space-between; margin: 0 0 5px; font-size: 13px; color: var(--anatomy-strong); }
+.mg-memory p b { font: 12.5px var(--anatomy-mono); }
+.mg-memory p b[data-bad] { color: var(--anatomy-red); }
+.mg-bar { position: relative; display: flex; gap: 1px; height: 24px; background: color-mix(in srgb, var(--anatomy-mid) 10%, transparent); }
+.mg-bar > span { height: 100%; }
+.mg-bar > i { position: absolute; top: -4px; bottom: -4px; border-left: 2px solid var(--anatomy-strong); }
+.mg-bar [data-part="weights"], .viz-legend li[data-mg="weights"]::before { background: var(--data-1); }
+.mg-bar [data-part="gradients"], .viz-legend li[data-mg="gradients"]::before { background: color-mix(in srgb, var(--data-1) 52%, var(--anatomy-card)); }
+.mg-bar [data-part="optimizer"], .viz-legend li[data-mg="optimizer"]::before { background: var(--data-2); }
+.mg-bar [data-part="kept"], .viz-legend li[data-mg="kept"]::before { background: var(--anatomy-mid); }
+.mg-limit { margin: 14px 0 0; min-height: 3lh; }
+.mg-gpu { fill: color-mix(in srgb, var(--anatomy-mid) 20%, transparent); }
+.mg-gpu[data-role="copy"] { fill: var(--data-2); }
+.mg-gpu[data-role="matrix"] { fill: var(--data-1); }
+.mg-gpu[data-role="next"] { fill: var(--anatomy-mid); }
+.mg-gpu[data-role="self"] { fill: var(--anatomy-strong); }
+.mg-machine { fill: none; stroke: var(--anatomy-mid); }
+.viz-legend li[data-mg="self"]::before { background: var(--anatomy-strong); }
+.viz-legend li[data-mg="matrix"]::before { background: var(--data-1); }
+.viz-legend li[data-mg="copy"]::before { background: var(--data-2); }
+.viz-legend li[data-mg="next"]::before { background: var(--anatomy-mid); }
+.mg-links { list-style: none; margin: 10px 0 0; padding: 0; min-height: 74px; font-size: 13px; color: var(--anatomy-text); }
+.mg-links li { display: flex; justify-content: space-between; padding: 4px 0; }
+.mg-links b { font: 12px var(--anatomy-mono); color: var(--anatomy-strong); }
+.mg-links b[data-far] { color: var(--data-2); }
+.mg-line { fill: none; stroke-width: 2.2; stroke: var(--mg); }
+.mg-point { stroke: var(--mg); stroke-width: 2; fill: var(--mg); }
+.mg-point[data-full] { fill: var(--anatomy-card); }
+.mg-way { --mg: var(--data-2); }
+.mg-way[data-way="matrix"] { --mg: var(--data-1); }
+.mg-way[data-way="stages"] { --mg: var(--anatomy-text); }
+.mg-way text { font: 12px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.mg-you { fill: none; stroke: var(--anatomy-strong); stroke-width: 2.2; }
+.mg-hit { fill: transparent; }

@@ -47,3 +47,7 @@ export * from "./attention/longcontext.js";
 export * from "./training/scaling.js";
 export * from "./finetune/grpo.js";
 export * from "./sampling/structured.js";
+export * from "./attention/statespace.js";
+export * from "./training/manygpus.js";
+export * from "./finetune/distillation.js";
+export * from "./agents/planning.js";
