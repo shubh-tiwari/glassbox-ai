@@ -1,0 +1,8 @@
+/* The items in the cache, one square each. */
+.cache-cell { fill: none; }
+.cache-cell[data-kind="popular"], .viz-legend li[data-cache="popular"]::before { fill: var(--data-1); background: var(--data-1); }
+.cache-cell[data-kind="other"], .viz-legend li[data-cache="other"]::before { fill: var(--anatomy-mid); background: var(--anatomy-mid); }
+.cache-cell[data-kind="once"], .viz-legend li[data-cache="once"]::before { fill: var(--data-2); background: var(--data-2); }
+.cache-cell[data-kind="empty"] { stroke: var(--rule); stroke-width: 1; }
+.viz-legend li[data-cache="empty"]::before { background: none; box-shadow: inset 0 0 0 1px var(--anatomy-mid); }
+.cache-pick { cursor: ew-resize; touch-action: none; }

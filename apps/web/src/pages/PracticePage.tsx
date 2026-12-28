@@ -8,6 +8,10 @@ import { PARAMETER_STAGE } from "../study/architecture";
 import { IMAGE_TRACK, defaultImageCtx } from "../study/image";
 import { useProgress } from "../study/progress";
 import { BATCHING_STAGE } from "../study/serving";
+import { BACKPROP_STAGE } from "../study/backprop";
+import { ROPE_STAGE } from "../study/rope";
+import { SPECULATIVE_STAGE } from "../study/speculative";
+import { CACHING_STAGE } from "../study/caching";
 import { SYSTEM_STAGES } from "../study/systems";
 import { TRAINING_STAGES } from "../study/training";
 import { TEXT_TRACK, defaultTextCtx } from "../study/text";
@@ -58,7 +62,7 @@ function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
   });
 }
 
-const PAGE_ITEMS = [PARAMETER_STAGE, BATCHING_STAGE, ...TRAINING_STAGES, ...AGENT_STAGES, ...SYSTEM_STAGES].flatMap((stage) => {
+const PAGE_ITEMS = [PARAMETER_STAGE, ROPE_STAGE, BATCHING_STAGE, SPECULATIVE_STAGE, ...TRAINING_STAGES, BACKPROP_STAGE, ...AGENT_STAGES, ...SYSTEM_STAGES, CACHING_STAGE].flatMap((stage) => {
   const make = item(stage.id, `#/${stage.id}`, PAGE_NAME.get(stage.id)!);
   return [...stage.questions.map(make.talk), ...stage.compute.map(make.compute)];
 });

@@ -84,6 +84,10 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 
 ## Step 9: upcoming pages, one at a time
 - [x] Load balancer page: four ways to pick a server, faults, health checks, retries and a design challenge, with `practice/20-load-balancer`
+- [x] Backpropagation page: values forward, blame back, vanishing and exploding gradients, skips, live training and a design challenge, with `practice/21-backpropagation`
+- [x] Position encoding (RoPE) page: turning clock hands, scores by distance, the base, and longer texts, with `practice/22-position-encoding`
+- [x] Speculative decoding page: a race, one round up close, why the odds stay the same, and busy GPUs, with `practice/23-speculative-decoding`
+- [x] Caching page, with `practice/24-caching`
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

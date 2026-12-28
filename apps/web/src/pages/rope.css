@@ -1,0 +1,14 @@
+.rope-dial { fill: color-mix(in srgb, var(--anatomy-mid) 7%, transparent); stroke: var(--rule); }
+.rope-gap { fill: color-mix(in srgb, var(--anatomy-mid) 42%, transparent); }
+.rope-spin { fill: color-mix(in srgb, var(--data-2) 38%, transparent); }
+.rope-hand { stroke: var(--data-1); stroke-width: 6; stroke-linecap: round; }
+.rope-hand[data-word="b"] { stroke: var(--data-2); stroke-width: 2.6; }
+.rope-place { fill: var(--data-1); }
+.rope-place[data-word="b"] { fill: var(--data-2); }
+.rope-ring { fill: none; stroke: var(--anatomy-mid); stroke-width: 3; }
+.rope-ring[data-new] { stroke: var(--anatomy-red); }
+.rope-number { font: 500 13px var(--anatomy-mono); fill: var(--anatomy-strong); font-variant-numeric: tabular-nums; }
+.rope-curve-rest { fill: none; stroke: var(--anatomy-mid); stroke-width: 1.4; opacity: .7; }
+.viz-legend li[data-rope="seen"]::before { height: 3px; background: var(--anatomy-mid); }
+.viz-legend li[data-rope="new"]::before { height: 3px; background: var(--anatomy-red); }
+.rope-legend { margin: 8px 0 4px; min-height: 2.6em; align-content: start; }

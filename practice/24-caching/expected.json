@@ -1,0 +1,16 @@
+{
+  "note": "Checked by test_caching.py and by packages/inference-core/test/caching.test.ts.",
+  "shares": [
+    { "top": 1, "items": 3, "share": 0.5455 },
+    { "top": 100, "items": 2000, "share": 0.6343 },
+    { "top": 300, "items": 2000, "share": 0.7682 },
+    { "top": 800, "items": 2000, "share": 0.888 },
+    { "top": 2000, "items": 2000, "share": 1 }
+  ],
+  "hit_rates": [
+    { "name": "the page's traffic", "per_second": 800, "database": 300, "target": 1, "hit_rate": 0.625 },
+    { "name": "at most 75% busy", "per_second": 800, "database": 300, "target": 0.75, "hit_rate": 0.71875 },
+    { "name": "ten times the traffic", "per_second": 8000, "database": 300, "target": 1, "hit_rate": 0.9625 },
+    { "name": "no cache needed", "per_second": 200, "database": 300, "target": 1, "hit_rate": 0 }
+  ]
+}

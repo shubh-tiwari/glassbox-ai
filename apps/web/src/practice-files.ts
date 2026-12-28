@@ -75,6 +75,22 @@ import loadBalancerReadme from "../../../practice/20-load-balancer/README.md?raw
 import loadBalancerSolution from "../../../practice/20-load-balancer/solution.py?raw";
 import loadBalancerStarter from "../../../practice/20-load-balancer/starter.py?raw";
 import loadBalancerTests from "../../../practice/20-load-balancer/test_load_balancer.py?raw";
+import backpropagationReadme from "../../../practice/21-backpropagation/README.md?raw";
+import backpropagationSolution from "../../../practice/21-backpropagation/solution.py?raw";
+import backpropagationStarter from "../../../practice/21-backpropagation/starter.py?raw";
+import backpropagationTests from "../../../practice/21-backpropagation/test_backpropagation.py?raw";
+import positionEncodingReadme from "../../../practice/22-position-encoding/README.md?raw";
+import positionEncodingSolution from "../../../practice/22-position-encoding/solution.py?raw";
+import positionEncodingStarter from "../../../practice/22-position-encoding/starter.py?raw";
+import positionEncodingTests from "../../../practice/22-position-encoding/test_position_encoding.py?raw";
+import speculativeDecodingReadme from "../../../practice/23-speculative-decoding/README.md?raw";
+import speculativeDecodingSolution from "../../../practice/23-speculative-decoding/solution.py?raw";
+import speculativeDecodingStarter from "../../../practice/23-speculative-decoding/starter.py?raw";
+import speculativeDecodingTests from "../../../practice/23-speculative-decoding/test_speculative_decoding.py?raw";
+import cachingReadme from "../../../practice/24-caching/README.md?raw";
+import cachingSolution from "../../../practice/24-caching/solution.py?raw";
+import cachingStarter from "../../../practice/24-caching/starter.py?raw";
+import cachingTests from "../../../practice/24-caching/test_caching.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -105,4 +121,8 @@ export const EXERCISES = {
   parameterBudget: { folder: "18-parameter-budget", testFile: "test_parameter_budget.py", readme: parameterBudgetReadme, solution: parameterBudgetSolution, starter: parameterBudgetStarter, tests: parameterBudgetTests },
   agentProtocols: { folder: "19-agent-protocols", testFile: "test_agent_protocols.py", readme: agentProtocolsReadme, solution: agentProtocolsSolution, starter: agentProtocolsStarter, tests: agentProtocolsTests },
   loadBalancer: { folder: "20-load-balancer", testFile: "test_load_balancer.py", readme: loadBalancerReadme, solution: loadBalancerSolution, starter: loadBalancerStarter, tests: loadBalancerTests },
+  backpropagation: { folder: "21-backpropagation", testFile: "test_backpropagation.py", readme: backpropagationReadme, solution: backpropagationSolution, starter: backpropagationStarter, tests: backpropagationTests },
+  positionEncoding: { folder: "22-position-encoding", testFile: "test_position_encoding.py", readme: positionEncodingReadme, solution: positionEncodingSolution, starter: positionEncodingStarter, tests: positionEncodingTests },
+  speculativeDecoding: { folder: "23-speculative-decoding", testFile: "test_speculative_decoding.py", readme: speculativeDecodingReadme, solution: speculativeDecodingSolution, starter: speculativeDecodingStarter, tests: speculativeDecodingTests },
+  caching: { folder: "24-caching", testFile: "test_caching.py", readme: cachingReadme, solution: cachingSolution, starter: cachingStarter, tests: cachingTests },
 } satisfies Record<string, Exercise>;

@@ -1,0 +1,23 @@
+.bp-line { stroke: var(--rule); stroke-width: 1; fill: none; }
+.bp-value { stroke: var(--data-1); fill: none; }
+.bp-blame { stroke: var(--data-2); fill: none; }
+.bp-hit { stroke: transparent; stroke-width: 9; fill: none; }
+.bp-wire { cursor: pointer; }
+.bp-wire:hover .bp-line { stroke: var(--anatomy-strong); stroke-width: 1.6; }
+.bp-wire[data-on] .bp-line { stroke: var(--anatomy-strong); stroke-width: 3; stroke-dasharray: 6 4; }
+.bp-skip { fill: none; stroke: var(--anatomy-mid); stroke-width: 1.4; }
+.bp-skip[data-back] { stroke: var(--data-2); stroke-width: 2.4; }
+.bp-node circle { fill: var(--anatomy-page); stroke: var(--anatomy-mid); stroke-width: 1.4; }
+.bp-node[data-blamed] circle { stroke: var(--data-2); stroke-width: 2; }
+.bp-node[data-off] circle { stroke: var(--anatomy-mid); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.bp-node text { font: 10.5px var(--anatomy-mono); fill: var(--anatomy-strong); pointer-events: none; }
+.bp-node[data-off] text { fill: var(--anatomy-muted); }
+.bp-curve svg { display: block; width: 100%; height: auto; margin-top: 8px; }
+.bp-curve .viz-legend { margin: 4px 0 0; }
+.bp-examples { display: grid; grid-template-columns: repeat(4, 34px); gap: 3px; }
+.bp-examples button { height: 28px; padding: 0; font: 14px var(--anatomy-mono); color: var(--data-2); background: none; border: 1px solid var(--rule); cursor: pointer; }
+.bp-examples button[data-up] { color: var(--data-1); }
+.bp-examples button:hover { border-color: var(--anatomy-mid); }
+.bp-examples button[aria-pressed="true"] { border-color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 24%, transparent); }
+.panel h2.bp-cost { margin-top: 22px; }
+.panel .bp-nav h2 { margin: 0 auto 0 0; }

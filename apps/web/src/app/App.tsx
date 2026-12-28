@@ -9,6 +9,10 @@ import { DiffusionTrainingPage } from "../pages/DiffusionTrainingPage";
 import { SftDpoPage } from "../pages/SftDpoPage";
 import { HarnessPage } from "../pages/HarnessPage";
 import { LoadBalancerPage } from "../pages/LoadBalancerPage";
+import { BackpropPage } from "../pages/BackpropPage";
+import { RopePage } from "../pages/RopePage";
+import { SpeculativePage } from "../pages/SpeculativePage";
+import { CachingPage } from "../pages/CachingPage";
 import { ServingStackPage } from "../pages/ServingStackPage";
 import { RagPage } from "../pages/RagPage";
 import { EvalPipelinePage } from "../pages/EvalPipelinePage";
@@ -29,7 +33,7 @@ import { useRoute } from "../study/route";
 
 type Theme = "dark" | "light";
 
-const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "parameter-budget", "agent-protocols", "questions"] as const;
+const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "backpropagation", "position-encoding", "speculative-decoding", "caching", "parameter-budget", "agent-protocols", "questions"] as const;
 
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
@@ -93,6 +97,10 @@ export function App() {
           {page === "rag-system" ? <RagPage tab={route.stage} /> : null}
           {page === "eval-pipeline" ? <EvalPipelinePage tab={route.stage} /> : null}
           {page === "load-balancer" ? <LoadBalancerPage tab={route.stage} /> : null}
+          {page === "backpropagation" ? <BackpropPage tab={route.stage} /> : null}
+          {page === "position-encoding" ? <RopePage tab={route.stage} /> : null}
+          {page === "speculative-decoding" ? <SpeculativePage tab={route.stage} /> : null}
+          {page === "caching" ? <CachingPage tab={route.stage} /> : null}
           {page === "parameter-budget" ? <ParameterBudgetPage tab={route.stage} /> : null}
           {page === "agent-protocols" ? <ProtocolsPage tab={route.stage} /> : null}
           {page === "questions" ? <PracticePage about={route.stage} /> : null}

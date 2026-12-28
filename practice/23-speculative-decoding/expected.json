@@ -1,0 +1,105 @@
+{
+  "note": "Checked by test_speculative_decoding.py and by packages/inference-core/test/speculative.test.ts.",
+  "odds": {
+    "large": [
+      0.5,
+      0.3,
+      0.15,
+      0.05
+    ],
+    "draft": [
+      0.25,
+      0.6,
+      0.05,
+      0.1
+    ],
+    "keep_chance": [
+      1.0,
+      0.5,
+      1.0,
+      0.5
+    ],
+    "leftover": [
+      0.714285714286,
+      0.0,
+      0.285714285714,
+      0.0
+    ]
+  },
+  "rounds": [
+    {
+      "name": "half survive",
+      "a": 0.5,
+      "k": 3,
+      "draft_cost": 0.1,
+      "tokens": 1.875,
+      "speedup": 1.4423076923
+    },
+    {
+      "name": "easy text, long guesses",
+      "a": 0.9,
+      "k": 8,
+      "draft_cost": 0.05,
+      "tokens": 6.12579511,
+      "speedup": 4.3755679357
+    },
+    {
+      "name": "hard text",
+      "a": 0.6,
+      "k": 4,
+      "draft_cost": 0.1,
+      "tokens": 2.3056,
+      "speedup": 1.6468571429
+    },
+    {
+      "name": "a perfect draft",
+      "a": 1,
+      "k": 4,
+      "draft_cost": 0.1,
+      "tokens": 5,
+      "speedup": 3.5714285714
+    },
+    {
+      "name": "a useless draft",
+      "a": 0,
+      "k": 4,
+      "draft_cost": 0.1,
+      "tokens": 1,
+      "speedup": 0.7142857143
+    },
+    {
+      "name": "no guesses",
+      "a": 0.8,
+      "k": 0,
+      "draft_cost": 0.1,
+      "tokens": 1.0,
+      "speedup": 1.0
+    }
+  ],
+  "best": [
+    {
+      "name": "easy text, cheap draft",
+      "a": 0.9,
+      "draft_cost": 0.05,
+      "k": 13
+    },
+    {
+      "name": "hard text, cheap draft",
+      "a": 0.6,
+      "draft_cost": 0.05,
+      "k": 4
+    },
+    {
+      "name": "hard text, heavy draft",
+      "a": 0.6,
+      "draft_cost": 0.3,
+      "k": 1
+    },
+    {
+      "name": "the draft costs more than it saves",
+      "a": 0.3,
+      "draft_cost": 0.4,
+      "k": 0
+    }
+  ]
+}

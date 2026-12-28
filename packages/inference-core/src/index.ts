@@ -27,3 +27,7 @@ export * from "./evals/pipeline.js";
 export * from "./params/budget.js";
 export * from "./agents/protocols.js";
 export * from "./serving/balancer.js";
+export * from "./training/backprop.js";
+export * from "./attention/rope.js";
+export * from "./sampling/speculative.js";
+export * from "./serving/caching.js";

@@ -57,3 +57,7 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 18 | [Parameter budget](18-parameter-budget/) | Parameter budget |
 | 19 | [MCP and A2A](19-agent-protocols/) | MCP and A2A |
 | 20 | [Load balancer](20-load-balancer/) | Load balancer |
+| 21 | [Backpropagation](21-backpropagation/) | Backpropagation |
+| 22 | [Position encoding (RoPE)](22-position-encoding/) | Position encoding (RoPE) |
+| 23 | [Speculative decoding](23-speculative-decoding/) | Speculative decoding |
+| 24 | [Caching](24-caching/) | Caching |
