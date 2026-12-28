@@ -1,0 +1,34 @@
+.fg-band { fill: color-mix(in srgb, var(--anatomy-mid) 7%, transparent); }
+.fg-band[data-new] { fill: color-mix(in srgb, var(--data-1) 9%, transparent); }
+.fg-part { font: 500 14px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.fg-score { font: 13px var(--anatomy-mono); fill: var(--anatomy-text); font-variant-numeric: tabular-nums; }
+.fg-score[data-bad] { fill: var(--anatomy-red); }
+.fg-true { fill: none; stroke: color-mix(in srgb, var(--anatomy-mid) 38%, var(--anatomy-card)); stroke-width: 15; stroke-linejoin: round; }
+.fg-drawn { fill: none; stroke: var(--data-1); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.fg-drawn[data-off] { stroke: var(--data-2); }
+.fg-example { fill: var(--anatomy-strong); }
+.fg-kept { fill: var(--anatomy-card); stroke: var(--anatomy-strong); stroke-width: 2.4; }
+.viz-legend li[data-fg="true"]::before { height: 10px; background: color-mix(in srgb, var(--anatomy-mid) 38%, var(--anatomy-card)); }
+.viz-legend li[data-fg="right"]::before { height: 3px; background: var(--data-1); }
+.viz-legend li[data-fg="off"]::before { height: 3px; background: var(--data-2); }
+.viz-legend li[data-fg="old"]::before { height: 3px; background: var(--data-2); }
+.viz-legend li[data-fg="new"]::before { height: 3px; background: var(--data-1); }
+.viz-legend li[data-fg="path"]::before { height: 3px; background: var(--data-1); }
+.viz-legend li[data-fg="mix"]::before { height: 0; background: none; border-top: 2.5px dotted var(--anatomy-text); }
+.viz-legend li[data-fg="example"]::before { width: 6px; height: 6px; border-radius: 50%; background: var(--anatomy-strong); }
+.viz-legend li[data-fg="kept"]::before { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; background: none; border: 2px solid var(--anatomy-strong); }
+.fg-line { fill: none; stroke: var(--data-1); stroke-width: 2.4; stroke-linejoin: round; }
+.fg-line[data-kind="old"] { stroke: var(--data-2); }
+.fg-line[data-later] { opacity: .22; }
+.fg-now { fill: var(--data-1); stroke: var(--anatomy-card); stroke-width: 2; }
+.fg-now[data-kind="old"] { fill: var(--data-2); }
+.fg-goal { fill: color-mix(in srgb, var(--data-1) 22%, transparent); stroke: var(--data-1); stroke-width: 1; }
+.fg-mix { fill: none; stroke: var(--anatomy-text); stroke-width: 2; stroke-dasharray: .1 5; stroke-linecap: round; }
+.fg-cell { fill: color-mix(in srgb, var(--anatomy-mid) 11%, transparent); }
+.fg-matters { fill: var(--data-2); }
+.fg-moved { fill: var(--data-1); }
+.fg-note { font: 11.5px var(--anatomy-mono); fill: var(--anatomy-text); paint-order: stroke; stroke: var(--anatomy-card); stroke-width: 5; stroke-linejoin: round; }
+.fg-net { fill: var(--data-1); opacity: .75; }
+.fg-net[data-kind="old"] { fill: var(--data-2); }
+.fg-net[data-on] { opacity: 1; stroke: var(--anatomy-strong); stroke-width: 2; }
+.fg-mean { stroke: var(--anatomy-strong); stroke-width: 2.6; }

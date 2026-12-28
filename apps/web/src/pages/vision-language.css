@@ -1,0 +1,37 @@
+.vl-main { overflow: visible; }
+.vl-main image, .vl-back image { image-rendering: pixelated; }
+.vl-grid { fill: none; stroke: #0008; stroke-width: .6; }
+.vl-veil { fill: var(--anatomy-card); opacity: .72; }
+.vl-frame { fill: none; stroke: var(--anatomy-mid); stroke-width: 1; }
+.vl-now { fill: none; stroke: var(--data-2); stroke-width: 2.6; }
+.vl-line { fill: none; stroke: var(--data-2); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.vl-label { font: 500 12.5px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.vl-small { font: 10.5px var(--anatomy-mono); fill: var(--anatomy-muted); }
+.vl-token { fill: var(--data-1); }
+.vl-slot { fill: color-mix(in srgb, var(--anatomy-mid) 22%, transparent); }
+.vl-text { fill: var(--data-2); }
+.vl-up { fill: var(--data-1); }
+.vl-down { fill: var(--anatomy-mid); }
+.vl-hit { fill: transparent; cursor: crosshair; }
+.vl-dot { fill: var(--data-2); }
+.viz-legend li[data-vl="picture"]::before { background: var(--data-1); }
+.viz-legend li[data-vl="text"]::before { background: var(--data-2); }
+.viz-legend li[data-vl="wrong"]::before { background: var(--data-2); }
+.vl-gate { font: 600 74px var(--anatomy-mono); fill: var(--data-1); }
+.vl-digit { font: 14px var(--anatomy-mono); fill: var(--data-1); }
+:is(.vl-gate, .vl-digit)[data-wrong] { fill: var(--data-2); }
+.vl-wait { opacity: .3; }
+.vl-curve { fill: none; stroke: var(--anatomy-mid); stroke-width: 2; }
+.vl-point { fill: var(--anatomy-mid); }
+.vl-way[data-on] .vl-curve { stroke: var(--data-1); stroke-width: 2.6; }
+.vl-way[data-on] .vl-point { fill: var(--data-1); }
+.vl-you { fill: none; stroke: var(--anatomy-strong); stroke-width: 2.4; }
+.vl-costs { margin: 0; display: grid; gap: 16px; }
+.vl-costs div { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; font-size: 13px; color: var(--anatomy-text); }
+.vl-costs dd { margin: 0; font: 12.5px var(--anatomy-mono); }
+.vl-costs .prob-track { grid-column: 1 / -1; }
+.vl-bar { position: absolute; inset: 0 auto 0 0; background: var(--anatomy-mid); }
+.vl-costs div[data-on] { color: var(--anatomy-strong); }
+.vl-costs div[data-on] .vl-bar { background: var(--data-1); }
+/* Room for three lines, so that nothing below moves when a note gets longer. */
+.vl-note { min-height: 3.2lh; }

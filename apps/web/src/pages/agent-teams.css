@@ -1,0 +1,39 @@
+.tm-row { fill: color-mix(in srgb, var(--anatomy-mid) 13%, transparent); }
+.tm-who { font: 11.5px var(--anatomy-mono); fill: var(--anatomy-text); }
+.tm-span { stroke: var(--anatomy-card); stroke-width: 1; }
+.tm-span[data-tm="work"] { fill: var(--data-1); }
+.tm-span[data-tm="talk"] { fill: var(--data-2); }
+.tm-span[data-tm="again"] { fill: color-mix(in srgb, var(--data-1) 50%, var(--anatomy-card)); }
+.tm-span[data-tm="astray"] { fill: var(--anatomy-red); }
+.tm-in { font: 500 10.5px var(--anatomy-mono); fill: #000; pointer-events: none; }
+.tm-in[data-tm="again"] { fill: var(--anatomy-strong); }
+.tm-message { stroke: var(--anatomy-strong); stroke-width: 1; opacity: .5; }
+.tm-letter { fill: var(--anatomy-strong); stroke: var(--anatomy-card); stroke-width: 1.5; }
+.tm-cover { fill: var(--anatomy-card); opacity: .86; }
+.tm-now { stroke: var(--anatomy-strong); stroke-width: 1.5; }
+.tm-need { fill: none; stroke: var(--anatomy-mid); stroke-width: 1.5; }
+.tm-part rect { fill: var(--anatomy-card); stroke: var(--anatomy-mid); stroke-width: 1.5; }
+.tm-part[data-state="busy"] rect { stroke: var(--anatomy-strong); stroke-width: 2.5; }
+.tm-part[data-state="right"] rect { fill: var(--data-1); stroke: var(--data-1); }
+.tm-part[data-state="wrong"] rect { fill: var(--data-2); stroke: var(--data-2); }
+.tm-part[data-state="missing"] rect { stroke: var(--anatomy-red); stroke-dasharray: 4 3; stroke-width: 2; }
+.tm-part text { font: 500 11.5px var(--anatomy-mono); fill: var(--anatomy-text); pointer-events: none; }
+.tm-part:is([data-state="right"], [data-state="wrong"]) text { fill: #000; }
+.tm-part .tm-twice { font-size: 10px; fill: var(--anatomy-red); }
+.tm-part:is([data-state="right"], [data-state="wrong"]) .tm-twice { fill: #000; }
+.tm-bar { fill: var(--data-1); }
+.tm-bar[data-lead] { fill: var(--data-2); }
+.tm-over { stroke: var(--anatomy-red); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.tm-soft { stroke: var(--anatomy-strong); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.tm-note { font: 11px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-text); paint-order: stroke; stroke: var(--anatomy-card); stroke-width: 4; }
+.tm-curve { fill: none; stroke: var(--anatomy-mid); stroke-width: 2; stroke-linejoin: round; }
+.tm-dot { fill: var(--anatomy-mid); stroke: var(--anatomy-card); stroke-width: 1.5; }
+.tm-dot[data-on] { fill: var(--data-1); stroke: var(--anatomy-strong); stroke-width: 2; }
+.tm-hit { fill: transparent; }
+.viz-legend li[data-tm="work"]::before, .viz-legend li[data-tm="right"]::before { background: var(--data-1); }
+.viz-legend li[data-tm="talk"]::before, .viz-legend li[data-tm="wrong"]::before { background: var(--data-2); }
+.viz-legend li[data-tm="again"]::before { background: color-mix(in srgb, var(--data-1) 50%, var(--anatomy-card)); }
+.viz-legend li[data-tm="astray"]::before { background: var(--anatomy-red); }
+.viz-legend li[data-tm="wait"]::before { background: color-mix(in srgb, var(--anatomy-mid) 28%, transparent); }
+.viz-legend li[data-tm="missing"]::before { background: none; box-sizing: border-box; border: 1.5px dashed var(--anatomy-red); }
+.viz-legend li[data-tm="chain"]::before { height: 0; background: none; border-top: 2px dotted var(--anatomy-strong); }

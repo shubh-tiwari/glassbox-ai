@@ -108,6 +108,11 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Training on many GPUs page: splitting data, layers or matrices over GPUs, and the traffic each split causes, with `practice/42-many-gpus`
 - [x] Distillation page: a small model that learns from a large one's answers or from its probabilities, with `practice/43-distillation`
 - [x] Planning and reflection page: errands in a town with closed roads, when to plan again, who checks the work and what to note down, with `practice/44-planning`
+- [x] Vision-language models page: a picture cut into patches that become tokens, and which details survive, with `practice/45-vision-language`
+- [x] Forgetting page: old tasks get worse while a new one is learned, and ways to protect them, with `practice/46-forgetting`
+- [x] Splitting prefill and decode page: reading and writing on the same or on separate GPUs, with `practice/47-split-serving`
+- [x] Multi-agent teams page: one agent or a lead with workers, briefs, reports and the price of talking, with `practice/48-agent-teams`
+- [x] Computer use page: an agent that sees a picture of a form and clicks, with close-ups, checks and waiting, with `practice/49-computer-use`
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

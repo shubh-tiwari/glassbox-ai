@@ -259,7 +259,9 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 .path-pages { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; padding: 5px; border: 1.5px solid var(--data-1); border-radius: 3px; }
 .path-pages a { display: block; padding: 6px 13px; font-size: 13px; color: var(--anatomy-text); text-decoration: none; border-radius: 2px; }
 /* Nine pages or more: a little closer, so that they stay in one row. */
-.path-pages:has(> :nth-child(10)) a { padding-inline: 9px; }
+.path-pages:has(> :nth-child(10)) { gap: 2px; }
+.path-pages:has(> :nth-child(10)) a { padding-inline: 5px; font-size: 12.5px; }
+.path-pages:has(> :nth-child(10)) .path-expand button { padding: 0 8px; letter-spacing: 0; }
 .path-pages a:hover { color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 18%, transparent); }
 .path-pages a[aria-current] { color: var(--anatomy-page); background: var(--anatomy-hi); font-weight: 500; }
 

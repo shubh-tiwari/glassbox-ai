@@ -37,10 +37,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "Mixture of experts", blurb: "Watch a router send each token to two experts.", href: "#/mixture-of-experts" },
       { name: "Long-context attention", blurb: "Look at a window instead of every token.", href: "#/long-context" },
       { name: "State space models", blurb: "Read a sequence with a memory of fixed size.", href: "#/state-space" },
+      { name: "Vision-language models", blurb: "Turn a picture into tokens a text model can read.", href: "#/vision-language" },
     ],
-    next: [
-      { name: "Vision-language models", blurb: "Turn a picture into tokens a text model can read." },
-    ],
+    next: [],
   },
   {
     id: "training",
@@ -70,10 +69,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "Reward models and RLHF", blurb: "Learn a reward from choices, then watch it get cheated.", href: "#/rlhf" },
       { name: "GRPO for reasoning", blurb: "Learn from which tries got the answer right.", href: "#/grpo" },
       { name: "Distillation", blurb: "Teach a small model with a large one.", href: "#/distillation" },
+      { name: "Forgetting", blurb: "See what a model loses as it learns a task.", href: "#/forgetting" },
     ],
-    next: [
-      { name: "Forgetting", blurb: "See what a model loses as it learns a task." },
-    ],
+    next: [],
   },
   {
     id: "inference",
@@ -90,10 +88,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "Quantization", blurb: "Store weights in fewer bits and see what breaks.", href: "#/quantization" },
       { name: "Diffusion sampler", blurb: "Follow 260 points from noise to data.", href: "#/diffusion-sampler" },
       { name: "Continuous batching", blurb: "Serve 16 requests without idle slots.", href: "#/continuous-batching" },
+      { name: "Splitting prefill and decode", blurb: "Read prompts on some GPUs and write on others.", href: "#/split-serving" },
     ],
-    next: [
-      { name: "Splitting prefill and decode", blurb: "Read prompts on some GPUs and write on others." },
-    ],
+    next: [],
   },
   {
     id: "agents",
@@ -105,14 +102,13 @@ export const TOPICS: readonly Topic[] = [
       { name: "Planning and reflection", blurb: "See when a plan or a second look pays off.", href: "#/planning" },
       { name: "Memory retrieval", blurb: "See which saved notes reach the prompt.", href: "#/memory-retrieval" },
       { name: "Tool selection", blurb: "Find the right tool among hundreds.", href: "#/tool-selection" },
+      { name: "Computer use", blurb: "Follow an agent that sees a screen and clicks.", href: "#/computer-use" },
       { name: "Evals", blurb: "Find out how often a test picks the wrong model.", href: "#/evals" },
       { name: "MCP and A2A", blurb: "Read the messages agents send to tools and to each other.", href: "#/agent-protocols" },
+      { name: "Multi-agent teams", blurb: "Split a task, and pay for the coordination.", href: "#/agent-teams" },
       { name: "Prompt injection", blurb: "Watch a web page try to take over an agent.", href: "#/prompt-injection" },
     ],
-    next: [
-      { name: "Multi-agent teams", blurb: "Split a task, and pay for the coordination." },
-      { name: "Computer use", blurb: "Follow an agent that sees a screen and clicks." },
-    ],
+    next: [],
   },
   {
     id: "system-design",
@@ -135,4 +131,4 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "load-balancer": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents", "backpropagation": "training", "position-encoding": "architecture", "speculative-decoding": "inference", "caching": "system-design", "mixture-of-experts": "architecture", "qlora": "finetuning", "prompt-injection": "agents", "message-queues": "system-design", "optimizers": "training", "quantization": "inference", "tool-selection": "agents", "database-scaling": "system-design", "tokenizer": "training", "rlhf": "finetuning", "prefix-caching": "inference", "rate-limiting": "system-design", "long-context": "architecture", "scaling-laws": "training", "grpo": "finetuning", "structured-output": "inference", "state-space": "architecture", "many-gpus": "training", "distillation": "finetuning", "planning": "agents" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "load-balancer": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents", "backpropagation": "training", "position-encoding": "architecture", "speculative-decoding": "inference", "caching": "system-design", "mixture-of-experts": "architecture", "qlora": "finetuning", "prompt-injection": "agents", "message-queues": "system-design", "optimizers": "training", "quantization": "inference", "tool-selection": "agents", "database-scaling": "system-design", "tokenizer": "training", "rlhf": "finetuning", "prefix-caching": "inference", "rate-limiting": "system-design", "long-context": "architecture", "scaling-laws": "training", "grpo": "finetuning", "structured-output": "inference", "state-space": "architecture", "many-gpus": "training", "distillation": "finetuning", "planning": "agents", "vision-language": "architecture", "forgetting": "finetuning", "split-serving": "inference", "agent-teams": "agents", "computer-use": "agents" };

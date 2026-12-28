@@ -171,6 +171,26 @@ import planningReadme from "../../../practice/44-planning/README.md?raw";
 import planningSolution from "../../../practice/44-planning/solution.py?raw";
 import planningStarter from "../../../practice/44-planning/starter.py?raw";
 import planningTests from "../../../practice/44-planning/test_planning.py?raw";
+import visionLanguageReadme from "../../../practice/45-vision-language/README.md?raw";
+import visionLanguageSolution from "../../../practice/45-vision-language/solution.py?raw";
+import visionLanguageStarter from "../../../practice/45-vision-language/starter.py?raw";
+import visionLanguageTests from "../../../practice/45-vision-language/test_vision_language.py?raw";
+import forgettingReadme from "../../../practice/46-forgetting/README.md?raw";
+import forgettingSolution from "../../../practice/46-forgetting/solution.py?raw";
+import forgettingStarter from "../../../practice/46-forgetting/starter.py?raw";
+import forgettingTests from "../../../practice/46-forgetting/test_forgetting.py?raw";
+import splitServingReadme from "../../../practice/47-split-serving/README.md?raw";
+import splitServingSolution from "../../../practice/47-split-serving/solution.py?raw";
+import splitServingStarter from "../../../practice/47-split-serving/starter.py?raw";
+import splitServingTests from "../../../practice/47-split-serving/test_split_serving.py?raw";
+import agentTeamsReadme from "../../../practice/48-agent-teams/README.md?raw";
+import agentTeamsSolution from "../../../practice/48-agent-teams/solution.py?raw";
+import agentTeamsStarter from "../../../practice/48-agent-teams/starter.py?raw";
+import agentTeamsTests from "../../../practice/48-agent-teams/test_agent_teams.py?raw";
+import computerUseReadme from "../../../practice/49-computer-use/README.md?raw";
+import computerUseSolution from "../../../practice/49-computer-use/solution.py?raw";
+import computerUseStarter from "../../../practice/49-computer-use/starter.py?raw";
+import computerUseTests from "../../../practice/49-computer-use/test_computer_use.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -225,4 +245,9 @@ export const EXERCISES = {
   manyGpus: { folder: "42-many-gpus", testFile: "test_many_gpus.py", readme: manyGpusReadme, solution: manyGpusSolution, starter: manyGpusStarter, tests: manyGpusTests },
   distillation: { folder: "43-distillation", testFile: "test_distillation.py", readme: distillationReadme, solution: distillationSolution, starter: distillationStarter, tests: distillationTests },
   planning: { folder: "44-planning", testFile: "test_planning.py", readme: planningReadme, solution: planningSolution, starter: planningStarter, tests: planningTests },
+  visionLanguage: { folder: "45-vision-language", testFile: "test_vision_language.py", readme: visionLanguageReadme, solution: visionLanguageSolution, starter: visionLanguageStarter, tests: visionLanguageTests },
+  forgetting: { folder: "46-forgetting", testFile: "test_forgetting.py", readme: forgettingReadme, solution: forgettingSolution, starter: forgettingStarter, tests: forgettingTests },
+  splitServing: { folder: "47-split-serving", testFile: "test_split_serving.py", readme: splitServingReadme, solution: splitServingSolution, starter: splitServingStarter, tests: splitServingTests },
+  agentTeams: { folder: "48-agent-teams", testFile: "test_agent_teams.py", readme: agentTeamsReadme, solution: agentTeamsSolution, starter: agentTeamsStarter, tests: agentTeamsTests },
+  computerUse: { folder: "49-computer-use", testFile: "test_computer_use.py", readme: computerUseReadme, solution: computerUseSolution, starter: computerUseStarter, tests: computerUseTests },
 } satisfies Record<string, Exercise>;

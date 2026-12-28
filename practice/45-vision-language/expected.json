@@ -1,0 +1,69 @@
+{
+ "note": "Checked by test_vision_language.py and by packages/inference-core/test/vision.test.ts.",
+ "costs": [
+  {
+   "side": 64,
+   "patch": 8,
+   "merge": 1,
+   "views": "whole",
+   "tokens": 64,
+   "pairs": 4096
+  },
+  {
+   "side": 96,
+   "patch": 8,
+   "merge": 1,
+   "views": "both",
+   "tokens": 144,
+   "pairs": 20736
+  },
+  {
+   "side": 192,
+   "patch": 4,
+   "merge": 1,
+   "views": "whole",
+   "tokens": 2304,
+   "pairs": 5308416
+  },
+  {
+   "side": 192,
+   "patch": 8,
+   "merge": 1,
+   "views": "whole",
+   "tokens": 576,
+   "pairs": 331776
+  },
+  {
+   "side": 192,
+   "patch": 8,
+   "merge": 2,
+   "views": "tiles",
+   "tokens": 144,
+   "pairs": 82944
+  },
+  {
+   "side": 192,
+   "patch": 8,
+   "merge": 2,
+   "views": "both",
+   "tokens": 180,
+   "pairs": 103680
+  },
+  {
+   "side": 192,
+   "patch": 16,
+   "merge": 1,
+   "views": "both",
+   "tokens": 180,
+   "pairs": 6480
+  },
+  {
+   "side": 192,
+   "patch": 4,
+   "merge": 2,
+   "views": "both",
+   "tokens": 720,
+   "pairs": 1658880
+  }
+ ]
+}

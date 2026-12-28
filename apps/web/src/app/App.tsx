@@ -9,6 +9,11 @@ import { DiffusionTrainingPage } from "../pages/DiffusionTrainingPage";
 import { SftDpoPage } from "../pages/SftDpoPage";
 import { HarnessPage } from "../pages/HarnessPage";
 import { LoadBalancerPage } from "../pages/LoadBalancerPage";
+import { VisionLanguagePage } from "../pages/VisionLanguagePage";
+import { ForgettingPage } from "../pages/ForgettingPage";
+import { SplitServingPage } from "../pages/SplitServingPage";
+import { AgentTeamsPage } from "../pages/AgentTeamsPage";
+import { ComputerUsePage } from "../pages/ComputerUsePage";
 import { StateSpacePage } from "../pages/StateSpacePage";
 import { ManyGpusPage } from "../pages/ManyGpusPage";
 import { DistillationPage } from "../pages/DistillationPage";
@@ -53,7 +58,7 @@ import { useRoute } from "../study/route";
 
 type Theme = "dark" | "light";
 
-const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "backpropagation", "position-encoding", "speculative-decoding", "caching", "mixture-of-experts", "qlora", "prompt-injection", "message-queues", "optimizers", "quantization", "tool-selection", "database-scaling", "tokenizer", "rlhf", "prefix-caching", "rate-limiting", "long-context", "scaling-laws", "grpo", "structured-output", "state-space", "many-gpus", "distillation", "planning", "parameter-budget", "agent-protocols", "questions"] as const;
+const PAGES = ["text", "image", "attention", "kv-cache", "sampling", "gpu-memory", "agent-loop", "memory-retrieval", "evals", "next-token-trainer", "lora", "diffusion-sampler", "diffusion-training", "continuous-batching", "sft-vs-dpo", "agent-harness", "serving-stack", "rag-system", "eval-pipeline", "load-balancer", "backpropagation", "position-encoding", "speculative-decoding", "caching", "mixture-of-experts", "qlora", "prompt-injection", "message-queues", "optimizers", "quantization", "tool-selection", "database-scaling", "tokenizer", "rlhf", "prefix-caching", "rate-limiting", "long-context", "scaling-laws", "grpo", "structured-output", "state-space", "many-gpus", "distillation", "planning", "vision-language", "forgetting", "split-serving", "agent-teams", "computer-use", "parameter-budget", "agent-protocols", "questions"] as const;
 
 export function App() {
   const [theme, setTheme] = React.useState<Theme>("dark");
@@ -117,6 +122,11 @@ export function App() {
           {page === "rag-system" ? <RagPage tab={route.stage} /> : null}
           {page === "eval-pipeline" ? <EvalPipelinePage tab={route.stage} /> : null}
           {page === "load-balancer" ? <LoadBalancerPage tab={route.stage} /> : null}
+          {page === "vision-language" ? <VisionLanguagePage tab={route.stage} /> : null}
+          {page === "forgetting" ? <ForgettingPage tab={route.stage} /> : null}
+          {page === "split-serving" ? <SplitServingPage tab={route.stage} /> : null}
+          {page === "agent-teams" ? <AgentTeamsPage tab={route.stage} /> : null}
+          {page === "computer-use" ? <ComputerUsePage tab={route.stage} /> : null}
           {page === "state-space" ? <StateSpacePage tab={route.stage} /> : null}
           {page === "many-gpus" ? <ManyGpusPage tab={route.stage} /> : null}
           {page === "distillation" ? <DistillationPage tab={route.stage} /> : null}

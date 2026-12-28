@@ -81,3 +81,8 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 42 | [Training on many GPUs](42-many-gpus/) | Training on many GPUs |
 | 43 | [Distillation](43-distillation/) | Distillation |
 | 44 | [Planning and reflection](44-planning/) | Planning and reflection |
+| 45 | [Vision-language models](45-vision-language/) | Vision-language models |
+| 46 | [Forgetting](46-forgetting/) | Forgetting |
+| 47 | [Splitting prefill and decode](47-split-serving/) | Splitting prefill and decode |
+| 48 | [Multi-agent teams](48-agent-teams/) | Multi-agent teams |
+| 49 | [Computer use](49-computer-use/) | Computer use |

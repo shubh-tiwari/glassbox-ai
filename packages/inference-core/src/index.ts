@@ -51,3 +51,8 @@ export * from "./attention/statespace.js";
 export * from "./training/manygpus.js";
 export * from "./finetune/distillation.js";
 export * from "./agents/planning.js";
+export * from "./attention/vision.js";
+export * from "./finetune/forgetting.js";
+export * from "./serving/split.js";
+export * from "./agents/teams.js";
+export * from "./agents/computeruse.js";

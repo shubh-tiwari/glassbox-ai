@@ -1,0 +1,35 @@
+.sv-track { fill: color-mix(in srgb, var(--anatomy-mid) 12%, transparent); }
+.sv-read { fill: var(--data-2); }
+.sv-write { fill: var(--data-1); }
+.sv-label { font: 11px var(--anatomy-mono); fill: var(--anatomy-text); }
+.sv-label[data-on] { fill: var(--anatomy-strong); font-weight: 600; }
+.sv-head { stroke: var(--anatomy-strong); stroke-width: 1.5; }
+.sv-move { fill: none; stroke: var(--anatomy-mid); stroke-width: 1; }
+.sv-move[data-on] { stroke: var(--anatomy-strong); stroke-width: 2.4; }
+.sv-followed { fill: none; stroke: var(--anatomy-strong); stroke-width: 2; }
+.sv-packet { fill: var(--anatomy-strong); stroke: var(--anatomy-card); stroke-width: 1.5; }
+.sv-wait { fill: color-mix(in srgb, var(--anatomy-mid) 30%, transparent); }
+.sv-token { fill: var(--data-1); }
+.sv-gap { fill: var(--anatomy-red); }
+.viz-legend li[data-sv="read"]::before { background: var(--data-2); }
+.viz-legend li[data-sv="write"]::before, .viz-legend li[data-sv="token"]::before { background: var(--data-1); }
+.viz-legend li[data-sv="token"]::before { width: 3px; margin: 0 5px; }
+.viz-legend li[data-sv="idle"]::before { background: color-mix(in srgb, var(--anatomy-mid) 22%, transparent); }
+.viz-legend li[data-sv="wait"]::before { background: color-mix(in srgb, var(--anatomy-mid) 40%, transparent); }
+.viz-legend li[data-sv="move"]::before { height: 2px; background: var(--anatomy-strong); }
+.viz-legend li[data-sv="gap"]::before { height: 5px; background: var(--anatomy-red); }
+.sv-box { fill: color-mix(in srgb, var(--data-1) 14%, transparent); stroke: var(--data-1); stroke-dasharray: 4 3; }
+.sv-short { fill: var(--anatomy-mid); }
+.sv-long { fill: var(--anatomy-strong); }
+.sv-you { fill: none; stroke: var(--data-1); stroke-width: 2.5; }
+.viz-legend li[data-sv="short"]::before { width: 9px; height: 9px; border-radius: 50%; background: var(--anatomy-mid); }
+.viz-legend li[data-sv="long"]::before { width: 9px; height: 9px; border-radius: 50%; background: var(--anatomy-strong); }
+.viz-legend li[data-sv="box"]::before { background: none; border: 1px dashed var(--data-1); }
+.sv-bar { fill: var(--anatomy-mid); }
+.sv-pick { cursor: pointer; outline: none; }
+.sv-pick rect:first-child { fill: transparent; }
+.sv-pick:focus-visible rect:first-child { stroke: var(--anatomy-strong); }
+.sv-pick[data-on] .sv-bar { fill: var(--data-1); }
+.sv-value { font: 11px var(--anatomy-mono); fill: var(--anatomy-text); }
+.sv-pick[data-on] .sv-value { fill: var(--anatomy-strong); }
+.sv-steady { min-height: 3lh; }
