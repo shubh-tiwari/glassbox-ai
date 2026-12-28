@@ -139,6 +139,22 @@ import rateLimitingReadme from "../../../practice/36-rate-limiting/README.md?raw
 import rateLimitingSolution from "../../../practice/36-rate-limiting/solution.py?raw";
 import rateLimitingStarter from "../../../practice/36-rate-limiting/starter.py?raw";
 import rateLimitingTests from "../../../practice/36-rate-limiting/test_rate_limiting.py?raw";
+import longContextReadme from "../../../practice/37-long-context/README.md?raw";
+import longContextSolution from "../../../practice/37-long-context/solution.py?raw";
+import longContextStarter from "../../../practice/37-long-context/starter.py?raw";
+import longContextTests from "../../../practice/37-long-context/test_long_context.py?raw";
+import scalingLawsReadme from "../../../practice/38-scaling-laws/README.md?raw";
+import scalingLawsSolution from "../../../practice/38-scaling-laws/solution.py?raw";
+import scalingLawsStarter from "../../../practice/38-scaling-laws/starter.py?raw";
+import scalingLawsTests from "../../../practice/38-scaling-laws/test_scaling_laws.py?raw";
+import grpoReadme from "../../../practice/39-grpo/README.md?raw";
+import grpoSolution from "../../../practice/39-grpo/solution.py?raw";
+import grpoStarter from "../../../practice/39-grpo/starter.py?raw";
+import grpoTests from "../../../practice/39-grpo/test_grpo.py?raw";
+import structuredOutputReadme from "../../../practice/40-structured-output/README.md?raw";
+import structuredOutputSolution from "../../../practice/40-structured-output/solution.py?raw";
+import structuredOutputStarter from "../../../practice/40-structured-output/starter.py?raw";
+import structuredOutputTests from "../../../practice/40-structured-output/test_structured_output.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -185,4 +201,8 @@ export const EXERCISES = {
   rlhf: { folder: "34-rlhf", testFile: "test_rlhf.py", readme: rlhfReadme, solution: rlhfSolution, starter: rlhfStarter, tests: rlhfTests },
   prefixCaching: { folder: "35-prefix-caching", testFile: "test_prefix_caching.py", readme: prefixCachingReadme, solution: prefixCachingSolution, starter: prefixCachingStarter, tests: prefixCachingTests },
   rateLimiting: { folder: "36-rate-limiting", testFile: "test_rate_limiting.py", readme: rateLimitingReadme, solution: rateLimitingSolution, starter: rateLimitingStarter, tests: rateLimitingTests },
+  longContext: { folder: "37-long-context", testFile: "test_long_context.py", readme: longContextReadme, solution: longContextSolution, starter: longContextStarter, tests: longContextTests },
+  scalingLaws: { folder: "38-scaling-laws", testFile: "test_scaling_laws.py", readme: scalingLawsReadme, solution: scalingLawsSolution, starter: scalingLawsStarter, tests: scalingLawsTests },
+  grpo: { folder: "39-grpo", testFile: "test_grpo.py", readme: grpoReadme, solution: grpoSolution, starter: grpoStarter, tests: grpoTests },
+  structuredOutput: { folder: "40-structured-output", testFile: "test_structured_output.py", readme: structuredOutputReadme, solution: structuredOutputSolution, starter: structuredOutputStarter, tests: structuredOutputTests },
 } satisfies Record<string, Exercise>;

@@ -43,3 +43,7 @@ export * from "./training/tokenizer.js";
 export * from "./finetune/rlhf.js";
 export * from "./cache/prefix.js";
 export * from "./serving/ratelimit.js";
+export * from "./attention/longcontext.js";
+export * from "./training/scaling.js";
+export * from "./finetune/grpo.js";
+export * from "./sampling/structured.js";

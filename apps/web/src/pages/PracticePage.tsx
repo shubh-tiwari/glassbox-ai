@@ -8,6 +8,10 @@ import { PARAMETER_STAGE } from "../study/architecture";
 import { IMAGE_TRACK, defaultImageCtx } from "../study/image";
 import { useProgress } from "../study/progress";
 import { BATCHING_STAGE } from "../study/serving";
+import { LONG_CONTEXT_STAGE } from "../study/long-context";
+import { SCALING_STAGE } from "../study/scaling";
+import { GRPO_STAGE } from "../study/grpo";
+import { STRUCTURED_STAGE } from "../study/structured";
 import { TOKENIZER_STAGE } from "../study/tokenizer";
 import { RLHF_STAGE } from "../study/rlhf";
 import { PREFIX_STAGE } from "../study/prefix";
@@ -74,7 +78,7 @@ function itemsOf<C>(track: Track<C>, ctx: C): Item[] {
   });
 }
 
-const PAGE_ITEMS = [PARAMETER_STAGE, TOKENIZER_STAGE, RLHF_STAGE, PREFIX_STAGE, RATE_LIMIT_STAGE, OPTIMIZERS_STAGE, QUANTIZATION_STAGE, TOOLS_STAGE, DATABASE_STAGE, MOE_STAGE, QLORA_STAGE, INJECTION_STAGE, QUEUES_STAGE, ROPE_STAGE, BATCHING_STAGE, SPECULATIVE_STAGE, ...TRAINING_STAGES, BACKPROP_STAGE, ...AGENT_STAGES, ...SYSTEM_STAGES, CACHING_STAGE].flatMap((stage) => {
+const PAGE_ITEMS = [PARAMETER_STAGE, LONG_CONTEXT_STAGE, SCALING_STAGE, GRPO_STAGE, STRUCTURED_STAGE, TOKENIZER_STAGE, RLHF_STAGE, PREFIX_STAGE, RATE_LIMIT_STAGE, OPTIMIZERS_STAGE, QUANTIZATION_STAGE, TOOLS_STAGE, DATABASE_STAGE, MOE_STAGE, QLORA_STAGE, INJECTION_STAGE, QUEUES_STAGE, ROPE_STAGE, BATCHING_STAGE, SPECULATIVE_STAGE, ...TRAINING_STAGES, BACKPROP_STAGE, ...AGENT_STAGES, ...SYSTEM_STAGES, CACHING_STAGE].flatMap((stage) => {
   const make = item(stage.id, `#/${stage.id}`, PAGE_NAME.get(stage.id)!);
   return [...stage.questions.map(make.talk), ...stage.compute.map(make.compute)];
 });

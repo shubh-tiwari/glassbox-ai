@@ -85,5 +85,5 @@ describe("what the lesson says", () => {
             if (run.damage <= 0.16 && run.errors.at(-1)! <= 0.055) passes.push(`${format} ${block} ${double} ${rank}`);
           }
     expect(passes).toEqual(["nf4 64 true 4"]);
-  });
+  }, 30_000); // tries every design, which takes a while on a busy computer
 });

@@ -1,0 +1,53 @@
+.so-message { margin: 0 0 14px; font-size: 14px; color: var(--anatomy-strong); }
+.so-label { margin: 0 0 6px; font: 10px var(--anatomy-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-muted); }
+.so-label b { color: var(--anatomy-red); font-weight: 400; }
+.so-schema { min-height: 50px; margin-bottom: 12px; line-height: 25px; }
+.so-schema code { font: 12.5px var(--anatomy-mono); white-space: pre-wrap; color: var(--anatomy-muted); }
+.so-schema code[data-value] { padding: 2px 5px; border: 1px dashed var(--anatomy-muted); }
+.so-schema code[data-done] { color: var(--anatomy-strong); }
+.so-schema code[data-value][data-done] { border: 1px solid var(--data-1); }
+.so-schema code[data-now] { color: var(--anatomy-strong); background: color-mix(in srgb, var(--data-1) 30%, var(--anatomy-card)); }
+.so-schema[data-left] code[data-now] { background: color-mix(in srgb, var(--anatomy-red) 30%, var(--anatomy-card)); }
+.so-text { height: 118px; overflow-y: auto; margin-bottom: 12px; padding: 2px; }
+.so-text button { font: 13.5px/1.5 var(--anatomy-mono); white-space: pre; margin: 0 3px 5px 0; padding: 1px 4px; border: 0; cursor: pointer; color: var(--anatomy-strong); background: color-mix(in srgb, var(--data-1) 30%, var(--anatomy-card)); }
+.so-text button[data-blocked] { background: var(--data-2); color: #000; }
+.so-text button[data-forced] { background: color-mix(in srgb, var(--anatomy-mid) 22%, var(--anatomy-card)); color: var(--anatomy-text); }
+.so-text button[data-slip] { box-shadow: 0 0 0 2px var(--anatomy-red); }
+.so-text button:is(:hover, :focus-visible) { outline: 2px solid var(--anatomy-strong); outline-offset: -1px; }
+.viz-legend li[data-so="own"]::before { background: var(--data-1); }
+.viz-legend li[data-so="blocked"]::before { background: var(--data-2); }
+.viz-legend li[data-so="forced"]::before { background: color-mix(in srgb, var(--anatomy-mid) 40%, var(--anatomy-card)); }
+.viz-legend li[data-so="slip"]::before { background: none; box-shadow: inset 0 0 0 2px var(--anatomy-red); }
+.viz-legend li[data-so="before"]::before { background: none; box-shadow: inset 0 0 0 1.5px var(--anatomy-strong); }
+.viz-legend li[data-so="gone"]::before { background: color-mix(in srgb, var(--anatomy-red) 45%, var(--anatomy-card)); }
+.so-choice { list-style: none; margin: 0 0 8px; padding: 0; height: 196px; }
+.so-choice li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 56px; gap: 10px; align-items: center; height: 28px; }
+.so-choice li.so-only { display: block; height: auto; padding-top: 8px; font-size: 13px; color: var(--anatomy-text); }
+.so-choice code { font: 12.5px var(--anatomy-mono); white-space: pre; overflow: hidden; text-overflow: ellipsis; color: var(--anatomy-text); }
+.so-choice code::before { content: "  "; }
+.so-choice li[data-taken] code { color: var(--anatomy-strong); }
+.so-choice li[data-taken] code::before { content: "▸ "; }
+.so-choice b { text-align: right; font: 12px var(--anatomy-mono); color: var(--anatomy-text); }
+.so-choice li[data-gone] b { color: var(--anatomy-red); }
+.so-after, .so-before { position: absolute; inset: 0 auto 0 0; }
+.so-after { background: var(--data-1); }
+.so-before { box-shadow: inset 0 0 0 1.5px var(--anatomy-strong); }
+.so-choice li[data-gone] .so-before { box-shadow: none; background: color-mix(in srgb, var(--anatomy-red) 45%, var(--anatomy-card)); }
+.so-result { height: 224px; }
+.so-result[data-waiting] { opacity: .55; }
+.so-checks { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 5px; font-size: 13px; color: var(--anatomy-strong); }
+.so-checks span { display: inline-block; width: 18px; color: var(--data-1); }
+.so-checks li[data-bad] span { color: var(--anatomy-red); }
+.so-result table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 12.5px var(--anatomy-mono); color: var(--anatomy-text); }
+.so-result :is(th, td) { text-align: left; font-weight: 400; padding: 5px 0; border-top: 1px solid var(--rule); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.so-result thead th { border: 0; color: var(--anatomy-muted); }
+.so-result tr[data-bad] td:nth-child(2) { color: var(--anatomy-red); }
+.so-row { opacity: .5; }
+.so-row[data-on] { opacity: 1; }
+.so-row > text { font: 13px ui-sans-serif, system-ui, sans-serif; fill: var(--anatomy-strong); }
+.so-bar[data-v="right"], .viz-legend li[data-so="v-right"]::before { fill: var(--data-1); background: var(--data-1); }
+.so-bar[data-v="wrong"], .viz-legend li[data-so="v-wrong"]::before { fill: var(--data-2); background: var(--data-2); }
+.so-bar[data-v="shape"], .viz-legend li[data-so="v-shape"]::before { fill: var(--anatomy-mid); background: var(--anatomy-mid); }
+.so-bar[data-v="broken"], .viz-legend li[data-so="v-broken"]::before { fill: color-mix(in srgb, var(--anatomy-mid) 35%, var(--anatomy-card)); background: color-mix(in srgb, var(--anatomy-mid) 35%, var(--anatomy-card)); }
+.so-share { font: 12px var(--anatomy-mono); fill: #000; }
+.so-share[data-v="broken"] { fill: var(--anatomy-strong); }

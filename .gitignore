@@ -3,6 +3,7 @@ dist
 .DS_Store
 *.log
 coverage
+.vitest/
 
 # Anatomy skill (install per CONTRIBUTING.md; ~40 MB, not vendored)
 .claude/skills/anatomy/

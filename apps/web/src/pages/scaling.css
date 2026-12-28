@@ -1,0 +1,38 @@
+.sl-map-ground { fill: var(--anatomy-page); }
+.sl-cell { fill: var(--data-1); }
+.sl-note { font: 11.5px var(--anatomy-mono); fill: var(--anatomy-strong); }
+.sl-budget { fill: none; stroke: var(--data-2); stroke-width: 2.2; }
+.sl-budget[data-other] { stroke: var(--anatomy-strong); stroke-width: 1; stroke-dasharray: 3 4; opacity: .55; }
+.sl-best { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.sl-text { fill: none; stroke: var(--anatomy-red); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.sl-mine { fill: none; stroke: var(--anatomy-strong); stroke-width: 2; }
+.sl-probe { fill: var(--data-2); stroke: var(--anatomy-card); stroke-width: 2; }
+.sl-later { fill: none; stroke: var(--data-2); stroke-width: 1.2; opacity: .3; }
+.sl-low { stroke: var(--anatomy-strong); stroke-width: 1.5; }
+.sl-run { fill: var(--data-1); stroke: var(--anatomy-card); stroke-width: 1.5; }
+.sl-fit { fill: none; stroke: var(--data-1); stroke-width: 1.6; }
+.sl-guess { fill: none; stroke: var(--data-2); stroke-width: 2; stroke-dasharray: 6 4; }
+.sl-guess-dot { fill: var(--data-2); stroke: var(--anatomy-card); stroke-width: 2; }
+.sl-real { fill: var(--anatomy-strong); stroke: var(--anatomy-card); stroke-width: 2.5; }
+.sl-label { font: 12px ui-sans-serif, system-ui, sans-serif; fill: var(--data-2); }
+.sl-label[data-real] { fill: var(--anatomy-strong); }
+.sl-cost { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.sl-cost[data-cost="training"] { stroke: var(--data-1); }
+.sl-cost[data-cost="writing"] { stroke: var(--data-2); }
+.sl-cost[data-cost="total"] { stroke: var(--anatomy-strong); stroke-width: 2.4; }
+.sl-truth { fill: none; stroke: var(--anatomy-strong); stroke-width: 2; }
+.sl-tests { fill: var(--anatomy-mid); opacity: .18; }
+.viz-legend li[data-sl="map"]::before { background: linear-gradient(90deg, color-mix(in srgb, var(--data-1) 10%, var(--anatomy-page)), var(--data-1)); }
+.viz-legend li[data-sl="budget"]::before { height: 0; background: none; border-top: 2px solid var(--data-2); }
+.viz-legend li[data-sl="other"]::before { height: 0; background: none; border-top: 1px dashed var(--anatomy-strong); }
+.viz-legend li[data-sl="best"]::before { height: 0; background: none; border-top: 1.5px dashed var(--anatomy-strong); }
+.viz-legend li[data-sl="text"]::before { height: 0; background: none; border-top: 1.5px dotted var(--anatomy-red); }
+.viz-legend li[data-sl="run"]::before { width: 9px; height: 9px; border-radius: 50%; background: var(--data-1); }
+.viz-legend li[data-sl="fit"]::before { height: 0; background: none; border-top: 2px solid var(--data-1); }
+.viz-legend li[data-sl="guess"]::before { height: 0; background: none; border-top: 2px dashed var(--data-2); }
+.viz-legend li[data-sl="real"]::before { width: 11px; height: 11px; border-radius: 50%; background: var(--anatomy-strong); }
+.viz-legend li[data-sl="training"]::before { height: 0; background: none; border-top: 2px solid var(--data-1); }
+.viz-legend li[data-sl="writing"]::before { height: 0; background: none; border-top: 2px solid var(--data-2); }
+.viz-legend li[data-sl="total"]::before { height: 0; background: none; border-top: 2.4px solid var(--anatomy-strong); }
+.viz-legend li[data-sl="truth"]::before { height: 0; background: none; border-top: 2px solid var(--anatomy-strong); }
+.viz-legend li[data-sl="tests"]::before { background: var(--anatomy-mid); opacity: .35; }

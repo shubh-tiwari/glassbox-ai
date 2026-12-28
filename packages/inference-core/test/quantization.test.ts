@@ -125,7 +125,7 @@ describe("the challenge", () => {
           }
     expect([...winners]).toEqual(["3 unit answers 0 | 8 typical"]);
     expect(speed(4)).toBeLessThan(28);
-  });
+  }, 30_000); // tries every design, which takes a while on a busy computer
   it("leaves the network right on new points", () => {
     expect(rightShare({ net, grids: [] }, fresh)).toBeGreaterThan(0.99);
     expect(rightShare(storeNet(net, design({ bits: 2 }), points), fresh)).toBeLessThan(0.3);

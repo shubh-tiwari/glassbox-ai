@@ -1,0 +1,268 @@
+{
+ "note": "Checked by test_long_context.py and by packages/inference-core/test/longcontext.test.ts.",
+ "cases": [
+  {
+   "name": "full",
+   "length": 64,
+   "layers": [
+    {
+     "window": null,
+     "stride": 1
+    },
+    {
+     "window": null,
+     "stride": 1
+    },
+    {
+     "window": null,
+     "stride": 1
+    },
+    {
+     "window": null,
+     "stride": 1
+    },
+    {
+     "window": null,
+     "stride": 1
+    },
+    {
+     "window": null,
+     "stride": 1
+    },
+    {
+     "window": null,
+     "stride": 1
+    },
+    {
+     "window": null,
+     "stride": 1
+    }
+   ],
+   "shared": [],
+   "fact": 8,
+   "looks": 16640,
+   "stops": 1,
+   "share": 0.020981646576940585
+  },
+  {
+   "name": "window",
+   "length": 64,
+   "layers": [
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    }
+   ],
+   "shared": [],
+   "fact": 8,
+   "looks": 3872,
+   "stops": 8,
+   "share": 1.862645149230957e-09
+  },
+  {
+   "name": "too short",
+   "length": 64,
+   "layers": [
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    }
+   ],
+   "shared": [],
+   "fact": 8,
+   "looks": 1936,
+   "stops": null,
+   "share": 0.0
+  },
+  {
+   "name": "spread",
+   "length": 64,
+   "layers": [
+    {
+     "window": 4,
+     "stride": 1
+    },
+    {
+     "window": 4,
+     "stride": 2
+    },
+    {
+     "window": 4,
+     "stride": 4
+    },
+    {
+     "window": 4,
+     "stride": 8
+    },
+    {
+     "window": 4,
+     "stride": 1
+    },
+    {
+     "window": 4,
+     "stride": 2
+    },
+    {
+     "window": 4,
+     "stride": 4
+    },
+    {
+     "window": 4,
+     "stride": 8
+    }
+   ],
+   "shared": [],
+   "fact": 8,
+   "looks": 1868,
+   "stops": 4,
+   "share": 0.00262096193101671
+  },
+  {
+   "name": "first shared",
+   "length": 64,
+   "layers": [
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    }
+   ],
+   "shared": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fact": 2,
+   "looks": 2808,
+   "stops": 1,
+   "share": 0.08692310474537035
+  },
+  {
+   "name": "marks",
+   "length": 64,
+   "layers": [
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    }
+   ],
+   "shared": [
+    0,
+    16,
+    32,
+    48
+   ],
+   "fact": 8,
+   "looks": 2724,
+   "stops": 2,
+   "share": 0.00818034327248188
+  },
+  {
+   "name": "mixed",
+   "length": 128,
+   "layers": [
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": null,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": 8,
+     "stride": 1
+    },
+    {
+     "window": null,
+     "stride": 1
+    }
+   ],
+   "shared": [],
+   "fact": 8,
+   "looks": 22488,
+   "stops": 1,
+   "share": 0.008360849530467286
+  }
+ ]
+}

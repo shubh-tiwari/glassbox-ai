@@ -100,6 +100,10 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Reward models and RLHF page: a reward model trained on noisy comparisons, a policy trained toward it, overoptimization and how to hold it back, with `practice/34-rlhf`
 - [x] Prefix caching page: stored blocks as a tree, where the date goes, block size, memory and routing between GPUs, with `practice/35-prefix-caching`
 - [x] Rate limiting page: fixed window, sliding window and token bucket against a flood, one count for four gates, polite retries, with `practice/36-rate-limiting`
+- [x] Long-context attention page: how far a fact travels through windows, spread and full layers, and what each costs, with `practice/37-long-context`
+- [x] Scaling laws page: a budget split between size and data, a law fitted to small runs, and the cost of a whole life, with `practice/38-scaling-laws`
+- [x] GRPO for reasoning page: groups of checked answers, what each teaches, and how a lazy checker gets cheated, with `practice/39-grpo`
+- [x] Structured output page: a schema as a state machine that blocks tokens, what it cannot fix, and skipping certain text, with `practice/40-structured-output`
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

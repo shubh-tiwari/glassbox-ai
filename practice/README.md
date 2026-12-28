@@ -73,3 +73,7 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 34 | [Reward models and RLHF](34-rlhf/) | Reward models and RLHF |
 | 35 | [Prefix caching](35-prefix-caching/) | Prefix caching |
 | 36 | [Rate limiting](36-rate-limiting/) | Rate limiting |
+| 37 | [Long-context attention](37-long-context/) | Long-context attention |
+| 38 | [Scaling laws](38-scaling-laws/) | Scaling laws |
+| 39 | [GRPO for reasoning](39-grpo/) | GRPO for reasoning |
+| 40 | [Structured output](40-structured-output/) | Structured output |

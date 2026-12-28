@@ -1,0 +1,23 @@
+.lc-cells { fill: color-mix(in srgb, var(--anatomy-mid) 22%, var(--anatomy-card)); }
+.lc-has { fill: var(--data-1); }
+.lc-fact { fill: var(--data-2); }
+.lc-lines { fill: none; stroke: var(--data-1); stroke-width: 1; opacity: .34; }
+.lc-way { fill: none; stroke: var(--data-2); stroke-width: 2.4; stroke-linecap: round; }
+.lc-last { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.6; }
+.lc-last[data-ok] { stroke: var(--data-2); }
+.chart-tick[data-now] { fill: var(--anatomy-strong); }
+.chart-hit[data-text] { cursor: pointer; }
+.viz-legend li[data-lc="fact"]::before { background: var(--data-2); }
+.viz-legend li[data-lc="has"]::before { width: 26px; background: linear-gradient(90deg, var(--data-1), color-mix(in srgb, var(--data-1) 16%, var(--anatomy-card))); }
+.viz-legend li[data-lc="way"]::before { height: 2.4px; background: var(--data-2); }
+.viz-legend li[data-lc="kept"]::before { background: var(--data-1); }
+.viz-legend li[data-lc="gone"]::before { background: color-mix(in srgb, var(--anatomy-mid) 22%, var(--anatomy-card)); }
+.lc-layers { margin: 0 0 12px; }
+.lc-layers button { padding-inline: 0; }
+.lc-kept-legend { height: 28px; align-items: center; }
+.lc-ground, .lc-gone { fill: color-mix(in srgb, var(--anatomy-mid) 22%, var(--anatomy-card)); }
+.lc-later { fill: var(--anatomy-card); }
+.lc-sees, .lc-kept { fill: var(--data-1); }
+.lc-band { fill: var(--data-2); opacity: .75; }
+.chart-line.lc-all { stroke: var(--anatomy-mid); }
+.chart-dot.lc-all { fill: var(--anatomy-mid); }
