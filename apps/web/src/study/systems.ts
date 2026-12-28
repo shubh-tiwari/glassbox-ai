@@ -1,7 +1,7 @@
-import { chunkCount, judged, planCapacity } from "@glassbox/inference-core";
+import { chunkCount, judged, planCapacity, serversNeeded } from "@glassbox/inference-core";
 import type { AgentStage } from "./agents";
 
-type SystemStage = Omit<AgentStage, "id"> & { readonly id: "agent-harness" | "serving-stack" | "rag-system" | "eval-pipeline" };
+type SystemStage = Omit<AgentStage, "id"> & { readonly id: "agent-harness" | "serving-stack" | "rag-system" | "eval-pipeline" | "load-balancer" };
 
 const cached = planCapacity("large", 30, true);
 
@@ -196,6 +196,50 @@ export const SYSTEM_STAGES: readonly SystemStage[] = [
     compute: [
       { id: "ep-c1", kind: "systems", q: "A new version raises the true share of good answers from 70% to 80%. The judge is right 90% of the time, for good and bad answers alike. How many points does the judged score rise?", answer: (judged(0.8, 0.9) - judged(0.7, 0.9)) * 100, unit: "points", tolerance: 0.02, working: "Judged score = 0.9 × true + 0.1 × (1 − true). 70% reads as 66% and 80% as 74%. The gap shrinks by 2 × 0.9 − 1 = 0.8, to 8 points." },
       { id: "ep-c2", kind: "systems", q: "Two versions run on the same tasks. Only the new one passes 30 of them, and only the old one passes 18. What is the z-score?", answer: (30 - 18) / Math.sqrt(30 + 18), unit: "z", tolerance: 0.03, working: `(30 − 18) ÷ √(30 + 18) = ${(12 / Math.sqrt(48)).toFixed(2)}. That is below 1.96, so a difference this large could still be chance.` },
+    ],
+  },
+  {
+    id: "load-balancer",
+    name: "Load balancer",
+    questions: [
+      {
+        id: "lb-1",
+        kind: "systems",
+        q: "Round robin or least connections: when does the choice matter?",
+        a: "When requests differ in cost or servers differ in speed. Round robin evens out the number of requests, which is fine if they are all alike. If some take ten times longer, or one server has slowed down, queues build up behind them and round robin keeps adding more. Least connections notices, because a slow server holds on to its requests. It needs fresh load numbers and a way to spot dead servers.",
+        follow: ["What if the servers have different sizes?"],
+      },
+      {
+        id: "lb-2",
+        kind: "systems",
+        q: "A server starts failing instantly, and your error rate jumps far above its share of traffic. Why?",
+        a: "It fails so fast that it always looks idle, so a least-loaded balancer sends it more and more. This is often called a black hole. Take servers out on failed health checks and on their real error rate, count recent errors as load, and retry failed requests elsewhere. Put a limit on how many servers can be taken out at once, so a faulty check cannot empty the fleet.",
+        follow: ["What should a health check test, and what should it not?"],
+      },
+      {
+        id: "lb-3",
+        kind: "systems",
+        q: "Why pick the better of two random servers instead of the best of all?",
+        a: "With many balancers, load numbers are always a little old. If everyone picks the best, everyone picks the same server, and it is swamped before the next report. Two random choices spread the decision, yet still avoid busy servers. The fullest server ends up only slightly above the average, far better than one random choice, and each decision needs just two numbers.",
+      },
+      {
+        id: "lb-4",
+        kind: "systems",
+        q: "Traffic spiked for a few seconds and is normal again, but the service stays down. What is happening?",
+        a: "Something keeps the overload going, most often retries. Requests time out and are sent again, so servers see several times the real traffic and spend their time on answers nobody waits for. To recover, cut the load: drop requests, turn off retries, and let the queues empty. To prevent it, use retry budgets, growing and random waits between retries, short queues, and deadlines that let a server skip work whose client has gone.",
+        follow: ["Three services call each other in a chain, and each one tries three times. How many calls can reach the last?"],
+      },
+      {
+        id: "lb-5",
+        kind: "systems",
+        q: "The load balancer itself can fail. How do you deal with that?",
+        a: "Run several. DNS or a shared address announced from several machines spreads clients over them, and a standby can take over an address within seconds. Keep balancers stateless, or share as little state as possible, so that any of them can take any request. Another choice is to balance in the client or a sidecar, which removes the middle box but means every client must learn about servers and health.",
+        follow: ["What is the difference between balancing connections and balancing requests?"],
+      },
+    ],
+    compute: [
+      { id: "lb-c1", kind: "systems", q: "500 requests arrive each second and each takes 0.12 s of work. A server works on 8 at once. How many servers do you need to keep them at most 60% busy, with one more in case of a failure?", answer: serversNeeded(500, 0.12, 8, 0.6, 1), unit: "servers", tolerance: 0.001, working: "500 × 0.12 = 60 requests in progress. 60 ÷ 8 = 7.5 servers, ÷ 0.6 = 12.5, rounded up to 13. One spare makes 14." },
+      { id: "lb-c2", kind: "systems", q: "A service calls a second one, which calls a third. When a call fails, each caller makes up to 3 attempts. The third service is down. How many calls can one request cause there?", answer: 3 * 3, unit: "calls", tolerance: 0.001, working: "The second service tries 3 times for each call it gets, and the first one calls it 3 times. 3 × 3 = 9." },
     ],
   },
 ];

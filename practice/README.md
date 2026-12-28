@@ -56,3 +56,4 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 17 | [Eval pipeline](17-eval-pipeline/) | Eval pipeline |
 | 18 | [Parameter budget](18-parameter-budget/) | Parameter budget |
 | 19 | [MCP and A2A](19-agent-protocols/) | MCP and A2A |
+| 20 | [Load balancer](20-load-balancer/) | Load balancer |

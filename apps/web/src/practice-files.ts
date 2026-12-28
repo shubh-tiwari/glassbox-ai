@@ -71,6 +71,10 @@ import agentProtocolsReadme from "../../../practice/19-agent-protocols/README.md
 import agentProtocolsSolution from "../../../practice/19-agent-protocols/solution.py?raw";
 import agentProtocolsStarter from "../../../practice/19-agent-protocols/starter.py?raw";
 import agentProtocolsTests from "../../../practice/19-agent-protocols/test_agent_protocols.py?raw";
+import loadBalancerReadme from "../../../practice/20-load-balancer/README.md?raw";
+import loadBalancerSolution from "../../../practice/20-load-balancer/solution.py?raw";
+import loadBalancerStarter from "../../../practice/20-load-balancer/starter.py?raw";
+import loadBalancerTests from "../../../practice/20-load-balancer/test_load_balancer.py?raw";
 
 export interface Exercise {
   readonly folder: string;
@@ -100,4 +104,5 @@ export const EXERCISES = {
   evalPipeline: { folder: "17-eval-pipeline", testFile: "test_eval_pipeline.py", readme: evalPipelineReadme, solution: evalPipelineSolution, starter: evalPipelineStarter, tests: evalPipelineTests },
   parameterBudget: { folder: "18-parameter-budget", testFile: "test_parameter_budget.py", readme: parameterBudgetReadme, solution: parameterBudgetSolution, starter: parameterBudgetStarter, tests: parameterBudgetTests },
   agentProtocols: { folder: "19-agent-protocols", testFile: "test_agent_protocols.py", readme: agentProtocolsReadme, solution: agentProtocolsSolution, starter: agentProtocolsStarter, tests: agentProtocolsTests },
+  loadBalancer: { folder: "20-load-balancer", testFile: "test_load_balancer.py", readme: loadBalancerReadme, solution: loadBalancerSolution, starter: loadBalancerStarter, tests: loadBalancerTests },
 } satisfies Record<string, Exercise>;

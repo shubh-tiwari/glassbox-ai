@@ -82,6 +82,9 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Navigation: one header everywhere; the flow stays on top of every page as a slim strip; previous and next page; each lesson ends with a link to the next
 - [x] Clicking a step opens its first page; on the Questions page the strip filters the questions instead
 
+## Step 9: upcoming pages, one at a time
+- [x] Load balancer page: four ways to pick a server, faults, health checks, retries and a design challenge, with `practice/20-load-balancer`
+
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine
 ## Machine 4 — Attention machine

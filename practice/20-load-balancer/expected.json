@@ -1,0 +1,10 @@
+{
+  "note": "Checked by test_load_balancer.py and by packages/inference-core/test/balancer.test.ts.",
+  "sizes": [
+    { "name": "the page's traffic, every server full", "per_second": 240, "seconds": 0.1, "slots": 4, "target": 1, "spare": 0, "servers": 6 },
+    { "name": "at most 75% busy", "per_second": 240, "seconds": 0.1, "slots": 4, "target": 0.75, "spare": 0, "servers": 8 },
+    { "name": "at most 75% busy, and one may fail", "per_second": 240, "seconds": 0.1, "slots": 4, "target": 0.75, "spare": 1, "servers": 9 },
+    { "name": "a slower request needs more servers", "per_second": 240, "seconds": 0.25, "slots": 4, "target": 0.75, "spare": 1, "servers": 21 },
+    { "name": "rounds up", "per_second": 100, "seconds": 0.05, "slots": 4, "target": 0.6, "spare": 0, "servers": 3 }
+  ]
+}

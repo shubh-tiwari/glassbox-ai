@@ -61,8 +61,13 @@ export function VisualizerPage({ route, tab: requested, name, title, lede, code,
                 <CodeFile path={`${dir}/${exercise.testFile}`} text={exercise.tests} />
               </details>
               <p className="note">
-                The numbers the tests expect are read from <code>expected.json</code>, and the site's own formulas are tested against that same file, so your Python should produce the numbers this page
-                shows. First-time setup is in <code>practice/README.md</code>.
+                {exercise.tests.includes("expected.json") ? (
+                  <>
+                    The numbers the tests expect are read from <code>expected.json</code>, and the site's own formulas are tested against that same file, so your Python should produce the numbers this page
+                    shows.{" "}
+                  </>
+                ) : null}
+                First-time setup is in <code>practice/README.md</code>.
               </p>
             </div>
           </div>

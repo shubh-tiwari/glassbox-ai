@@ -125,9 +125,9 @@ export const TOPICS: readonly Topic[] = [
       { name: "LLM serving stack", blurb: "Serve 30 requests a second for the lowest price.", href: "#/serving-stack" },
       { name: "RAG system", blurb: "Find where 1,000 questions lose their answers.", href: "#/rag-system" },
       { name: "Eval pipeline", blurb: "Let good changes ship and stop the bad ones.", href: "#/eval-pipeline" },
+      { name: "Load balancer", blurb: "Spread requests over servers that slow down and fail.", href: "#/load-balancer" },
     ],
     next: [
-      { name: "Load balancer", blurb: "Spread requests over servers that slow down and fail." },
       { name: "Caching", blurb: "Pick what to keep, for how long, and what to do when it is stale." },
       { name: "Message queues and retries", blurb: "Survive a crash without doing the work twice." },
       { name: "Database scaling", blurb: "Add replicas, then shards, and see what breaks." },
@@ -137,4 +137,4 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 /** Which topic a page belongs to, for highlighting the navigation. */
-export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents" };
+export const TOPIC_OF_PAGE: Readonly<Record<string, TopicId>> = { text: "architecture", image: "architecture", attention: "architecture", "kv-cache": "inference", sampling: "inference", "gpu-memory": "inference", "agent-loop": "agents", "memory-retrieval": "agents", evals: "agents", "next-token-trainer": "training", lora: "finetuning", "diffusion-training": "training", "diffusion-sampler": "inference", "continuous-batching": "inference", "sft-vs-dpo": "finetuning", "agent-harness": "system-design", "serving-stack": "system-design", "rag-system": "system-design", "eval-pipeline": "system-design", "load-balancer": "system-design", "parameter-budget": "architecture", "agent-protocols": "agents" };

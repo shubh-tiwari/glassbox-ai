@@ -64,5 +64,5 @@ svg {
 <text class="page" x="434" y="224">LoRA</text><text class="page" x="434" y="245">SFT vs. DPO</text>
 <text class="page" x="650" y="224">KV cache</text><text class="page" x="650" y="245">Sampling</text><text class="page" x="650" y="266">GPU memory budget</text><text class="page" x="650" y="287">Diffusion sampler</text><text class="page" x="650" y="308">Continuous batching</text>
 <text class="page" x="866" y="224">Agent loop and context</text><text class="page" x="866" y="245">Memory retrieval</text><text class="page" x="866" y="266">Evals</text><text class="page" x="866" y="287">MCP and A2A</text>
-<text class="page" x="1082" y="224">Agent harness</text><text class="page" x="1082" y="245">LLM serving stack</text><text class="page" x="1082" y="266">RAG system</text><text class="page" x="1082" y="287">Eval pipeline</text>
+<text class="page" x="1082" y="224">Agent harness</text><text class="page" x="1082" y="245">LLM serving stack</text><text class="page" x="1082" y="266">RAG system</text><text class="page" x="1082" y="287">Eval pipeline</text><text class="page" x="1082" y="308">Load balancer</text>
 </svg>

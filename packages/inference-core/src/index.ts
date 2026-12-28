@@ -26,3 +26,4 @@ export * from "./agents/rag.js";
 export * from "./evals/pipeline.js";
 export * from "./params/budget.js";
 export * from "./agents/protocols.js";
+export * from "./serving/balancer.js";
