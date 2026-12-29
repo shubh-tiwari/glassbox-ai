@@ -89,3 +89,5 @@ formulas, so a number you compute here is the number the visualizer shows.
 | 47 | [Splitting prefill and decode](47-split-serving/) | Splitting prefill and decode |
 | 48 | [Multi-agent teams](48-agent-teams/) | Multi-agent teams |
 | 49 | [Computer use](49-computer-use/) | Computer use |
+| 50 | [A whole language model](50-text-model/) | Text model map |
+| 51 | [A whole image generator](51-image-model/) | Image model map |

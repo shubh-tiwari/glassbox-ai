@@ -113,6 +113,7 @@ Done means: logic in a pure module, unit-tested, drawn from that module, typeche
 - [x] Splitting prefill and decode page: reading and writing on the same or on separate GPUs, with `practice/47-split-serving`
 - [x] Multi-agent teams page: one agent or a lead with workers, briefs, reports and the price of talking, with `practice/48-agent-teams`
 - [x] Computer use page: an agent that sees a picture of a form and clicks, with close-ups, checks and waiting, with `practice/49-computer-use`
+- [x] Text model map and Image model map: the same four tabs as every other page, with `practice/50-text-model` and `practice/51-image-model`
 
 ## Machine 2 — GPU serving bench
 ## Machine 3 — Token engine

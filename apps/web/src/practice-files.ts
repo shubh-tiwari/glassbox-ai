@@ -56,6 +56,8 @@ export const EXERCISES = {
   splitServing: { folder: "47-split-serving", testFile: "test_split_serving.py" },
   agentTeams: { folder: "48-agent-teams", testFile: "test_agent_teams.py" },
   computerUse: { folder: "49-computer-use", testFile: "test_computer_use.py" },
+  textModel: { folder: "50-text-model", testFile: "test_text_model.py" },
+  imageModel: { folder: "51-image-model", testFile: "test_image_model.py" },
 } satisfies Record<string, Exercise>;
 
 export interface ExerciseFiles {

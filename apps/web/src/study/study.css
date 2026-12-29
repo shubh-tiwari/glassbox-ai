@@ -163,3 +163,13 @@ a.brand { text-decoration: none; }
 .toy-blob[data-on] circle { stroke: var(--anatomy-hi); }
 .toy-blob[data-on] text { fill: var(--anatomy-strong); }
 .toy-point { fill: var(--anatomy-strong); opacity: .75; }
+
+/* On the Learn tab of a map the lesson lies across the page, so that the map keeps its width. */
+.map-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.map-page > .lesson { position: static; max-height: none; margin-bottom: 24px; }
+@media (min-width: 900px) {
+  .map-page > .lesson { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px 40px; }
+  .map-page > .lesson > :is(.lesson-head, .lesson-title, .lesson-nav) { grid-column: 1 / -1; }
+  .map-page > .lesson > .lesson-body { grid-column: 1; grid-row: 3 / span 2; min-height: 118px; align-content: start; }
+  .map-page > .lesson > :is(.lesson-try, .lesson-watch) { grid-column: 2; }
+}

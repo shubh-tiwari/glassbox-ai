@@ -6,12 +6,10 @@ import { useCurrentInView } from "./useCurrentInView";
 
 const ALL: readonly (CatalogItem & { topic: string })[] = TOPICS.flatMap((topic) => topic.items.map((item) => ({ ...item, topic: topic.name })));
 const TABS = ["learn", "code", "practice"];
-/** The two maps have stages instead of tabs. */
-const NO_TABS = ["#/text", "#/image"];
 const hrefOf = (page: string) => `#/${page}`;
 
 /** Someone who is reading lessons wants the next lesson, so links keep the open tab. */
-const keepTab = (href: string, tab: string | null) => (tab !== null && TABS.includes(tab) && !NO_TABS.includes(href) ? `${href}/${tab}` : href);
+const keepTab = (href: string, tab: string | null) => (tab !== null && TABS.includes(tab) ? `${href}/${tab}` : href);
 
 /**
  * The home page's flow in one slim strip, shown above every other page.

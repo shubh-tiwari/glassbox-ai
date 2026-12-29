@@ -8,8 +8,8 @@ import type * as React from "react";
 type Page = React.ComponentType<{ route: string | null }>;
 
 const LOADERS = {
-  "text": () => import("../pages/TextMapPage").then((m) => ({ route }) => <m.TextMapPage stage={route} />),
-  "image": () => import("../pages/ImageMapPage").then((m) => ({ route }) => <m.ImageMapPage stage={route} />),
+  "text": () => import("../pages/TextMapPage").then((m) => ({ route }) => <m.TextMapPage tab={route} />),
+  "image": () => import("../pages/ImageMapPage").then((m) => ({ route }) => <m.ImageMapPage tab={route} />),
   "attention": () => import("../pages/AttentionPage").then((m) => ({ route }) => <m.AttentionPage tab={route} />),
   "kv-cache": () => import("../pages/KvCachePage").then((m) => ({ route }) => <m.KvCachePage tab={route} />),
   "sampling": () => import("../pages/SamplingPage").then((m) => ({ route }) => <m.SamplingPage tab={route} />),
