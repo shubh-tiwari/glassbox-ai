@@ -20,17 +20,24 @@ export function PathStrip({ page, tab, expanded, onExpand }: { page: string; tab
   const row = useCurrentInView<HTMLOListElement>(`${topic?.id} ${expanded}`);
   return (
     <nav className="path" data-expanded={expanded ? "" : undefined} aria-label="Topics and their pages">
+      <div className="path-top">
+        <ol ref={row} className="path-steps" hidden={expanded}>
+          {TOPICS.map((t, i) => (
+            <li key={t.id}>
+              <a href={keepTab(t.items[0]!.href, tab)} aria-current={t === topic ? "step" : undefined}>
+                <span>{i + 1}</span>
+                {t.name}
+              </a>
+            </li>
+          ))}
+        </ol>
+        {topic ? (
+          <button type="button" className="path-expand" aria-expanded={expanded} aria-label={expanded ? "Collapse flow" : "Expand flow"} onClick={() => withTransition(() => onExpand(!expanded))}>
+            <span>{expanded ? "Collapse" : "Expand"} </span>flow {expanded ? "↑" : "↓"}
+          </button>
+        ) : null}
+      </div>
       {expanded ? <HomeFlow selected={topic?.id ?? null} hrefOf={(t) => keepTab(t.items[0]!.href, tab)} /> : null}
-      <ol ref={row} className="path-steps" hidden={expanded}>
-        {TOPICS.map((t, i) => (
-          <li key={t.id}>
-            <a href={keepTab(t.items[0]!.href, tab)} aria-current={t === topic ? "step" : undefined}>
-              <span>{i + 1}</span>
-              {t.name}
-            </a>
-          </li>
-        ))}
-      </ol>
       {topic ? (
         <ul key={topic.id} className="path-pages" aria-label={topic.name}>
           {topic.items.map((item) => (
@@ -40,11 +47,6 @@ export function PathStrip({ page, tab, expanded, onExpand }: { page: string; tab
               </a>
             </li>
           ))}
-          <li className="path-expand">
-            <button type="button" aria-expanded={expanded} onClick={() => withTransition(() => onExpand(!expanded))}>
-              {expanded ? "Collapse flow ↑" : "Expand flow ↓"}
-            </button>
-          </li>
         </ul>
       ) : null}
     </nav>
