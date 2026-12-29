@@ -145,6 +145,10 @@ export class Session {
     return this.state.cells.filter((c): c is CodeCell => c.kind === "code");
   }
 
+  titles(ids: readonly string[]): string[] {
+    return this.codeCells.filter((c) => ids.includes(c.id)).map((c) => c.title ?? c.id);
+  }
+
   number(cell: CodeCell): number {
     return this.codeCells.findIndex((c) => c.id === cell.id) + 1;
   }
@@ -158,16 +162,6 @@ export class Session {
     return this.enqueue([...above, cell], thenCheck ? { cell, below } : null);
   }
 
-  /**
-   * Runs a cell as if everything above it were written: the reference answers stand in for what is missing.
-   * The reader's code stays as it is, and is what the next ordinary run uses again.
-   */
-  runWithAnswers(cell: CodeCell): Promise<void> {
-    const missing = this.codeCells.slice(0, this.number(cell) - 1).filter((c) => c.answer && isUnwritten(this.code(c)));
-    const { above } = this.stale(cell);
-    return this.enqueue([...above.filter((c) => !missing.includes(c)), cell], null, missing);
-  }
-
   runAll(): Promise<void> {
     return this.enqueue(this.codeCells, null);
   }
@@ -175,35 +169,27 @@ export class Session {
   private stale(cell: CodeCell): { above: CodeCell[]; below: CodeCell[] } {
     const cells = this.codeCells;
     const at = cells.findIndex((c) => c.id === cell.id);
-    // A chart may go on with what an earlier chart has set up.
-    const old = (c: CodeCell) => (c.role === "given" || c.role === "todo" || (c.role === "try" && cell.role === "try")) && this.ran.get(c.id) !== this.code(c);
+    const old = (c: CodeCell) => {
+      if (c.role === "given" || c.role === "todo") return this.ran.get(c.id) !== this.code(c);
+      // A chart may go on with what an earlier chart has set up, unless that was made with answers the reader has replaced.
+      const missing = this.missing(c);
+      return c.role === "try" && cell.role === "try" && (this.ran.get(c.id) !== this.code(c) || this.state.runs[c.id]?.borrowed.some((id) => !missing.some((m) => m.id === id)) === true);
+    };
     return { above: cells.slice(0, at).filter(old), below: cells.slice(at + 1).filter(old) };
   }
 
-  private enqueue(cells: readonly CodeCell[], check: { cell: CodeCell; below: readonly CodeCell[] } | null, missing: readonly CodeCell[] = []): Promise<void> {
+  private enqueue(cells: readonly CodeCell[], check: { cell: CodeCell; below: readonly CodeCell[] } | null): Promise<void> {
     const turn = this.turn;
     const all = [...cells, ...(check?.below ?? [])];
     for (const cell of all) this.setRun(cell.id, { ...EMPTY, code: this.code(cell) });
     this.queue = this.queue.then(async () => {
       try {
-        const order = this.codeCells.filter((c) => cells.includes(c) || missing.includes(c));
-        for (const cell of order) {
+        for (const cell of cells) {
           if (turn !== this.turn) throw new Stopped();
           await this.start();
-          if (missing.includes(cell)) {
-            // Forgotten at once, so that the reader's own code runs again before anything else uses it.
-            this.ran.delete(cell.id);
-            await this.ask({ type: "run", code: cell.answer!, label: `answer to cell ${this.number(cell)}` }, "ran", () => {});
-            continue;
-          }
-          // A chart that has to wait for unwritten code does not hold up the cells below it.
-          if (!(await this.runNow(cell)) && this.state.runs[cell.id]?.error?.type !== "NotImplementedError") throw new Stopped();
-        }
-        if (missing.length > 0) {
-          for (const cell of cells.filter((c) => c.role !== "given" && c.role !== "todo")) {
-            this.ran.delete(cell.id);
-            this.setRun(cell.id, { borrowed: missing.map((c) => c.title ?? c.names[0]!) });
-          }
+          // What waits for unwritten code does not hold up the cells below it.
+          const fine = cell.role === "try" ? await this.drawNow(cell) : await this.runNow(cell);
+          if (!fine && this.state.runs[cell.id]?.error?.type !== "NotImplementedError") throw new Stopped();
         }
         // A mistake further down is shown there, but does not keep this cell from being checked.
         for (const cell of check?.below ?? []) {
@@ -282,6 +268,31 @@ export class Session {
     else this.ran.set(cell.id, code);
     this.setRun(cell.id, { state: stopped ? "stopped" : error ? "error" : "done", error: stopped ? null : error, ms });
     return !error;
+  }
+
+  /** What a cell builds on and the reader has not written yet. */
+  private missing(cell: CodeCell): readonly CodeCell[] {
+    return this.codeCells.slice(0, this.number(cell) - 1).filter((c) => c.answer && isUnwritten(this.code(c)));
+  }
+
+  /**
+   * Runs a chart. The reference answers stand in for whatever is not written yet, so that there is always something
+   * to see. Right after it the reader's own code is back, so checks and other cells never get to see an answer.
+   */
+  private async drawNow(cell: CodeCell): Promise<boolean> {
+    const missing = this.missing(cell);
+    const label = (c: CodeCell) => `cell ${this.number(c)}`;
+    for (const c of missing) {
+      this.ran.delete(c.id);
+      await this.ask({ type: "run", code: c.answer!, label: label(c) }, "ran", () => {});
+    }
+    const fine = await this.runNow(cell);
+    this.setRun(cell.id, { borrowed: missing.map((c) => c.id) });
+    for (const c of missing) {
+      const { error } = await this.ask({ type: "run", code: this.code(c), label: label(c) }, "ran", () => {});
+      if (!error) this.ran.set(c.id, this.code(c));
+    }
+    return fine;
   }
 
   private async checkNow(cell: CodeCell) {

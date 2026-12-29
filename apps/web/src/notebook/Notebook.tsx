@@ -53,19 +53,23 @@ function Figure({ svg }: { svg: string }) {
 const MARK = { passed: "✓", failed: "✕", waiting: "…", skipped: "–" } as const;
 
 /** One line per test; its cases are only listed if some went wrong. */
-function Checks({ cell, results, problem }: { cell: CodeCell; results: readonly CheckResult[]; problem: string }) {
+function Checks({ unwritten, results, problem }: { unwritten: boolean; results: readonly CheckResult[]; problem: string }) {
   if (problem) return <pre className="nb-error">{problem}</pre>;
   if (results.length === 0) return <p className="nb-note">No test looks at this cell alone.</p>;
   const tests = [...new Set(results.map((r) => r.name))].map((name) => ({ name, all: results.filter((r) => r.name === name) }));
   const passed = results.filter((r) => r.state === "passed").length;
   const skipped = results.filter((r) => r.state === "skipped").length;
   const good = passed > 0 && passed + skipped === results.length;
-  const ownWaiting = results.some((r) => r.state === "waiting" && (cell.names.includes(r.detail) || cell.code.includes(`NotImplementedError("${r.detail}`)));
+  const failed = results.some((r) => r.state === "failed");
+  // Some tests also use other cells. Those that wait for one say nothing about this cell.
+  const others = [...new Set(results.filter((r) => r.state === "waiting" && r.detail).map((r) => r.detail))];
+  const soFar = !unwritten && !failed && others.length > 0;
   return (
     <div className="nb-checks">
-      <p className="nb-verdict" data-good={good ? "" : undefined}>
-        {good ? (skipped ? "All checks that can run here passed" : "All checks passed") : skipped === results.length ? "These checks only run on your computer" : ownWaiting && passed === 0 ? "Not written yet" : `${passed} of ${results.length} checks passed`}
+      <p className="nb-verdict" data-good={good || (soFar && passed > 0) ? "" : undefined}>
+        {good ? (skipped ? "All checks that can run here passed" : "All checks passed") : skipped === results.length ? "These checks only run on your computer" : unwritten && !failed ? "Not written yet" : soFar ? (passed > 0 ? "Right so far" : "Nothing to check yet") : `${passed} of ${results.length} checks passed`}
       </p>
+      {soFar ? <p className="nb-note">{passed > 0 ? `${passed} of ${results.length} checks passed. The others wait for` : "Its checks wait for"} {others.join(", ")}.</p> : null}
       <ul>
         {tests.map(({ name, all }) => {
           const bad = all.filter((r) => r.state !== "passed");
@@ -115,11 +119,11 @@ function standing(run: Run | undefined, code: string, unwritten: boolean): { ton
   if (run.state === "stopped") return { tone: "new", label: "stopped" };
   if (run.error) return run.error.type === "NotImplementedError" ? { tone: "new", label: "needs your code" } : { tone: "wrong", label: "error" };
   if (run.problem || run.checks?.some((c) => c.state === "failed")) return { tone: "wrong", label: "check failed" };
-  if (run.checks?.some((c) => c.state === "waiting")) return { tone: "new", label: "needs your code" };
-  if (run.checks?.some((c) => c.state === "passed")) return { tone: "ran", label: "checked" };
   // It runs, but only defines something that still says "not implemented".
   if (unwritten) return { tone: "new", label: "needs your code" };
-  if (run.borrowed.length > 0) return { tone: "ran", label: "ran with the answers" };
+  if (run.checks?.some((c) => c.state === "waiting")) return { tone: "ran", label: run.checks.some((c) => c.state === "passed") ? "right so far" : "ran" };
+  if (run.checks?.some((c) => c.state === "passed")) return { tone: "ran", label: "checked" };
+  if (run.borrowed.length > 0) return { tone: "ran", label: "drawn with the answers" };
   const ms = run.ms ?? 0;
   return { tone: "ran", label: ms < 1 ? "ran" : `ran in ${ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`}` };
 }
@@ -191,19 +195,16 @@ function Code({ session, cell, run, onAdvance }: { session: Session; cell: CodeC
           {busy ? <p className="nb-note">{run.state === "waiting" ? "Waiting" : run.state === "checking" ? "Checking" : "Running"}…</p> : null}
           {run.output.map((o, i) => (o.kind === "figure" ? <Figure key={i} svg={o.svg} /> : <pre key={i} data-kind={o.kind}>{o.text}</pre>))}
           {run.error?.type === "NotImplementedError" && cell.role !== "todo" ? (
-            <div className="nb-missing">
-              <p>This cell uses {run.error.message ? <code>{run.error.message}</code> : "a part"}, which you have not written yet. Write it above, or look at the result first.</p>
-              <button type="button" className="nb-main" onClick={() => void session.runWithAnswers(cell)} title="Your own code stays as it is">
-                Show it with the reference answers
-              </button>
-            </div>
+            <p className="nb-note">This cell uses {run.error.message ? <code>{run.error.message}</code> : "a part"}, which you have not written yet.</p>
           ) : run.error ? (
             <pre className="nb-error">{run.error.text}</pre>
           ) : null}
-          {run.borrowed.length > 0 ? <p className="nb-note">Made with the reference answers for {run.borrowed.join(", ")}. Write your own, then run this cell again.</p> : null}
+          {run.borrowed.length > 0 ? <p className="nb-note">Drawn with the reference answer for {session.titles(run.borrowed).join(", ")}. Write your own, then run this cell again to see yours.</p> : null}
           {run.state === "stopped" ? <p className="nb-note">Stopped.</p> : null}
-          {run.checks ? <Checks cell={cell} results={run.checks} problem={run.problem} /> : null}
-          {run.state === "done" && run.output.length === 0 && !run.checks ? <p className="nb-note">Ran without output.</p> : null}
+          {run.checks ? <Checks unwritten={cell.role === "todo" && isUnwritten(code)} results={run.checks} problem={run.problem} /> : null}
+          {run.state === "done" && run.output.length === 0 && !run.checks ? (
+            <p className="nb-note">{cell.role === "todo" && isUnwritten(code) ? "This part is yours to write. Fill in the TODOs above, then press Check." : "Ran without output."}</p>
+          ) : null}
           {!busy && run.code !== code ? <p className="nb-note">From before your last change.</p> : null}
           </>
         ) : (

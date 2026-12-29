@@ -40,11 +40,10 @@
 .nb-output pre[data-kind="value"] { color: var(--anatomy-text); }
 .nb-output .nb-error { color: var(--anatomy-red); }
 .nb-figure { display: block; max-width: 100%; height: auto; }
-.nb-missing { display: grid; gap: 10px; justify-items: start; }
-.nb-missing p { margin: 0; max-width: 62ch; font-size: 13px; color: var(--anatomy-text); }
 .nb-note { margin: 0; font-size: 12.5px; color: var(--anatomy-muted); }
 .nb-verdict { margin: 0 0 8px; font-weight: 500; color: var(--anatomy-strong); }
 .nb-verdict[data-good] { color: var(--anatomy-green); }
+.nb-checks > .nb-note { margin: -4px 0 10px; }
 .nb-checks ul { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0; font-size: 13px; }
 .nb-checks li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 6px; }
 .nb-checks li > span { color: var(--anatomy-muted); }
