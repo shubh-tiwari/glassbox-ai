@@ -4,7 +4,7 @@ import type { CodeCell } from "./cells";
 import { Editor } from "./Editor";
 import { download, toIpynb } from "./ipynb";
 import type { CheckResult } from "./messages";
-import { sessionFor, useNotebook, type NotebookFiles, type Run, type Session } from "./session";
+import { isUnwritten, sessionFor, useNotebook, type NotebookFiles, type Run, type Session } from "./session";
 import "./notebook.css";
 
 /** Charts are drawn in stand-in colours (see runtime.py); these are the page's own ones. */
@@ -119,6 +119,7 @@ function standing(run: Run | undefined, code: string, unwritten: boolean): { ton
   if (run.checks?.some((c) => c.state === "passed")) return { tone: "ran", label: "checked" };
   // It runs, but only defines something that still says "not implemented".
   if (unwritten) return { tone: "new", label: "needs your code" };
+  if (run.borrowed.length > 0) return { tone: "ran", label: "ran with the answers" };
   const ms = run.ms ?? 0;
   return { tone: "ran", label: ms < 1 ? "ran" : `ran in ${ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`}` };
 }
@@ -130,7 +131,7 @@ function Code({ session, cell, run, onAdvance }: { session: Session; cell: CodeC
   const code = session.code(cell);
   const busy = run?.state === "waiting" || run?.state === "running" || run?.state === "checking";
   const changed = code !== cell.code;
-  const { tone, label } = standing(run, code, cell.role === "todo" && !changed);
+  const { tone, label } = standing(run, code, cell.role === "todo" && isUnwritten(code));
   const number = session.number(cell);
   const start = (check: boolean) => void session.run(cell, check);
   return (
@@ -190,10 +191,16 @@ function Code({ session, cell, run, onAdvance }: { session: Session; cell: CodeC
           {busy ? <p className="nb-note">{run.state === "waiting" ? "Waiting" : run.state === "checking" ? "Checking" : "Running"}…</p> : null}
           {run.output.map((o, i) => (o.kind === "figure" ? <Figure key={i} svg={o.svg} /> : <pre key={i} data-kind={o.kind}>{o.text}</pre>))}
           {run.error?.type === "NotImplementedError" && cell.role !== "todo" ? (
-            <p className="nb-note">This cell uses {run.error.message ? <code>{run.error.message}</code> : "a part"}, which you have not written yet.</p>
+            <div className="nb-missing">
+              <p>This cell uses {run.error.message ? <code>{run.error.message}</code> : "a part"}, which you have not written yet. Write it above, or look at the result first.</p>
+              <button type="button" className="nb-main" onClick={() => void session.runWithAnswers(cell)} title="Your own code stays as it is">
+                Show it with the reference answers
+              </button>
+            </div>
           ) : run.error ? (
             <pre className="nb-error">{run.error.text}</pre>
           ) : null}
+          {run.borrowed.length > 0 ? <p className="nb-note">Made with the reference answers for {run.borrowed.join(", ")}. Write your own, then run this cell again.</p> : null}
           {run.state === "stopped" ? <p className="nb-note">Stopped.</p> : null}
           {run.checks ? <Checks cell={cell} results={run.checks} problem={run.problem} /> : null}
           {run.state === "done" && run.output.length === 0 && !run.checks ? <p className="nb-note">Ran without output.</p> : null}

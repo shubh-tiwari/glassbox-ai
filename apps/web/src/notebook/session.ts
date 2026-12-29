@@ -16,6 +16,8 @@ export interface Run {
   readonly problem: string;
   /** Python was restarted since: the output is still shown, but its variables are gone. */
   readonly forgotten: boolean;
+  /** Cells the reader has not written yet, for which the reference answer stood in. */
+  readonly borrowed: readonly string[];
 }
 
 export interface NotebookState {
@@ -40,7 +42,7 @@ interface Saved {
   readonly own: readonly { id: string; after: string }[];
 }
 
-const EMPTY: Omit<Run, "code"> = { state: "waiting", output: [], error: null, ms: null, checks: null, problem: "", forgotten: false };
+const EMPTY: Omit<Run, "code"> = { state: "waiting", output: [], error: null, ms: null, checks: null, problem: "", forgotten: false, borrowed: [] };
 
 class Stopped extends Error {}
 
@@ -156,6 +158,16 @@ export class Session {
     return this.enqueue([...above, cell], thenCheck ? { cell, below } : null);
   }
 
+  /**
+   * Runs a cell as if everything above it were written: the reference answers stand in for what is missing.
+   * The reader's code stays as it is, and is what the next ordinary run uses again.
+   */
+  runWithAnswers(cell: CodeCell): Promise<void> {
+    const missing = this.codeCells.slice(0, this.number(cell) - 1).filter((c) => c.answer && isUnwritten(this.code(c)));
+    const { above } = this.stale(cell);
+    return this.enqueue([...above.filter((c) => !missing.includes(c)), cell], null, missing);
+  }
+
   runAll(): Promise<void> {
     return this.enqueue(this.codeCells, null);
   }
@@ -163,21 +175,35 @@ export class Session {
   private stale(cell: CodeCell): { above: CodeCell[]; below: CodeCell[] } {
     const cells = this.codeCells;
     const at = cells.findIndex((c) => c.id === cell.id);
-    const old = (c: CodeCell) => (c.role === "given" || c.role === "todo") && this.ran.get(c.id) !== this.code(c);
+    // A chart may go on with what an earlier chart has set up.
+    const old = (c: CodeCell) => (c.role === "given" || c.role === "todo" || (c.role === "try" && cell.role === "try")) && this.ran.get(c.id) !== this.code(c);
     return { above: cells.slice(0, at).filter(old), below: cells.slice(at + 1).filter(old) };
   }
 
-  private enqueue(cells: readonly CodeCell[], check: { cell: CodeCell; below: readonly CodeCell[] } | null): Promise<void> {
+  private enqueue(cells: readonly CodeCell[], check: { cell: CodeCell; below: readonly CodeCell[] } | null, missing: readonly CodeCell[] = []): Promise<void> {
     const turn = this.turn;
     const all = [...cells, ...(check?.below ?? [])];
     for (const cell of all) this.setRun(cell.id, { ...EMPTY, code: this.code(cell) });
     this.queue = this.queue.then(async () => {
       try {
-        for (const cell of cells) {
+        const order = this.codeCells.filter((c) => cells.includes(c) || missing.includes(c));
+        for (const cell of order) {
           if (turn !== this.turn) throw new Stopped();
           await this.start();
+          if (missing.includes(cell)) {
+            // Forgotten at once, so that the reader's own code runs again before anything else uses it.
+            this.ran.delete(cell.id);
+            await this.ask({ type: "run", code: cell.answer!, label: `answer to cell ${this.number(cell)}` }, "ran", () => {});
+            continue;
+          }
           // A chart that has to wait for unwritten code does not hold up the cells below it.
           if (!(await this.runNow(cell)) && this.state.runs[cell.id]?.error?.type !== "NotImplementedError") throw new Stopped();
+        }
+        if (missing.length > 0) {
+          for (const cell of cells.filter((c) => c.role !== "given" && c.role !== "todo")) {
+            this.ran.delete(cell.id);
+            this.setRun(cell.id, { borrowed: missing.map((c) => c.title ?? c.names[0]!) });
+          }
         }
         // A mistake further down is shown there, but does not keep this cell from being checked.
         for (const cell of check?.below ?? []) {
@@ -303,6 +329,9 @@ export class Session {
     this.set({ python: "off", note: note ?? "", runs });
   }
 }
+
+/** Still the exercise's placeholder, or part of it. */
+export const isUnwritten = (code: string) => /\bNotImplementedError\b/.test(code);
 
 const ownCell = (id: string): CodeCell => ({ id, kind: "code", role: "own", code: "", names: [] });
 

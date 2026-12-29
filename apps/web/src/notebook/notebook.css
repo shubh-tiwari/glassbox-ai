@@ -40,6 +40,8 @@
 .nb-output pre[data-kind="value"] { color: var(--anatomy-text); }
 .nb-output .nb-error { color: var(--anatomy-red); }
 .nb-figure { display: block; max-width: 100%; height: auto; }
+.nb-missing { display: grid; gap: 10px; justify-items: start; }
+.nb-missing p { margin: 0; max-width: 62ch; font-size: 13px; color: var(--anatomy-text); }
 .nb-note { margin: 0; font-size: 12.5px; color: var(--anatomy-muted); }
 .nb-verdict { margin: 0 0 8px; font-weight: 500; color: var(--anatomy-strong); }
 .nb-verdict[data-good] { color: var(--anatomy-green); }
