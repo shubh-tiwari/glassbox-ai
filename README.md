@@ -2,18 +2,7 @@
 
 **See how generative models and agents work. Then build the pieces yourself.**
 
-An interactive, open-source study tool. Each page is something you operate. Most pages also have a short lesson, the code behind them, and a Python notebook that runs in your browser.
-
-**Practice in the browser.** Write the code, press Run, and see what it does. There is nothing to install.
-
-<a href="https://ai-glassbox.vercel.app/#/attention/practice">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/notebook-dark.png">
-    <img alt="A notebook cell with a finished attention function, and the chart it draws: attention weights without a mask, and with a causal mask that hides later tokens." src="docs/notebook-light.png" width="760">
-  </picture>
-</a>
-
-[Open this notebook](https://ai-glassbox.vercel.app/#/attention/practice), or pick any of the 51 below.
+An interactive, open-source study tool. Each page is something you operate. Every page also has a short lesson, the code behind them, and a Python notebook that runs in your browser.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.svg">
@@ -21,6 +10,19 @@ An interactive, open-source study tool. Each page is something you operate. Most
 </picture>
 
 **[Try it live: ai-glassbox.vercel.app](https://ai-glassbox.vercel.app)**
+
+**Practice in the browser.** Write the code, press Run, and see what it does. There is nothing to install.
+
+<p align="center">
+  <a href="https://ai-glassbox.vercel.app/#/image/practice">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/notebook-dark.png">
+      <img alt="A notebook cell with a six-line denoiser, and what it draws: a ring hidden in less and less noise, and the denoiser's guess, which is sure from half noise on." src="docs/notebook-light.png" width="520">
+    </picture>
+  </a>
+  <br>
+  <sub>Finding a ring in the noise, from <a href="https://ai-glassbox.vercel.app/#/image/practice">A whole image generator</a></sub>
+</p>
 
 ## Topics
 
@@ -49,7 +51,7 @@ pnpm dev          # http://localhost:5173
 pnpm test         # unit tests (core formulas + machine models)
 pnpm typecheck
 pnpm build
-pnpm readme-flow  # redraw the picture above after changing the topics
+pnpm readme-flow  # redraw the topic flow after changing the topics
 ```
 
 ## Layout
