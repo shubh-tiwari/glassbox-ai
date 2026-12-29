@@ -31,6 +31,21 @@ describe("every exercise as a notebook", () => {
   });
 });
 
+describe("charts", () => {
+  const charted = folders.filter((folder) => file(folder, "notebook.py") !== "");
+
+  it.each(charted)("%s shows all of its charts and never overwrites a name of the exercise", (folder) => {
+    const cells = codeOf(folder);
+    const charts = cells.filter((c) => c.role === "try");
+    expect(charts.length).toBe(file(folder, "notebook.py").match(/^# %% /gm)!.length);
+    const taken = new Set(cells.filter((c) => c.role !== "try").flatMap((c) => c.names));
+    for (const { code } of charts) {
+      const targets = [...code.matchAll(/^ *(?:for )?([\w, ()*]+?)(?: = | in )|^def (\w+)/gm)].flatMap((m) => (m[1] ?? m[2])!.match(/\w+/g)!);
+      expect(targets.filter((name) => taken.has(name))).toEqual([]);
+    }
+  });
+});
+
 describe("the text of a notebook", () => {
   const outline = (folder: string) => cellsOf(folder).map((c) => (c.kind === "text" ? c.text.split("\n")[0]!.replace(/^## /, "") : c.role === "todo" ? c.names[0]! : "")).filter(Boolean);
 

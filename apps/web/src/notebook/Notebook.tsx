@@ -102,6 +102,27 @@ function Checks({ cell, results, problem }: { cell: CodeCell; results: readonly 
   );
 }
 
+/** How a cell stands. Its border shows this in colour, and its heading in words. */
+type Tone = "new" | "busy" | "ran" | "wrong";
+
+function standing(run: Run | undefined, code: string, unwritten: boolean): { tone: Tone; label: string } {
+  if (!run) return { tone: "new", label: "not run" };
+  if (run.state === "waiting") return { tone: "busy", label: "waiting" };
+  if (run.state === "running") return { tone: "busy", label: "running" };
+  if (run.state === "checking") return { tone: "busy", label: "checking" };
+  if (run.code !== code) return { tone: "new", label: "changed, not run" };
+  if (run.forgotten) return { tone: "new", label: "Python restarted" };
+  if (run.state === "stopped") return { tone: "new", label: "stopped" };
+  if (run.error) return run.error.type === "NotImplementedError" ? { tone: "new", label: "needs your code" } : { tone: "wrong", label: "error" };
+  if (run.problem || run.checks?.some((c) => c.state === "failed")) return { tone: "wrong", label: "check failed" };
+  if (run.checks?.some((c) => c.state === "waiting")) return { tone: "new", label: "needs your code" };
+  if (run.checks?.some((c) => c.state === "passed")) return { tone: "ran", label: "checked" };
+  // It runs, but only defines something that still says "not implemented".
+  if (unwritten) return { tone: "new", label: "needs your code" };
+  const ms = run.ms ?? 0;
+  return { tone: "ran", label: ms < 1 ? "ran" : `ran in ${ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`}` };
+}
+
 const ROLE = { given: "ready to use", todo: "your turn", try: "chart", own: "your cell" } as const;
 
 function Code({ session, cell, run, onAdvance }: { session: Session; cell: CodeCell; run: Run | undefined; onAdvance: (from: CodeCell) => void }) {
@@ -109,12 +130,16 @@ function Code({ session, cell, run, onAdvance }: { session: Session; cell: CodeC
   const code = session.code(cell);
   const busy = run?.state === "waiting" || run?.state === "running" || run?.state === "checking";
   const changed = code !== cell.code;
+  const { tone, label } = standing(run, code, cell.role === "todo" && !changed);
+  const number = session.number(cell);
   const start = (check: boolean) => void session.run(cell, check);
   return (
-    <section className="nb-cell" id={`nb-${cell.id}`} data-role={cell.role} data-state={run?.state} aria-label={`Cell ${session.number(cell)}`}>
+    <section className="nb-cell" id={`nb-${cell.id}`} data-role={cell.role} data-state={run?.state} data-tone={tone} aria-label={`Cell ${number}`}>
+      <div className="nb-code">
       <header>
-        <span className="nb-number">{session.number(cell)}</span>
+        <span className="nb-number">{number}</span>
         <span className="nb-role">{cell.role === "todo" ? `${ROLE.todo}: ${cell.title}` : ROLE[cell.role]}</span>
+        <span className="nb-tone">{label}</span>
         <span className="nb-actions">
           {changed && cell.role !== "own" ? (
             <button type="button" onClick={() => session.edit(cell, cell.code)}>
@@ -157,8 +182,11 @@ function Code({ session, cell, run, onAdvance }: { session: Session; cell: CodeC
           <Editor code={cell.answer} label="Reference answer" readOnly />
         </div>
       ) : null}
-      {run ? (
-        <div className="nb-output" aria-live="polite">
+      </div>
+      <div className="nb-output" aria-label={`Output of cell ${number}`} aria-live="polite">
+        <p className="nb-out">Output</p>
+        {run ? (
+          <>
           {busy ? <p className="nb-note">{run.state === "waiting" ? "Waiting" : run.state === "checking" ? "Checking" : "Running"}…</p> : null}
           {run.output.map((o, i) => (o.kind === "figure" ? <Figure key={i} svg={o.svg} /> : <pre key={i} data-kind={o.kind}>{o.text}</pre>))}
           {run.error?.type === "NotImplementedError" && cell.role !== "todo" ? (
@@ -169,9 +197,12 @@ function Code({ session, cell, run, onAdvance }: { session: Session; cell: CodeC
           {run.state === "stopped" ? <p className="nb-note">Stopped.</p> : null}
           {run.checks ? <Checks cell={cell} results={run.checks} problem={run.problem} /> : null}
           {run.state === "done" && run.output.length === 0 && !run.checks ? <p className="nb-note">Ran without output.</p> : null}
-          {!busy && run.code !== code ? <p className="nb-note">Changed since it ran.</p> : null}
-        </div>
-      ) : null}
+          {!busy && run.code !== code ? <p className="nb-note">From before your last change.</p> : null}
+          </>
+        ) : (
+          <p className="nb-note">Nothing yet. Run the cell to see its output here.</p>
+        )}
+      </div>
     </section>
   );
 }
@@ -260,6 +291,11 @@ export default function Notebook({ files }: { files: NotebookFiles }) {
             </li>
           ))}
         </ol>
+        <ul className="nb-key" aria-label="Border colours">
+          <li data-tone="new">not run yet, or changed</li>
+          <li data-tone="ran">has run</li>
+          <li data-tone="wrong">went wrong</li>
+        </ul>
         <p className="nb-hint">
           Shift + Enter runs a cell and goes on. Python runs in your browser. It is about 12 MB, and charts take 10 MB more, fetched once. Your code is saved here, on this computer.
         </p>

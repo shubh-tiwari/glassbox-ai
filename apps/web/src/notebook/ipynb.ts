@@ -4,7 +4,7 @@ import type { NotebookFiles } from "./session";
 /** The last cell of a downloaded notebook: the same tests as on the site, without any other file. */
 function checkCell({ folder, testFile, tests, expected }: NotebookFiles): string {
   const files = { [testFile]: tests, ...(expected ? { "expected.json": expected } : {}) };
-  return `# Checks everything above with the exercise's tests (needs: pip install numpy pytest).
+  return `# Checks everything above with the exercise's tests (needs: pip install numpy pytest matplotlib).
 import json, os, pathlib, sys, tempfile
 import pytest
 

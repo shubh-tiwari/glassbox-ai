@@ -14,6 +14,8 @@ export interface Run {
   readonly ms: number | null;
   readonly checks: readonly CheckResult[] | null;
   readonly problem: string;
+  /** Python was restarted since: the output is still shown, but its variables are gone. */
+  readonly forgotten: boolean;
 }
 
 export interface NotebookState {
@@ -38,7 +40,7 @@ interface Saved {
   readonly own: readonly { id: string; after: string }[];
 }
 
-const EMPTY: Omit<Run, "code"> = { state: "waiting", output: [], error: null, ms: null, checks: null, problem: "" };
+const EMPTY: Omit<Run, "code"> = { state: "waiting", output: [], error: null, ms: null, checks: null, problem: "", forgotten: false };
 
 class Stopped extends Error {}
 
@@ -297,7 +299,8 @@ export class Session {
     this.reply?.fail(new Stopped());
     this.reply = null;
     // After Stop, what was printed so far stays readable. After Restart, everything is cleared.
-    this.set({ python: "off", note: note ?? "", ...(note === undefined ? { runs: {} } : {}) });
+    const runs = note === undefined ? {} : Object.fromEntries(Object.entries(this.state.runs).map(([id, run]) => [id, { ...run, forgotten: true }]));
+    this.set({ python: "off", note: note ?? "", runs });
   }
 }
 
