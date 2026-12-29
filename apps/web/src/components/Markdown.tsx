@@ -1,10 +1,17 @@
 import * as React from "react";
 
-/** `code` and **bold** inside a line. */
+/** `code`, **bold** and [links](https://…) inside a line. */
 function inline(text: string): React.ReactNode[] {
-  return text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, i) => {
+  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https:[^)\s]+\))/g).map((part, i) => {
     if (part.startsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
     if (part.startsWith("**")) return <b key={i}>{part.slice(2, -2)}</b>;
+    const link = /^\[(.+)\]\((https:.+)\)$/.exec(part);
+    if (link)
+      return (
+        <a key={i} href={link[2]} target="_blank" rel="noreferrer">
+          {link[1]}
+        </a>
+      );
     return part;
   });
 }

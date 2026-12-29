@@ -9,6 +9,9 @@ One small exercise per visualizer. Each folder has the same four files:
 | `test_*.py` | Tells you whether you got it right |
 | `solution.py` | A reference answer: look after you have tried |
 
+On the site, the Practice tab turns these files into a notebook that runs in the browser. An optional
+`notebook.py` adds charts to it.
+
 Everything runs on a laptop CPU. No GPU and no API key are needed.
 
 ## Setup (once)

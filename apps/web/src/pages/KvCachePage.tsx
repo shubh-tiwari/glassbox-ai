@@ -18,12 +18,12 @@ import { KvCacheMachine, type KvCacheMachineHandle } from "../machines/kv-cache/
 import type { Concept } from "../machines/kv-cache/model";
 import { KvLesson } from "./KvLesson";
 import { CodeFile } from "../components/CodeFile";
-import { Markdown } from "../components/Markdown";
 import { Tabs } from "../components/Tabs";
 import { QuestionList } from "../study/Questions";
 import { resolveCompute } from "../study/StageView";
 import { go } from "../study/route";
 import { TEXT_TRACK, defaultTextCtx } from "../study/text";
+import { PracticeNotebook } from "../notebook/PracticeNotebook";
 import { EXERCISES, useExerciseFiles } from "../practice-files";
 import "../study/study.css";
 
@@ -176,22 +176,7 @@ export function KvCachePage({ tab: requested }: { tab: string | null }) {
 
       {tab === "practice" && files ? (
         <section className="tab-body" aria-label="Practice">
-          <div className="practice-grid">
-            <div className="panel">
-              <Markdown text={files.readme} />
-            </div>
-            <div className="practice-files">
-              <CodeFile path="practice/01-kv-cache/starter.py" text={files.starter} note="fill in the TODOs" />
-              <details className="code-more">
-                <summary>What the tests check: test_kv_cache.py</summary>
-                <CodeFile path="practice/01-kv-cache/test_kv_cache.py" text={files.tests} />
-              </details>
-              <p className="note">
-                The byte counts the tests expect are read from <code>expected.json</code>, and the site's own formulas are tested against that same file, so your Python should produce the numbers this
-                page shows. First-time setup is in <code>practice/README.md</code>.
-              </p>
-            </div>
-          </div>
+          <PracticeNotebook exercise={EXERCISES.kvCache} files={files} />
           <div className="panel stage-interview">
             <h2>Questions on this topic</h2>
             <QuestionList questions={KV_STAGE.questions} compute={KV_COMPUTE} />

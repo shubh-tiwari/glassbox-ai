@@ -161,8 +161,6 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 .tab-intro h2, .tab-body .panel > h2 { font-size: 18px; font-weight: 500; color: var(--anatomy-strong); margin: 0 0 8px; letter-spacing: -.005em; text-transform: none; font-family: inherit; }
 .tab-intro p { margin: 0; line-height: 1.6; }
 .tab-body code, .md code { font: 12.5px var(--anatomy-mono); color: var(--anatomy-strong); background: color-mix(in srgb, var(--anatomy-mid) 16%, transparent); padding: 1px 5px; }
-.practice-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
-@media (max-width: 1080px) { .practice-grid { grid-template-columns: 1fr; } }
 .practice-files { display: grid; gap: 14px; min-width: 0; }
 .practice-files .note { margin: 0; }
 .code-more summary { font: 11px var(--anatomy-mono); letter-spacing: .06em; color: var(--anatomy-text); cursor: pointer; padding: 8px 0; }

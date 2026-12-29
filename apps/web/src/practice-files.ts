@@ -63,12 +63,17 @@ export interface ExerciseFiles {
   readonly solution: string;
   readonly starter: string;
   readonly tests: string;
+  /** The numbers the tests expect, and the notebook's charts. Not every exercise has them. */
+  readonly expected: string;
+  readonly extras: string;
 }
 
 /** All files of all exercises, each fetched only when it is asked for. */
-const FILES = import.meta.glob<string>("../../../practice/*/{README.md,*.py}", { query: "?raw", import: "default" });
+const FILES = import.meta.glob<string>("../../../practice/*/{README.md,*.py,expected.json}", { query: "?raw", import: "default" });
 
 const read = (path: string) => FILES[`../../../practice/${path}`]?.() ?? Promise.reject(new Error(`practice/${path} is missing`));
+
+const readIfThere = (path: string) => FILES[`../../../practice/${path}`]?.() ?? Promise.resolve("");
 
 const cache = new Map<string, ExerciseFiles>();
 
@@ -79,9 +84,9 @@ export function useExerciseFiles({ folder, testFile }: Exercise, wanted: boolean
   React.useEffect(() => {
     if (!wanted || cache.has(folder)) return;
     setFailed(false);
-    Promise.all([read(`${folder}/README.md`), read(`${folder}/solution.py`), read(`${folder}/starter.py`), read(`${folder}/${testFile}`)]).then(
-      ([readme, solution, starter, tests]) => {
-        cache.set(folder, { readme, solution, starter, tests });
+    Promise.all([read(`${folder}/README.md`), read(`${folder}/solution.py`), read(`${folder}/starter.py`), read(`${folder}/${testFile}`), readIfThere(`${folder}/expected.json`), readIfThere(`${folder}/notebook.py`)]).then(
+      ([readme, solution, starter, tests, expected, extras]) => {
+        cache.set(folder, { readme, solution, starter, tests, expected, extras });
         show();
       },
       () => setFailed(true),

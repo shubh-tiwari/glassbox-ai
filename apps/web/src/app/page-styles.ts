@@ -5,6 +5,7 @@
  */
 import "../study/study.css";
 import "../pages/viz.css";
+import "../notebook/notebook.css";
 import "../pages/vision-language.css";
 import "../pages/forgetting.css";
 import "../pages/split-serving.css";

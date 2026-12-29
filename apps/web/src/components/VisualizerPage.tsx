@@ -1,9 +1,9 @@
 import type * as React from "react";
+import { PracticeNotebook } from "../notebook/PracticeNotebook";
 import { useExerciseFiles, type Exercise } from "../practice-files";
 import { QuestionList, type ResolvedCompute } from "../study/Questions";
 import type { Question } from "../study/types";
 import { CodeFile } from "./CodeFile";
-import { Markdown } from "./Markdown";
 import { Tabs } from "./Tabs";
 import "../study/study.css";
 
@@ -53,27 +53,7 @@ export function VisualizerPage({ route, tab: requested, name, title, lede, code,
 
       {tab === "practice" && files ? (
         <section className="tab-body" aria-label="Practice">
-          <div className="practice-grid">
-            <div className="panel">
-              <Markdown text={files.readme} />
-            </div>
-            <div className="practice-files">
-              <CodeFile path={`${dir}/starter.py`} text={files.starter} note="fill in the TODOs" />
-              <details className="code-more">
-                <summary>What the tests check: {exercise.testFile}</summary>
-                <CodeFile path={`${dir}/${exercise.testFile}`} text={files.tests} />
-              </details>
-              <p className="note">
-                {files.tests.includes("expected.json") ? (
-                  <>
-                    The numbers the tests expect are read from <code>expected.json</code>, and the site's own formulas are tested against that same file, so your Python should produce the numbers this page
-                    shows.{" "}
-                  </>
-                ) : null}
-                First-time setup is in <code>practice/README.md</code>.
-              </p>
-            </div>
-          </div>
+          <PracticeNotebook exercise={exercise} files={files} />
           {questions.length + compute.length > 0 ? (
             <div className="panel stage-interview">
               <h2>Questions on this topic</h2>
