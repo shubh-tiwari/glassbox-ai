@@ -303,3 +303,10 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 ::view-transition { pointer-events: none; } /* clicks still work while it plays */
 ::view-transition-group(*) { animation-duration: .24s; }
 ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .18s; }
+
+/* ── while a page is being fetched: a thin line at the top, only if it takes a moment ── */
+.fetching { min-height: 60vh; padding-top: 40px; color: var(--anatomy-text); }
+.fetching button { padding: 8px 14px; font: 11px var(--anatomy-mono); color: var(--anatomy-strong); background: none; border: 1px solid var(--anatomy-mid); border-radius: 2px; cursor: pointer; }
+html[data-fetching]::before { content: ""; position: fixed; z-index: 20; inset: 0 0 auto 0; height: 2px; background: #3987e5; transform-origin: left; animation: fetching 4s .2s cubic-bezier(.1, .7, .2, 1) both; }
+@keyframes fetching { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
+@media (prefers-reduced-motion: reduce) { html[data-fetching]::before { animation-duration: .01s; } }

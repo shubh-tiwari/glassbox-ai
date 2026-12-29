@@ -24,11 +24,8 @@ import { QuestionList } from "../study/Questions";
 import { resolveCompute } from "../study/StageView";
 import { go } from "../study/route";
 import { TEXT_TRACK, defaultTextCtx } from "../study/text";
+import { EXERCISES, useExerciseFiles } from "../practice-files";
 import "../study/study.css";
-import exerciseReadme from "../../../../practice/01-kv-cache/README.md?raw";
-import solutionCode from "../../../../practice/01-kv-cache/solution.py?raw";
-import starterCode from "../../../../practice/01-kv-cache/starter.py?raw";
-import testCode from "../../../../practice/01-kv-cache/test_kv_cache.py?raw";
 
 /* ── State ───────────────────────────────────────────────────────────── */
 
@@ -121,6 +118,7 @@ const KV_COMPUTE = (KV_STAGE.compute ?? []).map((q) => resolveCompute(q, default
 
 export function KvCachePage({ tab: requested }: { tab: string | null }) {
   const tab = TABS.find((t) => t.id === requested)?.id ?? "visualize";
+  const { files, failed } = useExerciseFiles(EXERCISES.kvCache, tab === "code" || tab === "practice");
   const [s, setS] = React.useState<LabState>(() => fromPreset("llama3-8b"));
   const set = (patch: Partial<LabState>) => setS((prev) => ({ ...prev, preset: "custom", ...patch }));
 
@@ -170,21 +168,23 @@ export function KvCachePage({ tab: requested }: { tab: string | null }) {
               every key and value, and <code>step</code> reads them from the cache. This is the reference answer to the exercise in the Practice tab, so try that first if you want to write it yourself.
             </p>
           </div>
-          <CodeFile path="practice/01-kv-cache/solution.py" text={solutionCode} />
+          {files ? <CodeFile path="practice/01-kv-cache/solution.py" text={files.solution} /> : null}
         </section>
       ) : null}
 
-      {tab === "practice" ? (
+      {failed && !files && (tab === "code" || tab === "practice") ? <p className="note">The files could not be loaded. Check your connection and open this tab again.</p> : null}
+
+      {tab === "practice" && files ? (
         <section className="tab-body" aria-label="Practice">
           <div className="practice-grid">
             <div className="panel">
-              <Markdown text={exerciseReadme} />
+              <Markdown text={files.readme} />
             </div>
             <div className="practice-files">
-              <CodeFile path="practice/01-kv-cache/starter.py" text={starterCode} note="fill in the TODOs" />
+              <CodeFile path="practice/01-kv-cache/starter.py" text={files.starter} note="fill in the TODOs" />
               <details className="code-more">
                 <summary>What the tests check: test_kv_cache.py</summary>
-                <CodeFile path="practice/01-kv-cache/test_kv_cache.py" text={testCode} />
+                <CodeFile path="practice/01-kv-cache/test_kv_cache.py" text={files.tests} />
               </details>
               <p className="note">
                 The byte counts the tests expect are read from <code>expected.json</code>, and the site's own formulas are tested against that same file, so your Python should produce the numbers this

@@ -21,21 +21,47 @@ export const withTransition = (update: () => void) => {
   else update();
 };
 
-const subscribe = (listener: () => void) => {
-  let shown = pageOf(window.location.hash);
+/** Gets a page ready to show. Null if it already is. */
+type Prepare = (page: string) => Promise<void> | null;
+
+/** The address that is on screen. It follows the real one as soon as that page is ready. */
+let shown = window.location.hash;
+
+const subscribeTo = (prepare: Prepare) => (listener: () => void) => {
+  const show = () => {
+    const moved = pageOf(window.location.hash) !== pageOf(shown);
+    const update = () => {
+      shown = window.location.hash;
+      listener();
+    };
+    if (moved) withTransition(update);
+    else update();
+  };
   const onChange = () => {
-    const page = pageOf(window.location.hash);
-    const moved = page !== shown;
-    shown = page;
-    if (moved) withTransition(listener);
-    else listener();
+    const wanted = window.location.hash;
+    const wait = prepare(parse(wanted).page);
+    if (!wait) {
+      delete document.documentElement.dataset.fetching;
+      return show();
+    }
+    // Someone may have gone elsewhere in the meantime. If it failed, the page itself says so.
+    const done = () => {
+      if (window.location.hash === wanted) show();
+    };
+    document.documentElement.dataset.fetching = "";
+    wait.then(done, done).finally(() => {
+      if (window.location.hash === wanted) delete document.documentElement.dataset.fetching;
+    });
   };
   window.addEventListener("hashchange", onChange);
+  // The address may have changed between the first drawing and now.
+  if (window.location.hash !== shown) onChange();
   return () => window.removeEventListener("hashchange", onChange);
 };
 
-export function useRoute(): Route {
-  const hash = React.useSyncExternalStore(subscribe, () => window.location.hash);
+export function useRoute(prepare: Prepare): Route {
+  const subscribe = React.useMemo(() => subscribeTo(prepare), [prepare]);
+  const hash = React.useSyncExternalStore(subscribe, () => shown);
   return React.useMemo(() => parse(hash), [hash]);
 }
 

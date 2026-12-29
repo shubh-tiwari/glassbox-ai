@@ -1,5 +1,5 @@
 import type * as React from "react";
-import type { Exercise } from "../practice-files";
+import { useExerciseFiles, type Exercise } from "../practice-files";
 import { QuestionList, type ResolvedCompute } from "../study/Questions";
 import type { Question } from "../study/types";
 import { CodeFile } from "./CodeFile";
@@ -30,6 +30,7 @@ export function VisualizerPage({ route, tab: requested, name, title, lede, code,
   const tab = TAB_IDS.find((id) => id === requested) ?? "visualize";
   const tabs = TAB_IDS.map((id) => ({ id, label: TAB_LABEL[id], href: id === "visualize" ? `#/${route}` : `#/${route}/${id}` }));
   const dir = `practice/${exercise.folder}`;
+  const { files, failed } = useExerciseFiles(exercise, tab === "code" || tab === "practice");
   return (
     <div className="page">
       <header className="page-head">
@@ -44,24 +45,26 @@ export function VisualizerPage({ route, tab: requested, name, title, lede, code,
             <h2>{code.title}</h2>
             <p>{code.body}</p>
           </div>
-          <CodeFile path={`${dir}/solution.py`} text={exercise.solution} />
+          {files ? <CodeFile path={`${dir}/solution.py`} text={files.solution} /> : null}
         </section>
       ) : null}
 
-      {tab === "practice" ? (
+      {failed && !files && (tab === "code" || tab === "practice") ? <p className="note">The files could not be loaded. Check your connection and open this tab again.</p> : null}
+
+      {tab === "practice" && files ? (
         <section className="tab-body" aria-label="Practice">
           <div className="practice-grid">
             <div className="panel">
-              <Markdown text={exercise.readme} />
+              <Markdown text={files.readme} />
             </div>
             <div className="practice-files">
-              <CodeFile path={`${dir}/starter.py`} text={exercise.starter} note="fill in the TODOs" />
+              <CodeFile path={`${dir}/starter.py`} text={files.starter} note="fill in the TODOs" />
               <details className="code-more">
                 <summary>What the tests check: {exercise.testFile}</summary>
-                <CodeFile path={`${dir}/${exercise.testFile}`} text={exercise.tests} />
+                <CodeFile path={`${dir}/${exercise.testFile}`} text={files.tests} />
               </details>
               <p className="note">
-                {exercise.tests.includes("expected.json") ? (
+                {files.tests.includes("expected.json") ? (
                   <>
                     The numbers the tests expect are read from <code>expected.json</code>, and the site's own formulas are tested against that same file, so your Python should produce the numbers this page
                     shows.{" "}
