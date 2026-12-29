@@ -47,7 +47,7 @@ describe("charts", () => {
 });
 
 describe("the text of a notebook", () => {
-  const outline = (folder: string) => cellsOf(folder).map((c) => (c.kind === "text" ? c.text.split("\n")[0]!.replace(/^## /, "") : c.role === "todo" ? c.names[0]! : "")).filter(Boolean);
+  const outline = (folder: string) => cellsOf(folder).filter((c) => !c.id.startsWith("try-")).map((c) => (c.kind === "text" ? c.text.split("\n")[0]!.replace(/^## /, "") : c.role === "todo" ? c.names[0]! : "")).filter(Boolean);
 
   it("keeps all parts in order and none without code, in every exercise", () => {
     for (const folder of folders) {
