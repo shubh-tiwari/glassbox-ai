@@ -46,3 +46,4 @@
 .pl-ways tr[data-on] { color: var(--anatomy-strong); }
 .pl-ways tr[data-on] .pl-bar { background: var(--data-1); }
 .pl-ways td[data-part] { color: var(--anatomy-muted); }
+@media (max-width: 640px) { .pl-town { grid-template-columns: minmax(0, 1fr); } .pl-log { height: 180px; } }

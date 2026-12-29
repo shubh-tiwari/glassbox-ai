@@ -256,6 +256,14 @@ main { max-width: 1320px; margin: 0 auto; padding: 36px 28px 24px; }
 .path-steps a:hover { color: var(--anatomy-strong); border-color: var(--anatomy-mid); }
 .path-steps a[aria-current] { color: var(--anatomy-strong); border-color: var(--data-1); }
 .path-steps li:has([aria-current])::after { content: ""; position: absolute; left: 50%; top: 100%; height: 10px; border-left: 2px solid var(--data-1); }
+/* Too narrow for all topics: the row scrolls by itself, and the page stays where it is.
+   The padding makes room for the stem, which would be cut off otherwise. */
+@media (max-width: 1080px) {
+  .path-steps { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 10px; }
+  .path-steps::-webkit-scrollbar { display: none; }
+  .path-steps li { flex-shrink: 0; }
+  .path .path-steps + .path-pages { margin-top: 0; }
+}
 .path-pages { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; padding: 5px; border: 1.5px solid var(--data-1); border-radius: 3px; }
 .path-pages a { display: block; padding: 6px 13px; font-size: 13px; color: var(--anatomy-text); text-decoration: none; border-radius: 2px; }
 /* Nine pages or more: a little closer, so that they stay in one row. */

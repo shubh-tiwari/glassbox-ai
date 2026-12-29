@@ -2,6 +2,7 @@ import * as React from "react";
 import { TOPICS, TOPIC_OF_PAGE, type CatalogItem } from "../catalog";
 import { HomeFlow } from "../pages/HomeFlow";
 import { withTransition } from "../study/route";
+import { useCurrentInView } from "./useCurrentInView";
 
 const ALL: readonly (CatalogItem & { topic: string })[] = TOPICS.flatMap((topic) => topic.items.map((item) => ({ ...item, topic: topic.name })));
 const TABS = ["learn", "code", "practice"];
@@ -18,10 +19,11 @@ const keepTab = (href: string, tab: string | null) => (tab !== null && TABS.incl
  */
 export function PathStrip({ page, tab, expanded, onExpand }: { page: string; tab: string | null; expanded: boolean; onExpand: (expanded: boolean) => void }) {
   const topic = TOPICS.find((t) => t.id === TOPIC_OF_PAGE[page]);
+  const row = useCurrentInView<HTMLOListElement>(`${topic?.id} ${expanded}`);
   return (
     <nav className="path" data-expanded={expanded ? "" : undefined} aria-label="Topics and their pages">
       {expanded ? <HomeFlow selected={topic?.id ?? null} hrefOf={(t) => keepTab(t.items[0]!.href, tab)} /> : null}
-      <ol className="path-steps" hidden={expanded}>
+      <ol ref={row} className="path-steps" hidden={expanded}>
         {TOPICS.map((t, i) => (
           <li key={t.id}>
             <a href={keepTab(t.items[0]!.href, tab)} aria-current={t === topic ? "step" : undefined}>
@@ -58,6 +60,7 @@ export function PathStrip({ page, tab, expanded, onExpand }: { page: string; tab
  */
 export function QuestionStrip({ choice, count }: { choice: string | null; count: (choice: string | null) => number }) {
   const topic = TOPICS.find((t) => t.id === choice || t.id === TOPIC_OF_PAGE[choice ?? ""]);
+  const row = useCurrentInView<HTMLUListElement>(topic?.id);
   const link = (id: string | null, name: string, current: boolean) => (
     <a href={id ? `#/questions/${id}` : "#/questions"} aria-current={current ? "true" : undefined}>
       {name} <small>{count(id)}</small>
@@ -65,7 +68,7 @@ export function QuestionStrip({ choice, count }: { choice: string | null; count:
   );
   return (
     <nav className="path" aria-label="Choose questions by topic">
-      <ul className="path-steps" data-filter="">
+      <ul ref={row} className="path-steps" data-filter="">
         <li>{link(null, "All", !topic)}</li>
         {TOPICS.map((t) => (
           <li key={t.id}>{link(t.id, t.name, t === topic)}</li>

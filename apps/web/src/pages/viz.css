@@ -406,3 +406,10 @@ label.viz-figure-title { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   .weights, .weights-layer { transition-property: x, y, width, height, opacity; transition-duration: .5s; transition-timing-function: var(--anatomy-ease); }
 }
+
+/* On a phone: charts below each other, and tables that wrap instead of making the page wider. */
+@media (max-width: 640px) {
+  .viz-main { grid-template-columns: minmax(0, 1fr); }
+  .viz-pair { grid-template-columns: minmax(0, 1fr); }
+  .viz-table :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
+}

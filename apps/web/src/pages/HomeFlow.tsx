@@ -1,3 +1,4 @@
+import { useCurrentInView } from "../components/useCurrentInView";
 import type * as React from "react";
 import { TOPICS, type Topic, type TopicId } from "../catalog";
 
@@ -103,8 +104,9 @@ const WIDTH = TOPICS.length * STATION + (TOPICS.length - 1) * GAP;
 
 /** The whole site as one path: the life of a model. `hrefOf` says where a stop leads. */
 export function HomeFlow({ selected, hrefOf = (topic) => `#/topic/${topic.id}` }: { selected: TopicId | null; hrefOf?: (topic: Topic) => string }) {
+  const row = useCurrentInView<HTMLElement>(selected);
   return (
-    <nav className="flow" aria-label="Topics, from designing a model to running it at scale">
+    <nav ref={row} className="flow" aria-label="Topics, from designing a model to running it at scale">
       <svg viewBox={`0 0 ${WIDTH} ${TOP + HEIGHT + STEM}`}>
         <defs>
           <marker id="flow-arrow" viewBox="0 0 8 8" refX={7} refY={4} markerWidth={7} markerHeight={7} orient="auto-start-reverse">
